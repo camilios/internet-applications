@@ -125,82 +125,100 @@
 <span data-n="116" class="ln hit" id="g4p3l116">            fn () =&gt; $message-&gt;ack(),</span>
 <span data-n="117" class="ln hit" id="g4p3l117">        );</span>
 <span data-n="118" class="ln" id="g4p3l118">    }</span></code></pre></div></div><div class="talk"><h3>ما تقوله</h3><p>هنا يظهر الرقم ثلاثة مرة ثانية، لكنه هذه المرة لا يعني ثلاث وجهات <bdi dir="ltr">HTTP.</bdi> كل حاوية عامل تشغّل أمر البريد نفسه وتتصل بوسيط <bdi dir="ltr">RabbitMQ</bdi> نفسه. ناشر الأحداث يضع عمل البريد في الطابور، ثم يسحب عامل متاح الرسالة. <bdi dir="ltr">Nginx</bdi> ليس طرفاً في هذا القرار. لذلك عندما يصل طلب شراء لا يحصل الزبون على ثلاثة تأكيدات لمجرد أن عدد العمّال ثلاثة.</p><p>في دالة الاستقبال أشير إلى <bdi dir="ltr">basic_get</bdi>: جميع العمليات تقرأ اسم الطابور نفسه من الإعداد، وهو <bdi dir="ltr">orders.email</bdi> في هذا العرض. الوسيط الثاني <bdi dir="ltr">false</bdi> يخص خيار عدم الإقرار، أي إن السحب وحده لا يؤكد إنجاز العمل. تبقى الرسالة بحاجة إلى إقرار بعد المعالجة. لا نفرض أن يأخذ كل عامل خمسين رسالة من أصل مئة وخمسين؛ قد ينهي عامل عمله قبل غيره ويسحب الرسالة التالية. المطلوب أن يُظهر سجل كل عامل أنه شارك، وأن نجد كل الأحداث في قاعدة البيانات. البريد هنا تجريبي عمداً: نختبر توزيع العمل لا إرسال مئة وخمسين رسالة إلى صندوق حقيقي.</p></div><a class="navback" href="#top">العودة إلى الفهرس</a></section>
-<section id="step-5"><div class="top"><h2>5. كيف أثبت التوزيع والاستمرارية أمام الدكتور؟</h2><span class="clock" dir="ltr">6:45–8:35</span></div><div class="piece"><h3><bdi>الدالة sample() كاملة</bdi></h3><div class="open">افتح: <a class="path" href="ops/req5/verify.py" dir="ltr">ops/req5/verify.py</a> · الأسطر <bdi>72–84</bdi></div><div class="jumps">انتقل إلى موضع الشرح: <a dir="ltr" href="#g5p1l72">72–76</a> <a dir="ltr" href="#g5p1l80">80–84</a></div><div class="pane" tabindex="0" role="region" aria-label="الكود الكامل: الدالة sample() كاملة"><pre dir="ltr"><code data-path="ops/req5/verify.py" data-start="72" data-end="84"><span data-n="72" class="ln hit" id="g5p1l72">def sample(n, peers, path='/up', token=None, expected=200, user=None, concurrency=12):</span>
-<span data-n="73" class="ln hit" id="g5p1l73">    counts = Counter()</span>
-<span data-n="74" class="ln hit" id="g5p1l74">    def one(_):</span>
-<span data-n="75" class="ln hit" id="g5p1l75">        status, ip, body = http(path, token)</span>
-<span data-n="76" class="ln hit" id="g5p1l76">        check(status == expected and ip in peers, f'{path}: HTTP {status} via {ip}; expected {expected} via {list(peers.values())}')</span>
-<span data-n="77" class="ln" id="g5p1l77">        if user is not None:</span>
-<span data-n="78" class="ln" id="g5p1l78">            parsed = json.loads(body)</span>
-<span data-n="79" class="ln" id="g5p1l79">            check(parsed.get('data', parsed).get('id') == user, 'Different customer returned by /api/me')</span>
-<span data-n="80" class="ln hit" id="g5p1l80">        return peers[ip]</span>
-<span data-n="81" class="ln hit" id="g5p1l81">    with futures.ThreadPoolExecutor(max_workers=concurrency) as pool:</span>
-<span data-n="82" class="ln hit" id="g5p1l82">        counts.update(pool.map(one, range(n)))</span>
-<span data-n="83" class="ln hit" id="g5p1l83">    check(set(counts) == set(peers.values()), f'{path} did not reach all expected replicas: {counts}')</span>
-<span data-n="84" class="ln hit" id="g5p1l84">    return dict(sorted(counts.items()))</span></code></pre></div></div>
-<div class="piece"><h3><bdi>الدالة main() كاملة</bdi></h3><div class="open">افتح: <a class="path" href="ops/req5/verify.py" dir="ltr">ops/req5/verify.py</a> · الأسطر <bdi>96–158</bdi></div><div class="jumps">انتقل إلى موضع الشرح: <a dir="ltr" href="#g5p2l112">112–115</a> <a dir="ltr" href="#g5p2l117">117–122</a> <a dir="ltr" href="#g5p2l126">126–136</a> <a dir="ltr" href="#g5p2l142">142–155</a></div><div class="pane" tabindex="0" role="region" aria-label="الكود الكامل: الدالة main() كاملة"><pre dir="ltr"><code data-path="ops/req5/verify.py" data-start="96" data-end="158"><span data-n="96" class="ln" id="g5p2l96">def main():</span>
-<span data-n="97" class="ln" id="g5p2l97">    apis, workers = containers('api', 3), containers('email-worker', 3)</span>
-<span data-n="98" class="ln" id="g5p2l98">    gateway, = containers('gateway', 1).values()</span>
-<span data-n="99" class="ln" id="g5p2l99">    ipfmt = '{{(index .NetworkSettings.Networks &quot;ecommerce-req5_edge&quot;).IPAddress}}'</span>
-<span data-n="100" class="ln" id="g5p2l100">    peers = {command('docker','inspect','-f',ipfmt,cid): name for name,cid in apis.items()}</span>
-<span data-n="101" class="ln" id="g5p2l101">    check(len(peers) == 3 and '' not in peers, 'Missing distinct edge IPs')</span>
-<span data-n="102" class="ln" id="g5p2l102">    # Tie the loopback URL to the verified isolated gateway before sending any token.</span>
-<span data-n="103" class="ln" id="g5p2l103">    check(command('docker','port',gateway,'80/tcp') == '127.0.0.1:8015', 'Unexpected gateway binding')</span>
-<span data-n="104" class="ln" id="g5p2l104">    name, first = next(iter(apis.items()))</span>
-<span data-n="105" class="ln" id="g5p2l105">    alive = {ip:n for ip,n in peers.items() if n != name}</span>
-<span data-n="106" class="ln" id="g5p2l106">    survivor = next(cid for n,cid in apis.items() if n != name)</span>
-<span data-n="107" class="ln" id="g5p2l107">    since = datetime.now(timezone.utc).isoformat(timespec='seconds')</span>
-<span data-n="108" class="ln" id="g5p2l108">    proof = {'started_utc':since, 'run':RUN, 'health_path':'GET /up', 'concurrent_clients':12,</span>
-<span data-n="109" class="ln" id="g5p2l109">             'gateway_version':command('docker','exec',gateway,'nginx','-v'),</span>
-<span data-n="110" class="ln" id="g5p2l110">             'images':{svc:command('docker','inspect','-f','{{.Config.Image}}',cid) for svc,cid in</span>
-<span data-n="111" class="ln" id="g5p2l111">                       [('api',first),('email-worker',next(iter(workers.values()))),('gateway',gateway),('rabbitmq',next(iter(containers('rabbitmq',1).values())))]}}</span>
-<span data-n="112" class="ln hit" id="g5p2l112">    proof['before_stop_500'] = sample(500, peers)</span>
-<span data-n="113" class="ln hit" id="g5p2l113">    print('500 GET /up:', proof['before_stop_500'], flush=True)</span>
-<span data-n="114" class="ln hit" id="g5p2l114">    proof['catalog_before_stop'] = sample(6, peers, '/api/categories', concurrency=1)</span>
-<span data-n="115" class="ln hit" id="g5p2l115">    probe(first, 'write')</span>
-<span data-n="116" class="ln" id="g5p2l116">    try:</span>
-<span data-n="117" class="ln hit" id="g5p2l117">        states = {n:probe(cid, 'read') for n,cid in apis.items()}</span>
-<span data-n="118" class="ln hit" id="g5p2l118">        check(all(s['local_log'] == (n == name) and s['public_file'] and s['redis'] for n,s in states.items()), 'Shared/local state mismatch')</span>
-<span data-n="119" class="ln hit" id="g5p2l119">        # docker exec's stderr attaches to the exec session rather than the service log.</span>
-<span data-n="120" class="ln hit" id="g5p2l120">        # Worker processing below independently proves real service stderr aggregation.</span>
-<span data-n="121" class="ln hit" id="g5p2l121">        proof['state_written_on'] = name</span>
-<span data-n="122" class="ln hit" id="g5p2l122">        proof['state_visibility'] = states</span>
-<span data-n="123" class="ln" id="g5p2l123">    finally:</span>
-<span data-n="124" class="ln" id="g5p2l124">        probe(first, 'remove-markers')</span>
-<span data-n="125" class="ln" id="g5p2l125">    user = probe(first, 'user')</span>
-<span data-n="126" class="ln hit" id="g5p2l126">    proof['same_customer_before_stop'] = sample(6, peers, '/api/me', user['token'], user=user['id'], concurrency=1)</span>
-<span data-n="127" class="ln hit" id="g5p2l127">    try:</span>
-<span data-n="128" class="ln hit" id="g5p2l128">        command('docker','stop','-t','3',first)</span>
-<span data-n="129" class="ln hit" id="g5p2l129">        check(command('docker','inspect','-f','{{.State.Running}}',first) == 'false', 'Selected API did not stop')</span>
-<span data-n="130" class="ln hit" id="g5p2l130">        proof['stopped_api'] = name</span>
-<span data-n="131" class="ln hit" id="g5p2l131">        proof['while_stopped_120'] = sample(120, alive)</span>
-<span data-n="132" class="ln hit" id="g5p2l132">        proof['same_customer_while_stopped'] = sample(6, alive, '/api/me', user['token'], user=user['id'], concurrency=1)</span>
-<span data-n="133" class="ln hit" id="g5p2l133">        print('120 GET /up with one stopped:', proof['while_stopped_120'], flush=True)</span>
-<span data-n="134" class="ln hit" id="g5p2l134">    finally:</span>
-<span data-n="135" class="ln hit" id="g5p2l135">        command('docker','start',first)</span>
-<span data-n="136" class="ln hit" id="g5p2l136">        until(lambda: command('docker','inspect','-f','{{.State.Health.Status}}',first) == 'healthy', 90, 'Restored API unhealthy')</span>
-<span data-n="137" class="ln" id="g5p2l137">    # Let Docker DNS re-advertise the restored instance; discover its possibly new IP.</span>
-<span data-n="138" class="ln" id="g5p2l138">    peers = {command('docker','inspect','-f',ipfmt,cid):n for n,cid in apis.items()}</span>
-<span data-n="139" class="ln" id="g5p2l139">    def rejoined():</span>
-<span data-n="140" class="ln" id="g5p2l140">        return {http('/up')[1] for _ in range(9)} == set(peers)</span>
-<span data-n="141" class="ln" id="g5p2l141">    until(rejoined, 30, 'API did not rejoin Nginx')</span>
-<span data-n="142" class="ln hit" id="g5p2l142">    proof['after_restart'] = sample(30, peers)</span>
-<span data-n="143" class="ln hit" id="g5p2l143">    status, _, _ = http('/api/logout',user['token'],'POST')</span>
-<span data-n="144" class="ln hit" id="g5p2l144">    check(status == 200,'Logout failed')</span>
-<span data-n="145" class="ln hit" id="g5p2l145">    proof['revoked_token_401'] = sample(6, peers, '/api/me', user['token'], expected=401, concurrency=1)</span>
-<span data-n="146" class="ln hit" id="g5p2l146">    events = set(probe(survivor,'enqueue'))</span>
-<span data-n="147" class="ln hit" id="g5p2l147">    check(len(events) == 150,'Wrong number of distinct fixture events')</span>
-<span data-n="148" class="ln hit" id="g5p2l148">    until(lambda: set(probe(survivor,'delivered')) == events, 140, 'Not all 150 events recorded mock delivery')</span>
-<span data-n="149" class="ln hit" id="g5p2l149">    pattern = re.compile(r'Order email processed.*?&quot;event_id&quot;\s*:\s*&quot;([0-9a-f-]+)&quot;')</span>
-<span data-n="150" class="ln hit" id="g5p2l150">    per_worker = {n:[e for e in pattern.findall(command('docker','logs','--since',since,cid)) if e in events] for n,cid in workers.items()}</span>
-<span data-n="151" class="ln hit" id="g5p2l151">    combined = Counter(e for items in per_worker.values() for e in items)</span>
-<span data-n="152" class="ln hit" id="g5p2l152">    check(set(combined) == events and all(v == 1 for v in combined.values()) and all(per_worker.values()), 'Worker logs do not show each event once with all three participating')</span>
-<span data-n="153" class="ln hit" id="g5p2l153">    proof['worker_queue'] = 'orders.email'</span>
-<span data-n="154" class="ln hit" id="g5p2l154">    proof['unique_mock_deliveries'] = len(combined)</span>
-<span data-n="155" class="ln hit" id="g5p2l155">    proof['jobs_per_worker'] = {n:len(items) for n,items in per_worker.items()}</span>
-<span data-n="156" class="ln" id="g5p2l156">    path = ROOT/'docs'/'req5-evidence.json'</span>
-<span data-n="157" class="ln" id="g5p2l157">    path.write_text(json.dumps(proof,indent=2,sort_keys=True)+'\n',encoding='utf-8')</span>
-<span data-n="158" class="ln" id="g5p2l158">    print('150 deliveries:', proof['jobs_per_worker'], '\nPASS:', path, flush=True)</span></code></pre></div></div><div class="talk"><h3>ما تقوله</h3><p>في ملف الإثبات لا يكفيني النظر إلى ثلاث حاويات بحالة تشغيل. ربما كانت واحدة فقط تجيب عن كل الطلبات. الدالة الأولى ترسل مجموعة طلبات، وتتحقق من رمز النجاح ومن أن عنوان الخلفية معروف، ثم تعد الإجابات لكل نسخة. في التشغيل المسجل أُرسل خمسمئة طلب على مسار صحة <bdi dir="ltr">Laravel</bdi> باستخدام اثني عشر عميلاً متزامناً. كانت الحصص مئة وستة وستين، ثم مئة وسبعة وستين لكل من الأخريين. هذا يثبت توزيع <bdi dir="ltr">HTTP</bdi>، وليس قياساً لسرعة إتمام خمسمئة عملية شراء.</p><p>بعدها يوقف البرنامج نسخة واحدة ويتحقق من توقفها فعلاً، ويبقي العنوان الذي يراه العميل دون تغيير. أثناء التوقف نجح مئة وعشرون طلباً، ستون على كل نسخة باقية، ونجح طلب الحساب بالرمز السابق أيضاً. يعيد الاختبار النسخة ثم يتحقق أنها عادت للمشاركة. وأخيراً يطابق معرّفات مئة وخمسين حدثاً تجريبياً مع قاعدة البيانات وسجلات العمّال الثلاثة. كانت حصصهم خمسة وثلاثين وستة وخمسين وتسعة وخمسين. الأعداد قد تختلف في العرض القادم؛ المهم عدم فقد أي حدث ومشاركة الجميع. هذه النتيجة تخص توقف نسخة تطبيق واحدة على جهاز <bdi dir="ltr">Docker</bdi> واحد، ولا تثبت تحمّل تعطل الجهاز أو البوابة نفسها.</p></div><a class="navback" href="#top">العودة إلى الفهرس</a></section>
+<section id="step-5"><div class="top"><h2>5. كيف أثبت التوزيع والاستمرارية أمام الدكتور؟</h2><span class="clock" dir="ltr">6:45–8:35</span></div><div class="piece"><h3><bdi>الدالة sample() كاملة</bdi></h3><div class="open">افتح: <a class="path" href="ops/req5/verify.ts" dir="ltr">ops/req5/verify.ts</a> · الأسطر <bdi>33–53</bdi></div><div class="jumps">انتقل إلى موضع الشرح: <a dir="ltr" href="#g5p1l72">33</a> <a dir="ltr" href="#g5p1l80">41</a></div><div class="pane" tabindex="0" role="region" aria-label="الكود الكامل: الدالة sample() كاملة"><pre dir="ltr"><code data-path="ops/req5/verify.ts" data-start="33" data-end="53"><span data-n="33" class="ln hit" id="g5p1l72">export async function sample(count: number, peers: Record&lt;string, string&gt;, options: {</span>
+<span data-n="34" class="ln">  path?: string</span>
+<span data-n="35" class="ln">  token?: string</span>
+<span data-n="36" class="ln">  expected?: number</span>
+<span data-n="37" class="ln">  user?: number</span>
+<span data-n="38" class="ln">  concurrency?: number</span>
+<span data-n="39" class="ln">} = {}) {</span>
+<span data-n="40" class="ln">  const { path = &quot;/up&quot;, token, expected = 200, user, concurrency = 12 } = options</span>
+<span data-n="41" class="ln hit" id="g5p1l80">  const counts = countBy(await parallel(count, concurrency, async () =&gt; {</span>
+<span data-n="42" class="ln">    const response = await health(path, token)</span>
+<span data-n="43" class="ln">    const ip = upstreamIp(response.headers)</span>
+<span data-n="44" class="ln">    check(response.status === expected &amp;&amp; peers[ip], path + &quot;: HTTP &quot; + response.status + &quot; via &quot; + ip + &quot;; expected &quot; + expected + &quot; via &quot; + Object.values(peers).join(&quot;, &quot;))</span>
+<span data-n="45" class="ln">    if (user !== undefined) {</span>
+<span data-n="46" class="ln">      const parsed = json&lt;{ data?: { id: number }; id?: number }&gt;(response.body, path)</span>
+<span data-n="47" class="ln">      check((parsed.data?.id ?? parsed.id) === user, &quot;Different customer returned by /api/me&quot;)</span>
+<span data-n="48" class="ln">    }</span>
+<span data-n="49" class="ln">    return peers[ip]</span>
+<span data-n="50" class="ln">  }))</span>
+<span data-n="51" class="ln">  check(sameSet(new Set(Object.keys(counts)), new Set(Object.values(peers))), path + &quot; did not reach all expected replicas: &quot; + JSON.stringify(counts))</span>
+<span data-n="52" class="ln">  return counts</span>
+<span data-n="53" class="ln">}</span></code></pre></div></div>
+<div class="piece"><h3><bdi>الدالة main() كاملة</bdi></h3><div class="open">افتح: <a class="path" href="ops/req5/verify.ts" dir="ltr">ops/req5/verify.ts</a> · الأسطر <bdi>71–143</bdi></div><div class="jumps">انتقل إلى موضع الشرح: <a dir="ltr" href="#g5p2l112">90–102</a> <a dir="ltr" href="#g5p2l117">108–116</a> <a dir="ltr" href="#g5p2l126">118–122</a> <a dir="ltr" href="#g5p2l142">124–142</a></div><div class="pane" tabindex="0" role="region" aria-label="الكود الكامل: الدالة main() كاملة"><pre dir="ltr"><code data-path="ops/req5/verify.ts" data-start="71" data-end="143"><span data-n="71" class="ln">async function main() {</span>
+<span data-n="72" class="ln">  const apis = await containers(PROJECT, &quot;api&quot;, 3)</span>
+<span data-n="73" class="ln">  const workers = await containers(PROJECT, &quot;email-worker&quot;, 3)</span>
+<span data-n="74" class="ln">  const [gateway] = await containers(PROJECT, &quot;gateway&quot;, 1)</span>
+<span data-n="75" class="ln">  const [broker] = await containers(PROJECT, &quot;rabbitmq&quot;, 1)</span>
+<span data-n="76" class="ln">  const first = apis[0]</span>
+<span data-n="77" class="ln">  const peers = await edgeAddresses(apis)</span>
+<span data-n="78" class="ln">  check(await docker([&quot;port&quot;, gateway.id, &quot;80/tcp&quot;]) === &quot;127.0.0.1:8015&quot;, &quot;Unexpected gateway binding&quot;)</span>
+<span data-n="79" class="ln">  const alive = Object.fromEntries(Object.entries(peers).filter(([, name]) =&gt; name !== first.name))</span>
+<span data-n="80" class="ln">  const since = new Date().toISOString()</span>
+<span data-n="81" class="ln">  const runId = randomUUID()</span>
+<span data-n="82" class="ln">  async function probe&lt;T&gt;(id: string, action: string): Promise&lt;T&gt; {</span>
+<span data-n="83" class="ln">    const raw = await docker([&quot;exec&quot;, &quot;-i&quot;, &quot;-e&quot;, &quot;REQ5_ACTION=&quot; + action, &quot;-e&quot;, &quot;REQ5_RUN=&quot; + runId, id, &quot;php&quot;], probeCode)</span>
+<span data-n="84" class="ln">    return json&lt;T&gt;(raw, &quot;Fixture &quot; + action)</span>
+<span data-n="85" class="ln">  }</span>
+<span data-n="86" class="ln"></span>
+<span data-n="87" class="ln">  const services = { api: first, &quot;email-worker&quot;: workers[0], gateway, rabbitmq: broker }</span>
+<span data-n="88" class="ln">  const images = Object.fromEntries(await Promise.all(Object.entries(services).map(async ([service, container]) =&gt;</span>
+<span data-n="89" class="ln">    [service, await docker([&quot;inspect&quot;, &quot;-f&quot;, &quot;{{.Config.Image}}&quot;, container.id])] as const)))</span>
+<span data-n="90" class="ln hit" id="g5p2l112">  const beforeStop = await sample(500, peers)</span>
+<span data-n="91" class="ln">  console.log(&quot;500 GET /up:&quot;, beforeStop)</span>
+<span data-n="92" class="ln">  const catalog = await sample(6, peers, { path: &quot;/api/categories&quot;, concurrency: 1 })</span>
+<span data-n="93" class="ln">  await probe(first.id, &quot;write&quot;)</span>
+<span data-n="94" class="ln">  let states: Record&lt;string, { local_log: boolean; public_file: boolean; redis: boolean }&gt;</span>
+<span data-n="95" class="ln">  try {</span>
+<span data-n="96" class="ln">    states = Object.fromEntries(await Promise.all(apis.map(async (api) =&gt;</span>
+<span data-n="97" class="ln">      [api.name, await probe&lt;typeof states[string]&gt;(api.id, &quot;read&quot;)] as const)))</span>
+<span data-n="98" class="ln">    check(Object.entries(states).every(([name, state]) =&gt;</span>
+<span data-n="99" class="ln">      state.local_log === (name === first.name) &amp;&amp; state.public_file &amp;&amp; state.redis), &quot;Shared/local state mismatch&quot;)</span>
+<span data-n="100" class="ln">  } finally {</span>
+<span data-n="101" class="ln">    await probe(first.id, &quot;remove-markers&quot;)</span>
+<span data-n="102" class="ln">  }</span>
+<span data-n="103" class="ln"></span>
+<span data-n="104" class="ln">  const user = await probe&lt;{ token: string; id: number }&gt;(first.id, &quot;user&quot;)</span>
+<span data-n="105" class="ln">  const customerOptions = { path: &quot;/api/me&quot;, token: user.token, user: user.id, concurrency: 1 }</span>
+<span data-n="106" class="ln">  const customerBefore = await sample(6, peers, customerOptions)</span>
+<span data-n="107" class="ln">  let duringStop, customerDuring</span>
+<span data-n="108" class="ln hit" id="g5p2l117">  try {</span>
+<span data-n="109" class="ln">    await docker([&quot;stop&quot;, &quot;-t&quot;, &quot;3&quot;, first.id])</span>
+<span data-n="110" class="ln">    check(await docker([&quot;inspect&quot;, &quot;-f&quot;, &quot;{{.State.Running}}&quot;, first.id]) === &quot;false&quot;, &quot;Selected API did not stop&quot;)</span>
+<span data-n="111" class="ln">    duringStop = await sample(120, alive)</span>
+<span data-n="112" class="ln">    customerDuring = await sample(6, alive, customerOptions)</span>
+<span data-n="113" class="ln">    console.log(&quot;120 GET /up with one stopped:&quot;, duringStop)</span>
+<span data-n="114" class="ln">  } finally {</span>
+<span data-n="115" class="ln">    await startHealthy(first.id)</span>
+<span data-n="116" class="ln">  }</span>
+<span data-n="117" class="ln"></span>
+<span data-n="118" class="ln hit" id="g5p2l126">  const restored = await edgeAddresses(apis)</span>
+<span data-n="119" class="ln">  await waitForReplicas(restored)</span>
+<span data-n="120" class="ln">  const afterRestart = await sample(30, restored)</span>
+<span data-n="121" class="ln">  check((await health(&quot;/api/logout&quot;, user.token, &quot;POST&quot;)).status === 200, &quot;Logout failed&quot;)</span>
+<span data-n="122" class="ln">  const revoked = await sample(6, restored, { path: &quot;/api/me&quot;, token: user.token, expected: 401, concurrency: 1 })</span>
+<span data-n="123" class="ln"></span>
+<span data-n="124" class="ln hit" id="g5p2l142">  const survivor = apis[1].id</span>
+<span data-n="125" class="ln">  const events = new Set(await probe&lt;string[]&gt;(survivor, &quot;enqueue&quot;))</span>
+<span data-n="126" class="ln">  check(events.size === 150, &quot;Wrong number of distinct fixture events&quot;)</span>
+<span data-n="127" class="ln">  await until(async () =&gt; sameSet(new Set(await probe&lt;string[]&gt;(survivor, &quot;delivered&quot;)), events),</span>
+<span data-n="128" class="ln">    140, &quot;Not all 150 events recorded mock delivery&quot;)</span>
+<span data-n="129" class="ln">  const workerLogs = await Promise.all(workers.map((worker) =&gt; workerEvents(worker.id, since, events)))</span>
+<span data-n="130" class="ln">  const counts = countBy(workerLogs.flat())</span>
+<span data-n="131" class="ln">  check(sameSet(new Set(Object.keys(counts)), events) &amp;&amp; Object.values(counts).every((count) =&gt; count === 1)</span>
+<span data-n="132" class="ln">    &amp;&amp; workerLogs.every((logs) =&gt; logs.length &gt; 0), &quot;Worker logs do not show each event once with all three participating&quot;)</span>
+<span data-n="133" class="ln">  const jobsPerWorker = Object.fromEntries(workers.map((worker, index) =&gt; [worker.name, workerLogs[index].length]))</span>
+<span data-n="134" class="ln">  const path = writeEvidence(&quot;req5-evidence.json&quot;, {</span>
+<span data-n="135" class="ln">    started_utc: since, run: runId, health_path: &quot;GET /up&quot;, concurrent_clients: 12,</span>
+<span data-n="136" class="ln">    gateway_version: await docker([&quot;exec&quot;, gateway.id, &quot;nginx&quot;, &quot;-v&quot;]), images,</span>
+<span data-n="137" class="ln">    before_stop_500: beforeStop, catalog_before_stop: catalog, state_written_on: first.name, state_visibility: states,</span>
+<span data-n="138" class="ln">    same_customer_before_stop: customerBefore, stopped_api: first.name, while_stopped_120: duringStop,</span>
+<span data-n="139" class="ln">    same_customer_while_stopped: customerDuring, after_restart: afterRestart, revoked_token_401: revoked,</span>
+<span data-n="140" class="ln">    worker_queue: &quot;orders.email&quot;, unique_mock_deliveries: Object.keys(counts).length, jobs_per_worker: jobsPerWorker,</span>
+<span data-n="141" class="ln">  })</span>
+<span data-n="142" class="ln">  console.log(&quot;150 deliveries:&quot;, jobsPerWorker, &quot;\nPASS:&quot;, path)</span>
+<span data-n="143" class="ln">}</span></code></pre></div></div><div class="talk"><h3>ما تقوله</h3><p>في ملف الإثبات لا يكفيني النظر إلى ثلاث حاويات بحالة تشغيل. ربما كانت واحدة فقط تجيب عن كل الطلبات. الدالة الأولى ترسل مجموعة طلبات، وتتحقق من رمز النجاح ومن أن عنوان الخلفية معروف، ثم تعد الإجابات لكل نسخة. في التشغيل المسجل أُرسل خمسمئة طلب على مسار صحة <bdi dir="ltr">Laravel</bdi> باستخدام اثني عشر عميلاً متزامناً. كانت الحصص مئة وستة وستين، ثم مئة وسبعة وستين لكل من الأخريين. هذا يثبت توزيع <bdi dir="ltr">HTTP</bdi>، وليس قياساً لسرعة إتمام خمسمئة عملية شراء.</p><p>بعدها يوقف البرنامج نسخة واحدة ويتحقق من توقفها فعلاً، ويبقي العنوان الذي يراه العميل دون تغيير. أثناء التوقف نجح مئة وعشرون طلباً، ستون على كل نسخة باقية، ونجح طلب الحساب بالرمز السابق أيضاً. يعيد الاختبار النسخة ثم يتحقق أنها عادت للمشاركة. وأخيراً يطابق معرّفات مئة وخمسين حدثاً تجريبياً مع قاعدة البيانات وسجلات العمّال الثلاثة. كانت حصصهم خمسة وثلاثين وستة وخمسين وتسعة وخمسين. الأعداد قد تختلف في العرض القادم؛ المهم عدم فقد أي حدث ومشاركة الجميع. هذه النتيجة تخص توقف نسخة تطبيق واحدة على جهاز <bdi dir="ltr">Docker</bdi> واحد، ولا تثبت تحمّل تعطل الجهاز أو البوابة نفسها.</p></div><a class="navback" href="#top">العودة إلى الفهرس</a></section>
 <section id="commands"><h2>أوامر التشغيل على جهازك</h2><p>ابدأ من المشروع المجهّز بمفاتيحه وملفات الأسرار المحلية. هذه الأوامر تستخدم WSL للخدمات وPowerShell للواجهة، ولا تحتاج إلى تشغيل Vite لإثبات توزيع الحمل.</p><h3>١. المتطلب الرابع: الخدمات في WSL / Ubuntu</h3><p>الأمر الأول الخاص بـDocker يوقف حاوية الواجهة لتحرير المنفذ 5173. تُستعمل صور المشروع الموجودة على جهازك؛ الاختباران في النهاية يتحققان من RabbitMQ واستجابة API، لا من وصول بريد فعلي.</p><pre class="commands" dir="ltr"><code>cd /mnt/e/Projects/internet-applications
 docker compose stop frontend
 docker compose up -d --no-build --wait mysql mysql-replica inventory-mysql redis rabbitmq backend inventory-service scheduler outbox-publisher email-worker reverb broadcast-worker
@@ -212,4 +230,4 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort</code></pre><p>ات
 docker compose -f docker-compose.req5.yml build migrate inventory-service
 docker compose -f docker-compose.req5.yml up -d --no-build --wait
 docker compose -f docker-compose.req5.yml ps -a
-python3 ops/req5/verify.py</code></pre><p>تحتاج إلى سطر البناء عند إعداد الصور لأول مرة أو بعد تغيير الكود المراد إدخاله في الصورة. في المرات التالية يمكنك تخطيه إذا كانت الصور المطلوبة موجودة. خروج خدمة <bdi>migrate</bdi> بالرمز صفر طبيعي بعد اكتمال عملها. عنوان التجربة في Postman هو <a href="http://127.0.0.1:8015/up"><bdi>http://127.0.0.1:8015/up</bdi></a>.</p><p>الأمر الأخير ينفذ الاختبار، ويوقف نسخة API واحدة ثم يعيدها، ويضيف بيانات تجريبية إلى قاعدة المتطلب الخامس ويحدّث <a href="docs/req5-evidence.json">ملف النتائج</a> عند النجاح. البريد في هذه البيئة وهمي ولا يحتاج إلى Resend.</p><p><a href="docs/req5-scalability-ar.md">الدليل العملي للإيقاف اليدوي وإعادة التشغيل</a></p></section></main><script>document.querySelectorAll(".pane").forEach(p=>{const e=p.querySelector(".hit");if(e)p.scrollTop=Math.max(0,e.getBoundingClientRect().top-p.getBoundingClientRect().top-42)});</script></body></html>
+node ops/req5/verify.ts</code></pre><p>تحتاج إلى سطر البناء عند إعداد الصور لأول مرة أو بعد تغيير الكود المراد إدخاله في الصورة. في المرات التالية يمكنك تخطيه إذا كانت الصور المطلوبة موجودة. خروج خدمة <bdi>migrate</bdi> بالرمز صفر طبيعي بعد اكتمال عملها. عنوان التجربة في Postman هو <a href="http://127.0.0.1:8015/up"><bdi>http://127.0.0.1:8015/up</bdi></a>.</p><p>الأمر الأخير ينفذ الاختبار، ويوقف نسخة API واحدة ثم يعيدها، ويضيف بيانات تجريبية إلى قاعدة المتطلب الخامس ويحدّث <a href="docs/req5-evidence.json">ملف النتائج</a> عند النجاح. البريد في هذه البيئة وهمي ولا يحتاج إلى Resend.</p><p><a href="docs/req5-scalability-ar.md">الدليل العملي للإيقاف اليدوي وإعادة التشغيل</a></p></section></main><script>document.querySelectorAll(".pane").forEach(p=>{const e=p.querySelector(".hit");if(e)p.scrollTop=Math.max(0,e.getBoundingClientRect().top-p.getBoundingClientRect().top-42)});</script></body></html>

@@ -6,19 +6,21 @@
 
 ## 1. التشغيل على جهازك أو جهاز زميلك
 
-المتطلبات: Docker Compose حديث، Python 3، وملف `.env` وملفات كلمات مرور MySQL المحلية للمشروع كما في [دليل ما بعد السحب](after-pull-setup.md). تحتاج مفاتيح التطبيق نفسها داخل النسخ الثلاث، ولا تحتاج مفتاح Resend لهذا العرض. نفّذ الأوامر من **WSL / Ubuntu**. على جهاز آخر غيّر المسار في السطر الأول فقط. لا يلزم تشغيل الواجهة لإجراء الاختبار.
+المتطلبات: Docker Compose حديث، Node.js 24.2 أو أحدث، وملف `.env` وملفات كلمات مرور MySQL المحلية للمشروع كما في [دليل ما بعد السحب](after-pull-setup.md). تحتاج مفاتيح التطبيق نفسها داخل النسخ الثلاث، ولا تحتاج مفتاح Resend لهذا العرض. نفّذ الأوامر من **WSL / Ubuntu**. على جهاز آخر غيّر المسار في السطر الأول فقط. لا يلزم تشغيل الواجهة لإجراء الاختبار.
+
+شغّل الاختبارات من جذر المشروع باستخدام Node.js 24.2 أو أحدث. إذا كان Node.js مثبتاً على Windows فقط، نفّذ أسطر الاختبار التي تبدأ بـ `node` من PowerShell بعد تشغيل الحاويات.
 
 ```bash
 cd /mnt/e/Projects/internet-applications
 docker compose -f docker-compose.req5.yml build migrate inventory-service
 docker compose -f docker-compose.req5.yml up -d --no-build
 docker compose -f docker-compose.req5.yml ps -a
-python3 ops/req5/verify.py
+node ops/req5/verify.ts
 ```
 
 يجب أن ترى `api-1` و`api-2` و`api-3` وثلاث حاويات `email-worker`. خروج `migrate` بالحالة `0` طبيعي: انتهت مهمته قبل تشغيل النسخ. الاختبار يولّد مستخدماً و150 طلباً تجريبياً في قاعدة `ecommerce_req5` لكل تشغيل؛ يبقي السجلات لتفحصها. البريد محلي وهمي عمداً، ولا يرسل إلى عملاء المشروع. قاعدة بيانات المشروع العادي وخدمة بريده منفصلتان.
 
-على جهاز العرض الحالي، إن كانت الحاويات شغّالة، يكفي `python3 ops/req5/verify.py` من جذر المشروع. التشغيل الذي أنتج التقرير استخدم صور Laravel والمخزون المحلية الجاهزة و`nginx:alpine` و`rabbitmq:3.13-management-alpine`. ملف Compose يحدد افتراضياً `nginx:1.28-alpine` و`rabbitmq:4.2-alpine` للبناء الجديد. التقرير يوثق ما شُغّل فعلاً؛ لا تنقل وحدة بيانات RabbitMQ القديمة بين الإصدارين.
+على جهاز العرض الحالي، إن كانت الحاويات شغّالة، يكفي `node ops/req5/verify.ts` من جذر المشروع. التشغيل الذي أنتج التقرير استخدم صور Laravel والمخزون المحلية الجاهزة و`nginx:alpine` و`rabbitmq:3.13-management-alpine`. ملف Compose يحدد افتراضياً `nginx:1.28-alpine` و`rabbitmq:4.2-alpine` للبناء الجديد. التقرير يوثق ما شُغّل فعلاً؛ لا تنقل وحدة بيانات RabbitMQ القديمة بين الإصدارين.
 
 ## 2. ماذا تثبت أمام الدكتور؟
 
@@ -82,5 +84,5 @@ docker compose --dry-run -p ecommerce-req5-before -f docker-compose.yml up -d --
 
 - [docker-compose.req5.yml](../docker-compose.req5.yml): عدد النسخ والعمال، المفاتيح والمخازن المشتركة، خدمة الترحيل، المنافذ، وعزل بيئة العرض.
 - [nginx.conf](../ops/req5/nginx.conf): اختيار النسخة، اكتشاف تغير عناوينها، معالجة فشل الاتصال، وترويسة الإثبات.
-- [verify.py](../ops/req5/verify.py) و[probe.php](../ops/req5/probe.php): قياس التوزيع والتوقف، والتحقق من البيانات والعمال. ملف PHP يُشغّل داخل الحاوية ولا يضيف مسار اختبار إلى API.
+- [verify.ts](../ops/req5/verify.ts) و[probe.php](../ops/req5/probe.php): قياس التوزيع والتوقف، والتحقق من البيانات والعمال. ملف PHP يُشغّل داخل الحاوية ولا يضيف مسار اختبار إلى API.
 - كود موجود يُعاد استخدامه: [نقطة إقلاع Laravel](../backend/my-project/docker-entrypoint.sh)، [حفظ صور المنتجات](../backend/my-project/app/Services/ProductService.php)، [قراءة الطابور](../backend/my-project/app/Services/Messaging/RabbitMqBroker.php)، [تسجيل إتمام الرسالة](../backend/my-project/app/Services/Messaging/EmailMessageProcessor.php)، [منع تكرار تسليم الحدث](../backend/my-project/app/Services/Messaging/OrderConfirmationSender.php).

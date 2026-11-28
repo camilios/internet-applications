@@ -1,5 +1,5 @@
 <?php
-// Invoked over stdin by verify.py, inside an isolated API container only.
+// Invoked over stdin by verify.ts, inside an isolated API container only.
 use App\Models\Order;
 use App\Models\OutboxEvent;
 use App\Models\User;

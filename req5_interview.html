@@ -92,86 +92,73 @@ server {
 }</code></pre></details>
 <p><strong>ما تعرضه.</strong> أرسل <code dir="ltr">GET http://127.0.0.1:8015/up</code> من Postman وافتح <bdi>Headers → X-Req5-Upstream</bdi>. مصدر الترويسة هو <code dir="ltr">$upstream_addr</code>. إذا جرّب Nginx أكثر من عنوان، يستخدم الاختبار آخر عنوان فيها لتحديد النسخة التي أجابت. طابقه مع <code dir="ltr">initial_ip_to_container</code> في التقرير. في العينة الأولى أجابت كل نسخة عن ثلاثة من تسعة طلبات.</p>
 </section>
-<section id="load"><div class="time">الدقيقة <bdi>1:45–4:00</bdi></div><h2>ماذا يحدث عندما نوقف النسخة الأولى أثناء الـ٥٠٠ طلب؟</h2>
-<p>افتح الدالة <code dir="ltr">live_load()</code>. فيها ١٢ عميلاً يرسلون <code dir="ltr">GET /up</code> إلى البوابة. عند اكتمال ١٠٠ نتيجة، تعطي <code dir="ltr">trigger.set()</code> إشارة لمهمة مستقلة تنفّذ <code dir="ltr">docker stop -t 2</code> على النسخة الأولى. تواصل بقية المهام إرسال الطلبات. وبعد أن يؤكد <code dir="ltr">docker inspect</code> أن الحاوية توقفت، يرفع الاختبار الإشارة <code dir="ltr">down</code>. آخر ٦٠ طلباً تنتظر هذه الإشارة عمداً، حتى نعرف يقيناً أن الزبائن استخدموا الخدمة والنسخة متوقفة.</p>
+<section id="load"><div class="time">الدقيقة <bdi>1:45–4:00</bdi></div><h2>ماذا يحدث عندما نوقف إحدى النسخ أثناء الـ٥٠٠ طلب؟</h2>
+<p>ترسل الدالة <bdi>liveLoad()</bdi> أول ١٠٠ طلب وتطبع لكل رد <bdi>X-Req5-Upstream</bdi> واسم النسخة التي أجابت. عند ظهور <bdi>STOP NOW</bdi> أوقف نسخة واحدة بيدك من الطرفية الثانية. يستمر الاختبار في إرسال دفعات إلى البوابة وقراءة حالة الحاويات. عندما يؤكد Docker توقف النسخة، تذهب بقية الطلبات إلى النسختين الباقيتين. ابحث عن اسميهما في أسطر <bdi>[down]</bdi>.</p>
 <p>في Nginx، تسمح <code dir="ltr">proxy_next_upstream</code> بتجربة عنوان آخر إذا فشل الاتصال، انتهت مهلته، أو رجعت إحدى الحالات المضبوطة مثل <code dir="ltr">502</code>. تحدد <code dir="ltr">proxy_next_upstream_tries 3</code> سقف محاولات اختيار نسخة في كل مرحلة. وعند تسجيل إخفاق وفق <code dir="ltr">max_fails=1 fail_timeout=2s</code> يتجنب Nginx العنوان مؤقتاً. إذا انتهت محاولة الاتصال بخطأ 502 من البوابة أثناء تغيّر عناوين النسخ، يعيد المسار <code dir="ltr">@retry_read</code> اختيار عنوان من خدمة Docker لطلبات القراءة GET وHEAD فقط. تبقى طريقة الطلب ومساره والترويسات كما هي. العميل نفسه يرسل كل طلب مرة واحدة، لذلك نحسب أي خطأ وصل إليه ضمن النتيجة.</p>
-<details><summary>دالة اختبار الحمل كاملة، بما فيها الإيقاف وإعادة التشغيل</summary><div class="src"><a href="ops/req5/interview.py"><bdi dir="ltr">ops/req5/interview.py</bdi></a> <span>· الأسطر <bdi dir="ltr">65–124</bdi></span></div><pre dir="ltr" tabindex="0"><code data-file="ops/req5/interview.py" data-start="65" data-end="124">def live_load(first, name, peers):
-    trigger, stopping, down = Event(), Event(), Event()
-    lock = Lock()
-    counts = Counter()
-    failures = Counter()
-    rows = []
-    started = time.monotonic()
-    marks = {}
+<details><summary>اختبار الحمل وعرض الترويسة أثناء الإيقاف اليدوي</summary><div class="src"><a href="ops/req5/interview.ts"><bdi dir="ltr">ops/req5/interview.ts</bdi></a> <span>· الأسطر <bdi dir="ltr">85–137</bdi></span></div><pre dir="ltr" tabindex="0"><code data-file="ops/req5/interview.ts" data-start="85" data-end="137">async function liveLoad(apis: Container[], peers: Record&lt;string, string&gt;) {
+  const started = performance.now()
+  const replicas = { before: {} as Counts, transition: {} as Counts, down: {} as Counts }
+  const failures: string[] = []
+  let completed = 0
 
-    def stop_one():
-        if not trigger.wait(60):
-            raise RuntimeError('Load did not reach the stop threshold')
-        marks['stop_requested_s'] = time.monotonic() - started
-        stopping.set()
-        v.command('docker','stop','-t','2',first)
-        v.check(v.command('docker','inspect','-f','{{.State.Running}}',first)=='false','Replica still running')
-        marks['stop_confirmed_s'] = time.monotonic() - started
-        down.set()
+  async function batch(count: number, phase: keyof typeof replicas, delay = 0) {
+    await parallel(count, 12, async () =&gt; {
+      if (delay) await pause(delay)
+      try {
+        const response = await health()
+        const raw = response.headers[&quot;x-req5-upstream&quot;] ?? &quot;(missing)&quot;
+        const replica = peers[upstreamIp(response.headers)]
+        console.log(++completed + &quot;/500 [&quot; + phase + &quot;] HTTP &quot; + response.status + &quot; | X-Req5-Upstream: &quot; + raw + &quot; | &quot; + (replica ?? &quot;unknown upstream&quot;))
+        if (response.status === 200 &amp;&amp; replica) {
+          replicas[phase][replica] = (replicas[phase][replica] ?? 0) + 1
+        } else {
+          failures.push(response.status === 200 ? &quot;unknown upstream&quot; : &quot;HTTP &quot; + response.status)
+        }
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : &quot;connection failure&quot;
+        failures.push(reason)
+        console.log(++completed + &quot;/500 [&quot; + phase + &quot;] &quot; + reason + &quot; | no response headers&quot;)
+      }
+    })
+  }
 
-    def one(i):
-        # Keep the same pool active through the stop, and reserve a tail issued
-        # only after Docker confirms it. No client retries or hidden exclusions.
-        if i &gt;= 440 and not down.wait(45):
-            raise RuntimeError('Stop not confirmed during load')
-        time.sleep(0.06)
-        phase = 'down' if down.is_set() else 'transition' if stopping.is_set() else 'before'
-        try:
-            code, ip, _ = v.http('/up')
-            who = peers.get(ip)
-            ok = code == 200 and who is not None
-            error = str(code) if code != 200 else 'unknown upstream'
-        except (OSError, URLError) as exc:
-            who, ok, error = None, False, type(exc).__name__
-        with lock:
-            if ok:
-                counts[phase,who] += 1
-            else:
-                failures[error] += 1
-            rows.append((phase,ok))
-            if len(rows) == 100:
-                trigger.set()
-
-    try:
-        with futures.ThreadPoolExecutor(max_workers=1) as control, futures.ThreadPoolExecutor(max_workers=12) as clients:
-            stop_result = control.submit(stop_one)
-            list(clients.map(one,range(500)))
-            stop_result.result()
-        results = {p:{w:c for (ph,w),c in counts.items() if ph==p}
-                   for p in ('before','transition','down')}
-        stats = {'attempted':len(rows),'http_200':sum(counts.values()),'errors':dict(failures),
-                 'error_percent':100*sum(failures.values())/len(rows),'replicas':results,'stop_target':name,
-                 'elapsed_s':round(time.monotonic()-started,3),**{k:round(val,3) for k,val in marks.items()}}
-        print('500 requests / 12 clients:',json.dumps(stats),flush=True)
-        v.check(len(rows)==500 and sum(failures.values())&lt;=2,'More than 2 user-visible errors in 500 requests')
-        v.check(set(results['before'].keys())==set(peers.values()),'Not all three served before the stop')
-        v.check(set(results['down'].keys())==set(peers.values())-{name},'Unexpected distribution after confirmed stop')
-        v.check(sum(results['transition'].values())&gt;0,'No successful requests observed during the stop command')
-        return stats
-    finally:
-        start_healthy(first)</code></pre></details>
+  await batch(100, &quot;before&quot;)
+  check(sameSet(new Set(Object.keys(replicas.before)), new Set(Object.values(peers))), &quot;Expected all three replicas before the manual stop&quot;)
+  console.log(&quot;STOP NOW: in terminal 2, stop ONE of &quot; + apis.map((api) =&gt; api.name).join(&quot;, &quot;) + &quot;. Keep it stopped until START NOW.&quot;)
+  let stopped: Container | undefined
+  while (!stopped &amp;&amp; completed &lt; 440) {
+    // Pace these requests to give the presenter time to switch terminals.
+    await batch(Math.min(24, 440 - completed), &quot;transition&quot;, 2_000)
+    stopped = await stoppedReplica(apis)
+    if (!stopped &amp;&amp; completed &lt; 440) console.log(&quot;STOP NOW: waiting for your manual docker stop in terminal 2.&quot;)
+  }
+  check(stopped, &quot;No stopped replica observed during the load. Start with three running replicas and stop one at STOP NOW.&quot;)
+  const confirmed = (performance.now() - started) / 1_000
+  console.log(&quot;Docker confirmed &quot; + stopped.name + &quot; stopped. Sending the remaining requests.&quot;)
+  await batch(500 - completed, &quot;down&quot;)
+  check((await stoppedReplica(apis))?.id === stopped.id, &quot;Keep the selected replica stopped until START NOW&quot;)
+  const survivors = Object.fromEntries(Object.entries(peers).filter(([, name]) =&gt; name !== stopped.name))
+  check(sameSet(new Set(Object.keys(replicas.down)), new Set(Object.values(survivors))), &quot;Expected both surviving replicas after the stop&quot;)
+  check(!failures.includes(&quot;unknown upstream&quot;), &quot;A successful response did not identify a known API replica in X-Req5-Upstream&quot;)
+  const stats = { attempted: completed, http_200: completed - failures.length, errors: countBy(failures),
+    error_percent: 100 * failures.length / completed, replicas, stop_target: stopped.name, stop_confirmed_s: confirmed,
+    elapsed_s: (performance.now() - started) / 1_000 }
+  console.log(&quot;500 requests / 12 clients:&quot;, JSON.stringify(stats))
+  check(failures.length &lt;= 2, &quot;More than 2 user-visible errors in 500 requests&quot;)
+  const categories = await sample(6, survivors, { path: &quot;/api/categories&quot;, concurrency: 1 })
+  return { stats, stopped, categories }
+}</code></pre></details>
 <div class="scroll"><table><caption>طلبات فحص الصحة حسب حالة النسخة لحظة بدء الطلب، من تشغيل ٢٥ تشرين الثاني ٢٠٢٦</caption>
 <thead><tr><th scope="col">توقيت الإرسال</th><th scope="col"><bdi>api-1</bdi></th><th scope="col"><bdi>api-2</bdi></th><th scope="col"><bdi>api-3</bdi></th><th scope="col">المجموع</th></tr></thead><tbody>
 <tr><th scope="row">قبل بدء الإيقاف</th><td>٣٥</td><td>٣٤</td><td>٣٤</td><td>١٠٣</td></tr><tr><th scope="row">أثناء تنفيذ أمر الإيقاف</th><td>٥٠</td><td>١٤٤</td><td>١٤٣</td><td>٣٣٧</td></tr><tr><th scope="row">بعد تأكيد التوقف</th><td>٠</td><td>٣٠</td><td>٣٠</td><td>٦٠</td></tr></tbody></table></div>
-<p><strong>النتيجة المسجّلة</strong> هي ٥٠٠ استجابة ناجحة من أصل ٥٠٠. ظهر ١٠٣ طلباً في المرحلة الأولى لأن العملاء يعملون بالتوازي؛ قد يبدأ طلب آخر بين تسجيل النتيجة رقم ١٠٠ وبدء أمر الإيقاف. بعد تأكيد التوقف أجابت النسختان الباقيتان عن ٦٠ طلباً. يقبل السكربت حتى خطأين، بينما عدد الأخطاء في هذا التشغيل كان صفراً.</p>
-<p>في <code dir="ltr">finally</code> يعيد السكربت تشغيل النسخة الأولى، ثم يتأكد من سلامتها وعودة عنوانها إلى الترويسة. بعد ذلك يوقف الثانية ويعيدها، ويفعل الشيء نفسه مع الثالثة. في كل مرة أجابت النسختان الباقيتان عن ستة طلبات فعلية لقائمة التصنيفات <code dir="ltr">GET /api/categories</code>. هكذا يمكنك عرض قراءة من المتجر أيضاً.</p>
-<details><summary>اختبار كل نسخة منفردة على مسار التصنيفات</summary><div class="src"><a href="ops/req5/interview.py"><bdi dir="ltr">ops/req5/interview.py</bdi></a> <span>· الأسطر <bdi dir="ltr">51–62</bdi></span></div><pre dir="ltr" tabindex="0"><code data-file="ops/req5/interview.py" data-start="51" data-end="62">def check_individual_replica(name, cid, apis):
-    survivors = {ip: peer for ip, peer in edge_addresses(apis).items() if peer != name}
-    try:
-        v.command('docker', 'stop', '-t', '2', cid)
-        v.check(v.command('docker', 'inspect', '-f', '{{.State.Running}}', cid) == 'false',
-                name + ' did not stop')
-        while_down = v.sample(6, survivors, path='/api/categories', concurrency=1)
-    finally:
-        start_healthy(cid)
-    rejoined = sample_after_restore(apis)
-    print('Individual stop:', name, 'catalog responses:', while_down, 'after restart:', rejoined, flush=True)
-    return {'while_down_get_categories': while_down, 'after_restart_get_up': rejoined}</code></pre></details>
+<p><strong>النتيجة المسجّلة</strong> في العرض السابق ذي الإيقاف الآلي هي ٥٠٠ استجابة ناجحة من أصل ٥٠٠. ظهر ١٠٣ طلباً في المرحلة الأولى لأن العملاء يعملون بالتوازي؛ قد يبدأ طلب آخر بين تسجيل النتيجة رقم ١٠٠ وبدء أمر الإيقاف. بعد تأكيد التوقف أجابت النسختان الباقيتان عن ٦٠ طلباً. يقبل السكربت حتى خطأين، بينما عدد الأخطاء في هذا التشغيل كان صفراً.</p>
+<p>اترك النسخة متوقفة حتى ينتهي اختبار الـ٥٠٠ وستة طلبات لقائمة التصنيفات. عند ظهور <bdi>START NOW</bdi> شغّل النسخة نفسها بيدك. يتحقق السكربت من عودة النسخ الثلاث إلى التوزيع قبل إنشاء طلبات الشراء.</p>
+<details><summary>كيف يتعرف الاختبار على النسخة التي أوقفتها؟</summary><div class="src"><a href="ops/req5/interview.ts"><bdi dir="ltr">ops/req5/interview.ts</bdi></a> <span>· الأسطر <bdi dir="ltr">78–83</bdi></span></div><pre dir="ltr" tabindex="0"><code data-file="ops/req5/interview.ts" data-start="78" data-end="83">async function stoppedReplica(apis: Container[]) {
+  const names = await docker([&quot;inspect&quot;, &quot;-f&quot;, &quot;{{.Name}} {{.State.Status}}&quot;, ...apis.map((api) =&gt; api.id)])
+  const stopped = names.split(/\r?\n/).filter((line) =&gt; line.endsWith(&quot; exited&quot;))
+  check(stopped.length &lt;= 1, &quot;Stop one API replica at a time&quot;)
+  return apis.find((api) =&gt; stopped.includes(&quot;/&quot; + api.name + &quot; exited&quot;))
+}</code></pre></details>
 </section>
 <section id="mail"><div class="time">الدقيقة <bdi>4:00–6:30</bdi></div><h2>كيف نعرف أيّ عامل أرسل البريد، وكم نسخة وصلت؟</h2>
 <p>بعد تجربة القراءة، يُنشئ الاختبار زبوناً ومنتجاً بمخزون كافٍ، ثم يرسل ٢٤ عملية شراء عبر <code dir="ltr">POST /api/orders</code> بمفتاح <code dir="ltr">Idempotency-Key</code> مستقل لكل طلب. ترجع الواجهة <code dir="ltr">201</code> ورقم الطلب. يحفظ التطبيق حدث <code dir="ltr">OrderCreated</code> في جدول الأحداث، ويقرأه <code dir="ltr">outbox-publisher</code> لينشره إلى RabbitMQ. هكذا يكون لدينا رقم طلب تجاري ومعرّف حدث يمكن تتبّعه.</p>
@@ -269,22 +256,23 @@ volumes:
             ]);
         }, 1);
     }</code></pre></details>
-<details><summary>دالة عدّ الرسائل الواصلة لكل رقم طلب في الصندوق</summary><div class="src"><a href="ops/req5/interview.py"><bdi dir="ltr">ops/req5/interview.py</bdi></a> <span>· الأسطر <bdi dir="ltr">140–155</bdi></span></div><pre dir="ltr" tabindex="0"><code data-file="ops/req5/interview.py" data-start="140" data-end="155">def inbox_counts():
-    query = urlencode({'query':'to:'+RECIPIENT,'limit':100})
-    with v.opener.open(INBOX+'/api/v1/search?'+query,timeout=8) as response:
-        box = json.load(response)
-    # Count distinct actual mailbox entries by order; never use Message-ID as a
-    # unique count, since a duplicate may have the exact same Message-ID.
-    ids, mail = set(), Counter()
-    for msg in box['messages']:
-        if not any(x['Address']==RECIPIENT for x in msg['To']):
-            continue
-        v.check(msg['ID'] not in ids,'Mailbox returned the same entry twice')
-        ids.add(msg['ID'])
-        m = re.fullmatch(r'Order #(\d+) confirmation',msg['Subject'])
-        v.check(bool(m),'Unexpected email to the run-specific recipient')
-        mail[int(m[1])] += 1
-    return mail</code></pre></details>
+<details><summary>دالة عدّ الرسائل الواصلة لكل رقم طلب في الصندوق</summary><div class="src"><a href="ops/req5/interview.ts"><bdi dir="ltr">ops/req5/interview.ts</bdi></a> <span>· الأسطر <bdi dir="ltr">54–70</bdi></span></div><pre dir="ltr" tabindex="0"><code data-file="ops/req5/interview.ts" data-start="54" data-end="70">export async function inboxCounts(inbox: string, recipient: string): Promise&lt;Counts&gt; {
+  const search = new URLSearchParams({ query: &quot;to:&quot; + recipient, limit: &quot;100&quot; })
+  const box = await getJson&lt;{ messages: { ID: string; To: { Address: string }[]; Subject: string }[] }&gt;(
+    inbox + &quot;/api/v1/search?&quot; + search, 8_000)
+  // Count mailbox entries by internal ID. Duplicate deliveries may share an SMTP Message-ID.
+  const ids = new Set&lt;string&gt;()
+  const orders: number[] = []
+  for (const message of box.messages) {
+    if (!message.To.some((entry) =&gt; entry.Address === recipient)) continue
+    check(!ids.has(message.ID), &quot;Mailbox returned the same entry twice&quot;)
+    ids.add(message.ID)
+    const match = /^Order #(\d+) confirmation$/.exec(message.Subject)
+    check(match, &quot;Unexpected email to the run-specific recipient&quot;)
+    orders.push(Number(match[1]))
+  }
+  return countBy(orders)
+}</code></pre></details>
 <p class="note">لتتبّع إنشاء زبون الاختبار وإعادة نشر الحدث افتح <a href="ops/req5/interview-fixture.php"><bdi dir="ltr">ops/req5/interview-fixture.php</bdi></a>. ولمراجعة الربط بين رقم الطلب والعامل والنسخ المستلمة افتح <a href="docs/req5-interview-evidence.json"><bdi dir="ltr">docs/req5-interview-evidence.json</bdi></a>.</p>
 </section>
 <section id="state"><div class="time">الدقيقة <bdi>6:30–8:00</bdi></div><h2>ما الذي كشفه الانتقال من نسخة إلى ثلاث؟</h2>
@@ -301,13 +289,13 @@ volumes:
 </section>
 <section id="demo"><div class="time">الدقيقة <bdi>8:00–8:45</bdi></div><h2>ماذا أفتح أمام الدكتور؟</h2>
 <ol><li><strong>Postman.</strong> أرسل طلب الصحة عدة مرات واعرض ترويسة النسخة في الرد. <a href="http://127.0.0.1:8015/up">عنوان البوابة</a></li>
-<li><strong>نافذة الأوامر.</strong> شغّل الاختبار الآلي من جذر المشروع. نفّذ أمر جهازك من الأسطر أدناه. عند ظهور <code dir="ltr">PASS</code> افتح تقرير ذلك التشغيل واعرض <code dir="ltr">load.replicas.down</code> ثم <code dir="ltr">initial_worker_jobs</code>.</li>
+<li><strong>نافذة الأوامر.</strong> شغّل الاختبار من جذر المشروع وافتح طرفية ثانية لتوقيف النسخة وتشغيلها عند الإشارتين. نفّذ أمر جهازك من الأسطر أدناه. عند ظهور <code dir="ltr">PASS</code> افتح تقرير ذلك التشغيل واعرض <code dir="ltr">load.replicas.down</code> ثم <code dir="ltr">initial_worker_jobs</code>.</li>
 <li><strong>صندوق البريد.</strong> انسخ <code dir="ltr">test_recipient</code> من التقرير وابحث عنه في الصندوق لعزل رسائل آخر تجربة. اختر رقماً من <code dir="ltr">orders</code> وطابق عنوان الرسالة مع رقم الطلب والعامل وعدد النسخ المستلمة. <a href="http://127.0.0.1:8025">فتح Mailpit</a> · <a href="docs/req5-interview-evidence.json">فتح تقرير التشغيل</a></li></ol>
 <p class="note">الوقت المقدّر للشرح مع الإشارة إلى الكود هو ٨:٤٥ دقائق. جهّز الصور والحاويات مسبقاً وشغّل الاختبار في بداية العرض ليكون التقرير جاهزاً عند الوصول إلى هذه الفقرة. الأرقام المعروضة في هذا الملف لقطة محفوظة من يوم ٢٥ تشرين الثاني ٢٠٢٦؛ يتحدّث ملف JSON عند نجاح تشغيل جديد.</p>
 <h3>أمر المقابلة على جهاز ملاد</h3>
 <p>من PowerShell، عندما تكون حاويات المقابلة شغالة في Ubuntu:</p>
 <pre class="terminal" dir="ltr" tabindex="0"><code>Set-Location 'E:\Projects\internet-applications'
-wsl -d Ubuntu -- python3 ops/req5/interview.py</code></pre>
+node .\ops\req5\interview.ts</code></pre>
 <h3>جهاز الزميل مع Docker Desktop</h3>
 <p>من PowerShell في مشروع الزميل، تأكد من وجود ملف البيئة ومجلد الأسرار المحليين. نفّذ كل سطر كاملاً وانتظر نجاحه. إذا كان بناء الصور جارياً بالفعل، تابع من سطر التشغيل بعد اكتماله.</p>
 <pre class="terminal" dir="ltr" tabindex="0"><code>Set-Location 'C:\Users\NEW MSI\Desktop\see'
@@ -315,7 +303,7 @@ git pull --ff-only origin main
 docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml build migrate inventory-service
 docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml up -d --no-build --wait
 docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml ps api email-worker
-py -3 -X utf8 .\ops\req5\interview.py</code></pre>
+node .\ops\req5\interview.ts</code></pre>
 <p>في أول تحضير يبني Docker صورة Laravel التي تتضمن امتداد gRPC. إذا بلغ سجل البناء حد العرض، اترك الأمر حتى يعود مؤشر PowerShell وافحص <code dir="ltr">$LASTEXITCODE</code>. الصفر يعني نجاح البناء. عند تجهيز الخدمات مسبقاً يكفي تشغيل سطر الاختبار الأخير من مجلد المشروع.</p>
 <h3>لإظهار السجلات والرسائل على جهاز الزميل</h3>
 <pre class="terminal" dir="ltr" tabindex="0"><code>docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml logs --since=5m email-worker | Select-String 'Order email processed'
@@ -324,7 +312,7 @@ $proof.test_recipient
 $proof.orders | Format-Table id, worker, received_copies
 Start-Process 'http://127.0.0.1:8025'</code></pre>
 <h3>إذا طلب الدكتور إيقاف نسخة بيدك</h3>
-<p>بعد انتهاء الاختبار الآلي، اختر زوجاً واحداً. نفّذ سطر الإيقاف ثم أرسل من Postman عدة طلبات إلى العنوان نفسه. بعدها نفّذ سطر التشغيل وانتظر رجوع عنوان النسخة إلى الترويسة قبل تجربة النسخة التالية. على جهاز ملاد نفّذ أوامر Docker داخل Ubuntu، وعلى جهاز الزميل في PowerShell.</p>
+<p>اختر زوجاً واحداً. عند ظهور STOP NOW نفّذ سطر الإيقاف في الطرفية الثانية. عند ظهور START NOW نفّذ سطر التشغيل وانتظر رجوع عنوان النسخة إلى الترويسة قبل تجربة النسخة التالية. على جهاز ملاد نفّذ أوامر Docker داخل Ubuntu، وعلى جهاز الزميل في PowerShell.</p>
 <pre class="terminal" dir="ltr" tabindex="0"><code>docker stop ecommerce-req5-api-1
 docker start ecommerce-req5-api-1
 

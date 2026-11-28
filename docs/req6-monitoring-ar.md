@@ -19,18 +19,20 @@
 
 من **Ubuntu / WSL**، إذا كنت بدأت العرض بالصور الموجودة والكود المحلي على جهاز ملاد، فهذه هي أوامر التشغيل والإثبات:
 
+شغّل الاختبارات من جذر المشروع باستخدام Node.js 24.2 أو أحدث. إذا كان Node.js مثبتاً على Windows فقط، نفّذ أسطر الاختبار التي تبدأ بـ `node` من PowerShell بعد تشغيل الحاويات.
+
 ```bash
 cd /mnt/e/Projects/internet-applications
 bash ops/req6/compose.sh --local-sources up -d --no-build --pull never --wait
-python3 ops/req6/verify.py --monitoring-only
-python3 ops/req6/verify.py
+node ops/req6/verify.ts --monitoring-only
+node ops/req6/verify.ts
 ```
 
 اترك نافذة Ubuntu مفتوحة طوال العرض. يؤكّد الخيار `--monitoring-only` وجود اللوحة وقاعدتي التنبيه ونجاح جمع المقاييس من البوابة والوسيط. أما التشغيل الأخير فينشئ ستة طلبات شراء تجريبية، ويوقف خدمات العرض ويرجعها تلقائياً. بعد رجوع API يستطيع طلب جديد النجاح فوراً، بينما يحتاج تنبيه الأخطاء إلى خروج الردود السابقة من نافذة الدقيقة حتى يصل إشعار التعافي. تُسلَّم رسائل العرض إلى [صندوق Mailpit المحلي](http://127.0.0.1:8026).
 
 ### تجهيز جهاز آخر
 
-يتطلب هذا العرض Docker Compose الداعم لـ `!override` (٢٫٢٤٫٤ أو أحدث)، وPython 3.9 أو أحدث، وملف بيئة المشروع وملفات أسرار قواعد البيانات المعتادة. خذ خطوات إعدادها من [دليل ما بعد السحب](after-pull-setup.md). من جذر المشروع في Ubuntu:
+يتطلب هذا العرض Docker Compose الداعم لـ `!override` (٢٫٢٤٫٤ أو أحدث)، وNode.js 24.2 أو أحدث، وملف بيئة المشروع وملفات أسرار قواعد البيانات المعتادة. خذ خطوات إعدادها من [دليل ما بعد السحب](after-pull-setup.md). من جذر المشروع في Ubuntu:
 
 ```bash
 # مرة واحدة إذا لم تكن صورة Laravel للمتطلب الخامس مجهّزة مسبقاً
@@ -39,8 +41,8 @@ docker compose -f docker-compose.req5.yml build migrate
 # ابْنِ خدمات المتطلب السادس من كود المشروع
 bash ops/req6/compose.sh build migrate inventory-service
 bash ops/req6/compose.sh up -d --no-build --wait
-python3 ops/req6/verify.py --monitoring-only
-python3 ops/req6/verify.py
+node ops/req6/verify.ts --monitoring-only
+node ops/req6/verify.ts
 ```
 
 في وضع الصور الجاهزة `--local-sources` يستخدم السكربت صور حاويات المتطلب الخامس الموجودة، ويربط مصدر Laravel وملفات JavaScript المترجمة للقراءة فقط. إذا عدّلت خدمة المستودع، نفّذ `npm ci` ثم `npm run build` داخل `inventory-service` قبل تشغيل هذا الوضع. في طريقة البناء العادية ينفّذ Docker ترجمة TypeScript داخل الصورة. يخصص المعمل ذاكرة صغيرة لقاعدتي البيانات. خدمات الجدولة وبث الواجهة لها ملف تشغيل اختياري اسمه `realtime`، لأن العرض يمرّ عبر HTTP والمستودع وطابور البريد.
@@ -73,7 +75,7 @@ bash ops/req6/compose.sh logs -f --tail=0 http-metrics
 بعد نجاح الاختبار تجد رقم الطلب و`correlation_id` في `docs/req6-evidence.json`. ابحث عنه في الخدمات معاً:
 
 ```bash
-TRACE=$(python3 -c "import json; print(json.load(open('docs/req6-evidence.json'))['correlation_id'])")
+TRACE=$(node -p 'require("./docs/req6-evidence.json").correlation_id')
 bash ops/req6/compose.sh logs --no-color api inventory-service outbox-publisher email-worker | grep -F "$TRACE"
 ```
 

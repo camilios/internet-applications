@@ -1,0 +1,98 @@
+﻿# النافذة ٢ — PowerShell — افتح Ubuntu أولاً واترك هذه النافذة مفتوحة طوال العرض
+wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications
+
+# ١ — النافذة ١ — PowerShell — تشغيل المتطلب السادس على جهاز ملاد
+Set-Location 'E:\Projects\internet-applications'
+wsl -d Ubuntu -- bash ops/req6/compose.sh --local-sources up -d --no-build --pull never --wait
+node ops/req6/verify.ts --monitoring-only
+Start-Process 'http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&to=now&refresh=5s'
+Start-Process 'http://127.0.0.1:3006/alerting/list'
+node ops/req6/verify.ts
+
+# النافذة ١ — بعد PASS — عرض فترة الضغط والتنبيهين ومسار الطلب
+$req6 = Get-Content -Raw .\docs\req6-evidence.json | ConvertFrom-Json
+Start-Process $req6.dashboard_url
+$req6.client_http_200
+$req6 | Select-Object queue_ready, observed_http_5xx, delivered_alerts, recovered_alerts | Format-List
+$req6.trace | Format-Table time, service, message, correlation_id -AutoSize -Wrap
+
+# ٢ — النافذة ١ — بعد انتهاء اختبار السادس، الانتقال إلى اختبار الـ ٥٠٠ طلب اليدوي للمتطلب الخامس
+wsl -d Ubuntu -- bash ops/req6/compose.sh --local-sources stop
+wsl -d Ubuntu -- docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml start mysql inventory-mysql redis rabbitmq inventory-service api gateway outbox-publisher mailpit email-worker
+wsl -d Ubuntu -- docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml ps api gateway email-worker
+node ops/req5/interview.ts
+
+# النافذة ٢ — Ubuntu — عند ظهور STOP NOW في النافذة ١ نفّذ سطر الإيقاف فقط وراقب X-Req5-Upstream في أسطر [down]
+docker stop ecommerce-req5-api-2
+
+# النافذة ٢ — Ubuntu — عند ظهور START NOW في النافذة ١ أعد تشغيل النسخة نفسها
+docker start ecommerce-req5-api-2
+
+# النافذة ١ — بعد PASS — عرض عدد الطلبات والأخطاء والنسخ التي ردّت أثناء التوقف وبعد العودة
+$req5 = Get-Content -Raw .\docs\req5-interview-evidence.json | ConvertFrom-Json
+$req5.load | Select-Object attempted, http_200, error_percent, stop_target
+$req5.load.replicas.down
+$req5.after_restore
+$req5 | Select-Object http_201_orders, distinct_mailbox_entries, extra_mail_after_replay
+$req5.initial_worker_jobs
+
+# ٣ — النافذة ١ — الانتقال من Mailpit إلى خدمات المتطلب الرابع التي تستخدم Resend
+wsl -d Ubuntu -- docker compose -f docker-compose.req5.yml -f docker-compose.req5-interview.yml stop
+wsl -d Ubuntu -- docker compose --env-file .env up -d --no-build --wait mysql mysql-replica inventory-mysql redis inventory-service rabbitmq backend outbox-publisher email-worker
+if ($LASTEXITCODE -ne 0) { throw 'تعذّر تشغيل خدمات المتطلب الرابع' }
+
+# النافذة ١ — تسجيل الدخول بحساب العرض المحفوظ واختيار منتج متاح قبل تبديل كلمة مرور SMTP
+$api = 'http://127.0.0.1:8000/api'
+$pm = (Get-Content -Raw .\postman\E-Commerce.Resend.local.postman_environment.json | ConvertFrom-Json).values
+$loginBody = @{ email = ($pm | Where-Object key -eq customer_email).value; password = ($pm | Where-Object key -eq customer_password).value } | ConvertTo-Json
+$login = Invoke-RestMethod -Method Post -Uri "$api/login" -ContentType 'application/json' -Body $loginBody -ErrorAction Stop
+$headers = @{ Authorization = "Bearer $($login.access_token)"; 'Idempotency-Key' = [guid]::NewGuid().ToString() }
+$items = (Invoke-RestMethod "$api/products?per_page=100" -ErrorAction Stop).data
+$product = $null
+foreach ($item in $items) {
+    $detail = (Invoke-RestMethod "$api/products/$($item.id)" -ErrorAction Stop).data
+    if ($detail.stock -gt 0) { $product = $detail; break }
+}
+if (-not $product) { throw 'لم يوجد منتج متاح في القائمة' }
+$orderBody = @{ items = @(@{ product_id = $product.id; quantity = 1 }) } | ConvertTo-Json -Depth 4
+
+# النافذة ١ — الصق الكتلة التالية كاملة — عرض عدد رسائل DLQ قبل التجربة
+function Get-DlqCount {
+    $rows = wsl -d Ubuntu -- docker compose exec -T rabbitmq rabbitmqctl -q list_queues -p ecommerce name messages_ready
+    $row = $rows | Select-String '^orders\.email\.dlq\s+(\d+)\s*$' | Select-Object -First 1
+    if (-not $row) { throw 'تعذرت قراءة عداد orders.email.dlq' }
+    return [int]$row.Matches[0].Groups[1].Value
+}
+$before = Get-DlqCount
+"orders.email.dlq before = $before"
+
+# النافذة ١ — الصق try/finally كاملة — تبديل العامل، إنشاء طلب واحد، انتظار DLQ ثم استرجاع كلمة المرور الصحيحة
+try {
+    wsl -d Ubuntu -- docker compose --env-file .proof.env up -d --no-deps --no-build --force-recreate --wait email-worker
+    if ($LASTEXITCODE -ne 0) { throw 'تعذّر تشغيل العامل بملف .proof.env' }
+    $since = [datetime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
+    $order = (Invoke-RestMethod -Method Post -Uri "$api/orders" -Headers $headers -ContentType 'application/json' -Body $orderBody -ErrorAction Stop).data
+    $orderId = [int]$order.id
+    if ($orderId -lt 1) { throw 'تعذّر تحديد رقم الطلب' }
+    $query = "echo app('db')->table('outbox_events')->useWritePdo()->where('order_id',$orderId)->value('event_id');"
+    $eventId = (wsl -d Ubuntu -- docker compose exec -T backend php artisan tinker "--execute=$query" | Out-String).Trim()
+    if (-not ($eventId -as [guid])) { throw 'تعذّر تحديد معرّف حدث الطلب' }
+    "Order $orderId | event $eventId"
+    $deadline = (Get-Date).AddMinutes(15)
+    do {
+        $after = Get-DlqCount
+        Write-Host "$(Get-Date -Format HH:mm:ss) | orders.email.dlq = $after"
+        if ($after -gt $before) {
+            $fileLog = wsl -d Ubuntu -- docker compose exec -T email-worker grep -sF $eventId storage/logs/laravel.log
+            $dockerLog = wsl -d Ubuntu -- docker compose logs --no-color --since $since email-worker
+            $attempts = @($fileLog) + @($dockerLog) | Select-String -SimpleMatch $eventId | Select-String 'Order email deferred'
+            if ($attempts | Select-String 'dead_letter') { $attempts; break }
+        }
+        if ((Get-Date) -ge $deadline) { throw 'انتهت المهلة قبل إثبات وصول حدث هذا الطلب إلى DLQ' }
+        Start-Sleep -Seconds 10
+    } while ($true)
+    "PASS | order $orderId | event $eventId | orders.email.dlq: $before -> $after"
+} finally {
+    wsl -d Ubuntu -- docker compose --env-file .env up -d --no-deps --no-build --force-recreate --wait email-worker
+    if ($LASTEXITCODE -ne 0) { throw 'تعذرت إعادة العامل إلى إعدادات .env' }
+}
