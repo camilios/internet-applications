@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل مقابلة Req6 · Monitoring & Observability · 15 دقيقة</title>
+  <style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9bb4; --accent: #3b82f6;
+      --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+      --code: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI","Tahoma","Arial",sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; padding: 1.5rem 1rem 4rem; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.55rem; color: #fff; margin-bottom: .35rem; }
+    header p { color: var(--muted); font-size: .95rem; }
+    .timeline { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 1rem; }
+    .timeline span { background: var(--card); border: 1px solid var(--border); padding: .25rem .65rem; border-radius: 999px; font-size: .78rem; color: var(--muted); }
+    .timeline span.on { color: var(--accent); border-color: var(--accent); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin-bottom: 1.2rem; }
+    section h2 { font-size: 1.15rem; color: #fff; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .time { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; border-radius: 6px; }
+    .say { background: rgba(34,197,94,.1); border-right: 3px solid var(--green); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .94rem; }
+    .show { background: rgba(59,130,246,.1); border-right: 3px solid var(--accent); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .ask { background: rgba(245,158,11,.1); border-right: 3px solid var(--orange); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .warn { background: rgba(239,68,68,.1); border-right: 3px solid var(--red); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    pre { direction: ltr; text-align: left; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: .6rem 0; }
+    .ic { font-family: monospace; background: var(--code); padding: .08rem .3rem; border-radius: 3px; font-size: .84em; direction: ltr; display: inline-block; }
+    ul, ol { padding-right: 1.25rem; margin: .5rem 0 .7rem; }
+    li { margin-bottom: .35rem; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+    .toc h3 { color: var(--orange); margin-bottom: .5rem; font-size: 1rem; }
+    .toc ol { padding-right: 1.2rem; font-size: .9rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+    th { background: rgba(255,255,255,.04); color: var(--muted); }
+    .min { color: var(--orange); font-weight: 700; }
+    .question { margin:.45rem 0; border:1px solid var(--border); border-radius:7px; padding:.45rem .75rem }
+    .question summary, .prep summary { cursor:pointer; font-weight:600; color:#f8c577 }
+    .question p { margin:.55rem 0 .15rem } .where { color:#b8c9df; font-size:.86rem; overflow-wrap:anywhere }
+    .pace { color:#b8c9df; font-size:.9rem; margin:.2rem 0 .8rem }
+    .prep { margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem }
+    .wrap { overflow-wrap:anywhere } pre { direction:ltr; text-align:left; overflow:auto; unicode-bidi:isolate }
+    .wrap a { color:#8ac1ff } .quiz h3 { margin:1rem 0 .4rem } :focus-visible { outline:2px solid #f8c577 }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>دليل مقابلة المتطلب السادس</h1>
+  <p>Monitoring &amp; Observability · ١٥ دقيقة للشرح والمناقشة · توقيت التجربة يتبع ما يظهر في الطرفية</p>
+  <div class="timeline">
+    <span class="on">0–1 مقدمة</span>
+    <span class="on">1–4 مقاييس</span>
+    <span class="on">4–7 تنبيهات</span>
+    <span class="on">7–11 سجلات وتتبع</span>
+    <span class="on">11–13 حماية</span>
+    <span class="on">13–15 إثبات</span>
+  </div>
+</header>
+
+<details class="prep" open><summary>قبل المقابلة · تشغيل المعمل والتأكد من الجاهزية</summary><p>على جهاز ملاد المجهّز بالصور المحلية، افتح PowerShell وادخل إلى Ubuntu. اترك هذه النافذة مفتوحة.</p><pre dir="ltr"><code>wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications</code></pre><p>داخل Ubuntu، شغّل الخدمات ثم اعرض حالتها. تحقّق من وجود ثلاث حاويات API وثلاثة عمّال للبريد.</p><pre dir="ltr"><code>bash ops/req6/compose.sh --local-sources up -d --no-build --pull never --wait
+bash ops/req6/compose.sh --local-sources ps</code></pre><p>في نافذة PowerShell ثانية، افحص البوابة ثم محتوى نظام المراقبة نفسه.</p><pre dir="ltr"><code>Set-Location &#x27;E:\Projects\internet-applications&#x27;
+curl.exe --noproxy &quot;*&quot; -si http://127.0.0.1:8016/up
+node ops/req6/verify.ts --monitoring-only</code></pre><p>اطلب <bdi>HTTP 200</bdi> من البوابة. في ناتج Node ابحث عن ست لوحات، والهدفين <bdi>gateway, rabbitmq</bdi>، واسمي قاعدتي التنبيه. هذه قراءة للجاهزية. اختبار تسليم التنبيهات يبدأ مع التجربة الكاملة.</p><p>افتح <a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana الحيّة</a> و<a href="http://127.0.0.1:3006/alerting/list">قواعد التنبيه</a> قبل العرض. عند بدء الدقيقة الأولى نفّذ الأمر التالي مرة واحدة. سيوقف الاختبار خدمات المعمل المعزول ويعيدها بنفسه.</p><pre dir="ltr"><code>node ops/req6/verify.ts</code></pre></details>
+<nav class="toc">
+  <h3>خريطة الدقائق</h3><p>ابدأ ساعة الشرح بعد جاهزية الحاويات. خصّص آخر جزء من كل فقرة لسؤال واحد. بقية الأسئلة للتدريب قبل المقابلة. عند ظهور نتيجة حيّة اعرضها فوراً، ثم ارجع إلى الفقرة التي كنت تشرحها.</p>
+  <ol>
+    <li><a href="#p0">0:00–1:00 · افتتاح وجملة الهدف</a></li>
+    <li><a href="#p1">1:00–4:00 · المقاييس (Nginx → Prometheus → Grafana)</a></li>
+    <li><a href="#p2">4:00–7:00 · التنبيهات (قاعدتان + webhook)</a></li>
+    <li><a href="#p3">7:00–11:00 · السجلات وCorrelation ID عبر السلسلة</a></li>
+    <li><a href="#p4">11:00–13:00 · حماية البيانات في السجلات</a></li>
+    <li><a href="#p5">13:00–15:00 · الإثبات (ضغط + تنبيه + تتبع طلب)</a></li>
+    <li><a href="#q">مراجعة سريعة قبل المقابلة</a></li>
+  </ol>
+</nav>
+
+<!-- ========== 0 ========== -->
+<section id="p0">
+  <h2><span class="time">0:00–1:00</span> افتتاح وجملة الهدف</h2><p class="pace">٠:٠٠–٠:٢٥ شغّل الاختبار أمام اللوحة وعرّف الهدف. ٠:٢٥–٠:٤٠ اعرض نتيجة الجاهزية. ٠:٤٠–١:٠٠ سؤال الافتتاح.</p>
+
+  <div class="say">
+    <strong>قل حرفيًا:</strong><br>
+    «المتطلب السادس هو المراقبة وتتبع الأعطال. الهدف أن نعرف ما يحدث داخل النظام، ونعلم بالمشكلة قبل أن يخبرنا بها المستخدم. قسّمت الحل إلى أربعة أجزاء: مقاييس، تنبيهات، سجلات مع معرّف تتبع، وحماية البيانات في السجلات.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> نتيجة فحص الجاهزية، ثم منحنى الطلبات على اللوحة. عند ظهور <bdi>Load shown on Grafana</bdi> تكون الدفعة انتهت. إذا فات عرض الذروة حيّاً، افتح رابط فترة التجربة من تقرير الجولة بعد ظهور <bdi>PASS</bdi>.
+  </div>
+<div class="quiz"><h3>اختبر نفسك مع الأستاذ</h3><p>أجب بصوتك أولاً، ثم افتح السؤال لمقارنة إجابتك.</p><details class="question"><summary>كل الحاويات ظاهرة بحالة Up. ما الدليل الإضافي على أن المراقبة تستقبل بيانات فعلاً؟</summary><p>أفحص /up عبر البوابة، ثم أطلب monitoring-only. يتحقق الأخير من وصول Grafana وPrometheus ومن وجود سلسلتَي up بقيمة 1 للهدفين والقواعد المجهّزة. أحتاج تجربة إضافية لإثبات أن الـwebhook استلم إشعاراً.</p></details><details class="question"><summary>ظهرت لوحة سليمة اليوم وتقرير PASS من الأسبوع الماضي. كيف تربط النتائج بعرض اليوم؟</summary><p>أنتظر PASS للجولة الحالية وأطابق started_utc مع وقت التشغيل، ثم أفتح dashboard_url في التقرير وأستخدم correlation_id الخاص بالجولة عند عرض السجلات.</p></details></div>
+</section>
+
+<!-- ========== 1 ========== -->
+<section id="p1">
+  <h2><span class="time">1:00–4:00</span> المقاييس · من Nginx إلى Grafana</h2><p class="pace">١:٠٠–١:٥٠ تتبّع سجل Nginx إلى المصدّر. ١:٥٠–٣:٠٠ اقرأ العدّاد وp95 والطابور. ٣:٠٠–٣:٣٠ طابق الرسم مع الطرفية. ٣:٣٠–٤:٠٠ سؤال.</p>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «بدأت من البوابة. Nginx لا يجمع المقاييس بنفسه، لكنه يكتب ثلاثة حقول فقط في كل طلب: رمز الحالة، زمن الاستجابة، وعنوان النسخة التي خدمت الطلب. لا يرسل المسار ولا الرؤوس ولا الجسم — عمدًا.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر ملف:</strong> <span class="ic">nginx-format.conf</span> ثم <span class="ic">nginx-access.conf</span>
+<p class="where"><bdi>ops/req6/nginx-format.conf</bdi> · الأسطر <bdi>2–2</bdi></p><pre dir="ltr"><code>log_format req6_metrics escape=json &#x27;{&quot;status&quot;:$status,&quot;seconds&quot;:$request_time,&quot;upstream&quot;:&quot;$upstream_addr&quot;}&#x27;;</code></pre><p class="where"><bdi>ops/req6/nginx-access.conf</bdi> · الأسطر <bdi>1–3</bdi></p><pre dir="ltr"><code>access_log syslog:server=172.30.65.10:5514,tag=req6,nohostname req6_metrics;
+# Nginx diagnostic messages may contain the full request line.
+error_log /dev/null;</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «هذه السجلات تُرسل عبر UDP إلى عنوان ثابت 172.30.65.10 على المنفذ 5514. هناك برنامج Node صغير اسمه http-metrics يستقبلها، يحدّث عدادات وHistogram، ويعرضها على /metrics بصيغة Prometheus.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">http-metrics.mjs</span> — دالة <span class="ic">observe</span> ثم <span class="ic">metrics</span>
+<p class="where"><bdi>ops/req6/http-metrics.mjs</bdi> · الأسطر <bdi>14–15</bdi></p><pre dir="ltr"><code>  const address = upstream.match(/(\d+\.\d+\.\d+\.\d+):8000$/)?.[1]
+  const replica = address &amp;&amp; isIPv4(address) ? address : &#x27;gateway&#x27;</code></pre><p class="where"><bdi>ops/req6/http-metrics.mjs</bdi> · الأسطر <bdi>20–23</bdi></p><pre dir="ltr"><code>  stats.codes.set(status, (stats.codes.get(status) ?? 0) + 1)
+  stats.count++
+  stats.sum += seconds
+  buckets.forEach((bound, i) =&gt; { if (seconds &lt;= bound) stats.buckets[i]++ })</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «Prometheus يسحب كل 5 ثوانٍ من هدفين: http-metrics على 9108، وRabbitMQ على 15692 بعد فلترة مقاييس الطوابير فقط. Grafana تعرض ست لوحات: الطلبات حسب النسخة، p95 لزمن الاستجابة، الأخطاء في الدقيقة، عمق الطابور، الرسائل الجاهزة، ومعدل الطلبات.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">prometheus.yml</span> (الهدفان) ثم لوحة Grafana سريعًا.
+  </div>
+
+  
+<h3>كيف تقرأ الرسم أمام الأستاذ؟</h3><p>تأخذ البوابة زمن الطلب كاملاً من منظور Nginx، وقد يشمل إعادة المحاولة. يحسب المصدّر رداً واحداً لكل سجل ويُنسب إلى آخر عنوان اتصلت به البوابة. عندما لا ينتهي الحقل بعنوان IPv4 صالح على المنفذ 8000، تُنسب العينة إلى <bdi>gateway</bdi>.</p>
+<p>عداد الطلبات تراكمي. اعرض فرق قراءتين لتحديد عدد طلبات الجولة. رسم سرعة الطلبات يعرض معدلاً في الثانية. يستنتج Prometheus قيمة p95 تقريبياً من دلاء زمنية خلال آخر دقيقة. تعرض اللوحة p95 لكل نسخة، بينما يجمع الاختبار الدلاء عبر النسخ فيحسب قيمة واحدة.</p>
+<p>عمق طابور البريد يشمل الرسائل الجاهزة والرسائل المسلّمة التي تنتظر الإقرار. تنبيه التراكم يراقب الجاهزة فقط. لوحة الأخطاء تعرض 4xx و5xx، وقاعدة تنبيه الخادم تحسب 5xx فقط.</p>
+<div class="quiz"><h3>اختبر نفسك مع الأستاذ</h3><p>أجب بصوتك أولاً، ثم افتح السؤال لمقارنة إجابتك.</p><details class="question"><summary>سجّل العميل ٥٠٠ نجاح وزادت عدّادات Prometheus بمقدار ٥٠١. ما المقارنة التي يجريها الكود؟ وما الذي يمكن أن تخفيه؟</summary><p>يتأكد أن زيادة عداد 200 لكل عنوان نسخة تغطي على الأقل عدد ردود تلك النسخة لدى العميل. طلب فحص يدوي إضافي يفسّر الزيادة. ولو فُقدت عينة UDP ووصل طلب إضافي على النسخة نفسها فقد تتعادل القيم؛ المقارنة تختبر التغطية العددية ولا تربط كل رزمة بطلب منفرد.</p></details><details class="question"><summary>رأينا p95 مرتفعاً على نسخة واحدة، لكن p95 في التقرير منخفض. هل في الحساب تناقض؟</summary><p>تجمع اللوحة دلاء الزمن حسب le والنسخة، بينما يجمعها التقرير حسب le عبر النسخ كلها. يتأثر المئين بحجم المرور على كل نسخة. لحساب المئين الكلي نجمع الدلاء ثم نحسب histogram_quantile؛ المتوسط الحسابي لمئينات النسخ يعطي معنى مختلفاً.</p></details><details class="question"><summary>إذا جرّب Nginx نسختين لطلب واحد، فكم يزيد العداد وأين ينسب الزمن؟</summary><p>يسجل Nginx رد العميل مرة واحدة. يستخرج المصدّر آخر عنوان صالح من سلسلة المحاولات ويزيد عداده بمقدار واحد. request_time يشمل زمن المحاولة السابقة؛ لا يمكن استنتاج زمن تنفيذ النسخة الأخيرة وحدها من هذا القياس.</p></details><details class="question"><summary>ارتفع عمق طابور البريد إلى ٢٠، وبقي ready عند الصفر. لماذا يظل التنبيه ساكناً؟</summary><p>قد يكون العمال قد استلموا الرسائل العشرين وما زالوا يعالجونها قبل الإقرار. يراقب التنبيه عدد الرسائل المتاحة للسحب. أقارن العمق وready وunacked وأفحص سجلات المعالجة لتحديد ما إذا كان التأخير بعد التسليم للعمال.</p></details></div>
+</section>
+
+<!-- ========== 2 ========== -->
+<section id="p2">
+  <h2><span class="time">4:00–7:00</span> التنبيهات · امتلاء الطابور وارتفاع الأخطاء</h2><p class="pace">٤:٠٠–٥:٠٠ احسب شرط كل قاعدة. ٥:٠٠–٦:٠٠ اشرح التقييم وفترة الانتظار. ٦:٠٠–٦:٣٠ اعرض دليل الاستلام والتعافي. ٦:٣٠–٧:٠٠ سؤال.</p>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «عندي تنبيهان. الأول OrderEmailQueueHigh: إذا وصل عدد الرسائل الجاهزة في طابور orders.email إلى 5 أو أكثر واستمر 10 ثوانٍ يطلق. الثاني HttpErrorsHigh: إذا وُجدت 3 أخطاء 5xx على الأقل في الدقيقة ونسبتها فوق 5% يطلق.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> ملف <bdi>ops/req6/grafana/provisioning/alerting/rules.yaml</bdi>
+<pre dir="ltr"><code>OrderEmailQueueHigh
+sum(rabbitmq_queue_messages_ready{queue=&quot;orders.email&quot;})
+
+HttpErrorsHigh
+(100 * sum(increase(order_http_requests_total{status=~&quot;5..&quot;}[1m])) / clamp_min(sum(increase(order_http_requests_total[1m])), 1)) and (sum(increase(order_http_requests_total{status=~&quot;5..&quot;}[1m])) &gt;= 3)</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «عند الإطلاق Grafana ترسل POST إلى http-metrics:9108/notifications. البرنامج يزيد عداد order_alert_notifications_total ويسجّل في الـ console. هذا العداد هو ما أتحقق منه لاحقًا في الاختبار.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> contact point + policy
+<p class="where"><bdi>ops/req6/grafana/provisioning/alerting/contact.yml</bdi> · الأسطر <bdi>8–9</bdi></p><pre dir="ltr"><code>        settings: {url: &#x27;http://http-metrics:9108/notifications&#x27;, httpMethod: POST}
+        disableResolveMessage: false</code></pre><p class="where"><bdi>ops/req6/grafana/provisioning/alerting/contact.yml</bdi> · الأسطر <bdi>13–16</bdi></p><pre dir="ltr"><code>    group_by: [alertname]
+    group_wait: 2s
+    group_interval: 10s
+    repeat_interval: 4h</code></pre>
+  </div>
+
+  
+<h3>متى يظهر الإشعار فعلاً؟</h3><p>يسحب Prometheus عينة كل ٥ ثوانٍ بمهلة ٤ ثوانٍ للطلب. تقيّم Grafana القاعدتين كل ١٠ ثوانٍ، ولكل قاعدة <bdi>for: 10s</bdi>. مثال على ترتيب ممكن لقاعدة الطابور: رصد السحب خمس رسائل عند الثانية ٥، رآها التقييم عند ١٠، وظلت موجودة عند ٢٠ فأصبحت القاعدة <bdi>Firing</bdi>. للمجموعة الجديدة انتظار أولي قدره ثانيتان قبل الإرسال، ثم يحتاج الاختبار إلى سحب آخر ليرى زيادة عداد المستقبل. هذه الأرقام مثال بافتراض هذا التزامن ونجاح الاتصال.</p><p>فاصل تحديث إشعارات المجموعة ١٠ ثوانٍ. عند عودة Laravel إلى 200 قد تبقى أخطاء سابقة داخل نافذة الدقيقة. تنتهي حالة الخطأ عندما يسقط شرط العدد أو النسبة في تقييم لاحق، ثم ينتظر الاختبار رصد إشعار <bdi>resolved</bdi>. يمكن مراقبة الاستلام الفعلي في مستقبل الـwebhook من Ubuntu.</p><pre dir="ltr"><code>bash ops/req6/compose.sh --local-sources logs --since=10m http-metrics | grep &quot;Alert notification&quot;</code></pre>
+<div class="quiz"><h3>اختبر نفسك مع الأستاذ</h3><p>أجب بصوتك أولاً، ثم افتح السؤال لمقارنة إجابتك.</p><details class="question"><summary>إذا أعطت نافذة القياس ٥ أخطاء من ١٠٠، أو خطأين من ١٠، أو ٣ من ٤٠، ففي أي حالة يبدأ Pending؟</summary><p>عند ٣ من ٤٠ فقط، إذا أعطت increase هذه القيم: النسبة ٧٫٥٪ والعدد ثلاثة. حالة ٥ من ١٠٠ تساوي الحد ٥٪ بينما الشرط أكبر منه، وحالة خطأين تفشل شرط العدد. يلزم استمرار تحقق الشرط حتى التقييم اللاحق.</p></details><details class="question"><summary>ظلّت خمس رسائل في الطابور عشر ثوانٍ حسب ساعتك. هل تَعِد بوصول التنبيه عند الثانية العاشرة؟</summary><p>لا. يلتقط Prometheus أول عينة بحسب دورة السحب، ثم تبدأ فترة Pending عند أول تقييم يلاحظ التجاوز. بعد التقييم التالي المؤهل تُطبَّق سياسة الإشعارات، ويرى الاختبار الزيادة بعد سحب عداد المستقبل.</p></details><details class="question"><summary>Grafana تعرض Firing لكن عدّاد order_alert_notifications_total ثابت. أين تبحث قبل إيقاف العمال مرة ثانية؟</summary><p>أتأكد من contact point ووجهة POST، ثم أراجع سجل http-metrics لأرى هل وصلت حالة firing باسم القاعدة. إن ظهرت هناك أفحص up للهدف gateway وتوقيت آخر سحب وتطابق وسمي alert وstatus. حالة القاعدة وحدها لا تثبت التسليم.</p></details><details class="question"><summary>عودة /up إلى 200 مؤكدة، لكن إشعار resolved لم يظهر بعد. ما القراءات التالية؟</summary><p>أراجع زيادة 5xx ونسبتها في الدقيقة المنزلقة ثم تقييم Grafana التالي. بعد اختفاء الشرط أراجع سياسة تجميع الإشعارات، وخيار إرسال resolved، ثم عداد webhook الموسوم resolved.</p></details></div>
+</section>
+
+<!-- ========== 3 ========== -->
+<section id="p3">
+  <h2><span class="time">7:00–11:00</span> السجلات وCorrelation ID عبر السلسلة</h2><p class="pace">٧:٠٠–٨:٠٠ تتبّع الرأس من Laravel إلى gRPC. ٨:٠٠–٩:٠٠ اعرض انتقاله إلى Outbox. ٩:٠٠–١٠:٣٠ اقرأ رحلة طلب واحد من التقرير. ١٠:٣٠–١١:٠٠ سؤال.</p>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «التتبع يعتمد على Correlation ID واحد يمر من أول الطلب لآخره. في Laravel وسيط TraceRequest يعمل في بداية السلسلة.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">TraceRequest.php</span>
+<p class="where"><bdi>backend/my-project/app/Http/Middleware/TraceRequest.php</bdi> · الأسطر <bdi>15–17</bdi></p><pre dir="ltr"><code>        $incoming = $request-&gt;header(&#x27;X-Correlation-ID&#x27;);
+        $id = is_string($incoming) &amp;&amp; Str::isUuid($incoming) ? strtolower($incoming) : (string) Str::uuid();
+        $request-&gt;attributes-&gt;set(&#x27;correlation_id&#x27;, $id);</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «إذا جاء الرأس UUID صالحًا نستخدمه، وإلا نولّد واحدًا جديدًا. نخزّنه في attributes الطلب، ونسجّل بداية ونهاية الطلب.»
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «عند استدعاء المخزون عبر gRPC، عميل PHP يقرأ المعرّف من الطلب ويمرّره في metadata.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">InventoryGrpcClient.php</span> — داخل <span class="ic">call()</span>
+<p class="where"><bdi>backend/my-project/app/Services/InventoryGrpcClient.php</bdi> · الأسطر <bdi>83–86</bdi></p><pre dir="ltr"><code>        $trace = request()-&gt;attributes-&gt;get(&#x27;correlation_id&#x27;);
+        $metadata = $trace ? [&#x27;x-correlation-id&#x27; =&gt; [$trace]] : [];
+        $call = $client-&gt;{$method}($request, $metadata, [&#x27;timeout&#x27; =&gt; $this-&gt;timeoutMicros]);
+        [$response, $status] = $call-&gt;wait();</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «خدمة Inventory في handlers.ts تقرأ الرأس من metadata، وإذا لم يكن صالحًا تولّد واحدًا، ثم تسجّل Inventory RPC finished مع نفس المعرّف.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">handlers.ts</span> — دالة <span class="ic">traced</span>
+<p class="where"><bdi>inventory-service/src/grpc/handlers.ts</bdi> · الأسطر <bdi>165–173</bdi></p><pre dir="ltr"><code>      const incoming = call.metadata?.get(&#x27;x-correlation-id&#x27;)[0];
+      const correlationId = typeof incoming === &#x27;string&#x27; &amp;&amp;
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(incoming)
+        ? incoming.toLowerCase() : randomUUID();
+      return handlers[operation](call, (error, response) =&gt; {
+        console.log(JSON.stringify({time: new Date().toISOString(), service: &#x27;inventory&#x27;,
+          message: &#x27;Inventory RPC finished&#x27;, operation, correlation_id: correlationId,
+          status: error?.code ?? grpc.status.OK}));
+        callback(error, response);</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «بعد حفظ الطلب نكتب حدث Outbox داخل نفس المعاملة، وننسخ Correlation ID داخل الـ payload. بهذا تبقى القيمة بعد انتهاء اتصال HTTP.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">OrderService.php</span> — إنشاء OutboxEvent
+<p class="where"><bdi>backend/my-project/app/Services/OrderService.php</bdi> · الأسطر <bdi>185–191</bdi></p><pre dir="ltr"><code>                OutboxEvent::create([
+                    &#x27;event_id&#x27; =&gt; $eventId,
+                    &#x27;order_id&#x27; =&gt; $order-&gt;id,
+                    &#x27;event_type&#x27; =&gt; &#x27;OrderCreated&#x27;,
+                    &#x27;payload&#x27; =&gt; [&#x27;event_id&#x27; =&gt; $eventId, &#x27;type&#x27; =&gt; &#x27;OrderCreated&#x27;, &#x27;order_id&#x27; =&gt; $order-&gt;id,
+                        &#x27;occurred_at&#x27; =&gt; $occurredAt, &#x27;correlation_id&#x27; =&gt; request()-&gt;attributes-&gt;get(&#x27;correlation_id&#x27;) ?? $eventId],
+                    &#x27;available_at&#x27; =&gt; now(),</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «عامل البريد عند استلام الرسالة يستخرج correlation_id من الـ payload ويربط به سجلات معالجة هذه الرسالة. سجلات تشغيل العامل العامة قد لا ترتبط بطلب محدد.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">EmailMessageProcessor.php</span>
+<p class="where"><bdi>backend/my-project/app/Services/Messaging/EmailMessageProcessor.php</bdi> · الأسطر <bdi>19–21</bdi></p><pre dir="ltr"><code>            $trace = [&#x27;correlation_id&#x27; =&gt; $event[&#x27;correlation_id&#x27;] ?? $event[&#x27;event_id&#x27;], &#x27;order_id&#x27; =&gt; $event[&#x27;order_id&#x27;]];
+            Log::info(&#x27;Order email processing&#x27;, [&#x27;event_id&#x27; =&gt; $event[&#x27;event_id&#x27;], &#x27;attempt&#x27; =&gt; $message-&gt;attempt] + $trace);
+            $this-&gt;sender-&gt;send($event);</code></pre><p class="where"><bdi>backend/my-project/app/Services/Messaging/EmailMessageProcessor.php</bdi> · الأسطر <bdi>45–46</bdi></p><pre dir="ltr"><code>        Log::info(&#x27;Order email processed&#x27;, [&#x27;event_id&#x27; =&gt; $event[&#x27;event_id&#x27;], &#x27;attempt&#x27; =&gt; $message-&gt;attempt] + $trace);
+        $message-&gt;acknowledge();</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل جملة ختامية لهذا الجزء:</strong><br>
+    «نفس المعرّف يظهر في: سجلات Laravel، سجلات Inventory، حدث Outbox، وسجلات عامل البريد. بهذا أتتبع طلبًا واحدًا من بدايته لنهايته.»
+  </div>
+<h3>أين تعبر الرحلة من قاعدة البيانات إلى الطابور؟</h3><p>يقرأ الناشر الحدث غير المنشور وينقل حمولته إلى RabbitMQ. بعد تأكيد النشر يحدّث السجل ويسجّل معرّفي الرحلة والحدث. في التقرير نطابق هذين السطرين مع رقم الطلب عند العامل، ثم نتحقق أن Mailpit استلم نسخة واحدة من رسالة تأكيد ذلك الطلب.</p><p class="where"><bdi>backend/my-project/app/Services/Messaging/OutboxPublisher.php</bdi> · الأسطر <bdi>47–48</bdi></p><pre dir="ltr"><code>            $event-&gt;update([&#x27;published_at&#x27; =&gt; now(), &#x27;attempts&#x27; =&gt; $event-&gt;attempts + 1, &#x27;last_error&#x27; =&gt; null]);
+            Log::info(&#x27;Outbox publication confirmed&#x27;, $context);</code></pre><p>في الجولة المحفوظة بدأ طلب الشراء عند <bdi>12:34:27.453 UTC</bdi>، وسُجّل ردّ 201 عند <bdi>12:34:29.427</bdi>، ثم قُبل البريد عند <bdi>12:35:01.119</bdi>. استغرق HTTP نحو ثانيتين، وبقي البريد في الخلفية نحو ٣٢ ثانية إضافية أثناء تجربة إيقاف العامل.</p>
+<div class="quiz"><h3>اختبر نفسك مع الأستاذ</h3><p>أجب بصوتك أولاً، ثم افتح السؤال لمقارنة إجابتك.</p><details class="question"><summary>رجع طلب الشراء 201 ثم تعطل الناشر قبل الاتصال بـRabbitMQ. أين بقي معرّف الرحلة وكيف يكمل العامل التتبع؟</summary><p>كُتب الحدث مع الطلب داخل معاملة قاعدة البيانات وبداخله correlation_id. يقرأ الناشر الحدث غير المنشور بعد عودته ويرسل الحمولة نفسها. يستخرج العامل منها معرّف الرحلة ومعرّف الحدث ويثبت رقم الطلب في سجل المعالجة.</p></details><details class="question"><summary>وُجد نفس UUID في سطرين. ما الفحص الذي يمنعك من عرض سجل عامل يخص طلباً آخر؟</summary><p>ينقّي الاختبار الأسطر حسب قيمة الحقل correlation_id بعد تحليل JSON. ثم يشترط أن تشترك أسطر تأكيد النشر ومعالجة البريد في event_id واحد غير فارغ وأن يطابق order_id رقم الاستجابة من الشراء.</p></details><details class="question"><summary>نسي عميل gRPC إرسال metadata واستمرت عملية الحجز بنجاح. كيف يكشف الاختبار هذا الخلل؟</summary><p>تنشئ خدمة المستودع UUID محلياً عند غياب قيمة صالحة. يظهر حجز ناجح في سجلها، لكن بحث الرحلة الأصلية يفتقد Inventory RPC finished بنفس correlation_id، وينتهي فحص اكتمال الرحلة بالفشل.</p></details><details class="question"><summary>هل ترتيب السجلات حسب الوقت يثبت أن النشر حصل دائماً بعد وصول الرد إلى المتصفح؟</summary><p>الترتيب يسهّل قراءة لقطة واحدة ويتأثر بساعات الخدمات. الترابط المنطقي الأقوى هنا هو معاملة الطلب والحدث، ثم معرّف الحدث المشترك بين النشر والمعالجة. الاختبار يتحقق من المحطات والمعرّفات ويرتّبها للعرض، ولا يقيس زمن وصول الرد إلى متصفح الزبون.</p></details></div>
+</section>
+
+<!-- ========== 4 ========== -->
+<section id="p4">
+  <h2><span class="time">11:00–13:00</span> حماية البيانات في السجلات</h2><p class="pace">١١:٠٠–١١:٤٠ اعرض ما يسمح به المنسّق. ١١:٤٠–١٢:٣٠ اشرح تجربة العلامة السرية وحدودها. ١٢:٣٠–١٣:٠٠ سؤال.</p>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «في معمل المتطلب السادس، تستخدم قناة Laravel الافتراضية observability المنسّق SafeJsonFormatter. عنده قائمة بيضاء لرسائل الأحداث المسموحة. أي رسالة أخرى تُستبدل بـ Application diagnostic. ويسمح فقط بحقول محددة وبأنواع محددة.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر:</strong> <span class="ic">SafeJsonFormatter.php</span>
+<p class="where"><bdi>backend/my-project/app/Logging/SafeJsonFormatter.php</bdi> · الأسطر <bdi>34–39</bdi></p><pre dir="ltr"><code>        $row = [&#x27;time&#x27; =&gt; $record-&gt;datetime-&gt;format(&#x27;Y-m-d\TH:i:s.uP&#x27;), &#x27;level&#x27; =&gt; $record-&gt;level-&gt;getName(),
+            &#x27;message&#x27; =&gt; in_array($record-&gt;message, self::EVENTS, true) ? $record-&gt;message : &#x27;Application diagnostic&#x27;];
+        foreach ([&#x27;event_id&#x27;, &#x27;correlation_id&#x27;] as $key) {
+            $value = $record-&gt;context[$key] ?? null;
+            if (is_string($value) &amp;&amp; Str::isUuid($value)) {
+                $row[$key] = $value;</code></pre><p class="where"><bdi>backend/my-project/app/Logging/SafeJsonFormatter.php</bdi> · الأسطر <bdi>52–56</bdi></p><pre dir="ltr"><code>        if (($record-&gt;context[&#x27;exception&#x27;] ?? null) instanceof Throwable) {
+            $row[&#x27;exception_type&#x27;] = $record-&gt;context[&#x27;exception&#x27;]::class;
+        }
+
+        return json_encode($row, JSON_THROW_ON_ERROR).&quot;\n&quot;;</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «Nginx نفسه لا يرسل مسارًا ولا رؤوسًا ولا جسمًا. وerror_log مُوجَّه إلى /dev/null حتى لا تتسرب سطور الطلب الكاملة. في الاختبار أتعمّد إرسال علامة سرية وأتأكد أنها تغيب هي ورمز دخول المستخدم التجريبي عن سجلات البوابة ونسخ API والمستودع والناشر والعمّال التي يفحصها الاختبار ضمن نافذة الجولة.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر سطرًا من verify.ts:</strong>
+<p class="where"><bdi>ops/req6/verify.ts</bdi> · الأسطر <bdi>116–117</bdi></p><pre dir="ltr"><code>        const logs = await docker([&quot;logs&quot;, &quot;--since&quot;, since, replica.id])
+        check(!sensitive.some((value) =&gt; logs.includes(value)), &quot;Sensitive value found in &quot; + service + &quot; logs&quot;)</code></pre>
+  </div>
+<p>يرسل الاختبار علامة اصطناعية في خمسة مواضع من محاولة دخول واحدة: الاستعلام، وكلمة المرور، وAuthorization، وCookie، ورأس التتبّع. الرأس الاصطناعي يخالف صيغة UUID فيولّد الوسيط معرّفاً جديداً. خدمة المستودع تكتب سجل JSON خاصاً بها، وNginx يرسل فقط الحقول الثلاثة المعرّفة لديه. تعطيل سجل أخطاء Nginx في هذا المعمل يقلّل تفاصيل تشخيص أخطاء البوابة.</p>
+<div class="quiz"><h3>اختبر نفسك مع الأستاذ</h3><p>أجب بصوتك أولاً، ثم افتح السؤال لمقارنة إجابتك.</p><details class="question"><summary>أضاف مطوّر تسجيل نص استثناء SMTP كاملاً في حقل message، كما وضع كلمة المرور في context. ماذا يظهر عبر قناة observability؟</summary><p>يستبدل المنسّق النص الحر غير المدرج بعبارة Application diagnostic. يبني سياقاً جديداً من الحقول المسموحة ويتحقق من أنواعها، فيهمل مفتاح password. وإذا وصله كائن exception يسجل اسم صنفه فقط.</p></details><details class="question"><summary>ماذا يحدث إذا أُرسلت كلمة المرور نفسها في X-Correlation-ID؟ وماذا لو صادف أن السرّ بصيغة UUID؟</summary><p>يرفض الوسيط النص غير الصالح ويولّد UUID جديداً. أما النص المطابق لصيغة UUID فيقبله مسار التتبع؛ التحقق من الشكل وحده لا يميّز السر الصالح شكلياً عن معرّف بريء. لذلك نستخدم معرّفات مخصصة للربط.</p></details><details class="question"><summary>هل نجاح secret_probe يثبت غياب كل تسرب مستقبلي؟ ما النطاق الدقيق الذي فُحص؟</summary><p>الفحص بحث عن قيمتين معروفتين، العلامة ورمز دخول المستخدم، في سجلات خدمات محددة منذ بداية الجولة. لا يشمل كل القيم الممكنة أو الخدمات الأخرى أو تحويلاً مثل ترميز القيمة. أستند أيضاً إلى مخطط حقول Nginx وقائمة السماح داخل القناة وإلى كيفية بناء سجل المستودع.</p></details></div>
+</section>
+
+<!-- ========== 5 ========== -->
+<section id="p5">
+  <h2><span class="time">13:00–15:00</span> الإثبات · ضغط + تنبيه + تتبع طلب</h2><p class="pace">١٣:٠٠–١٣:٤٠ افتح تقرير الجولة ونافذة Grafana نفسها. ١٣:٤٠–١٤:٣٠ طابق العدّ والتنبيه والطلب. ١٤:٣٠–١٥:٠٠ سؤال ختامي.</p>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «الإثبات يتم عبر verify.ts. أولًا يرسل 500 طلب ويتأكد أن الثلاث نسخ ظهرت في Prometheus وGrafana، ويقرأ تقدير p95 من Prometheus.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر فكرة load() بدون دخول في كل سطر:</strong>
+<p class="where"><bdi>ops/req6/verify.ts</bdi> · الأسطر <bdi>73–77</bdi></p><pre dir="ltr"><code>  for (let remaining = 500; remaining &gt; 0; remaining -= 25) {
+    client.push(...await parallel(25, 10, readReplica))
+    if (remaining === 275) {
+      const points = await query(&quot;sum by (replica) (order_http_requests_total)&quot;,
+        GRAFANA + &quot;/api/datasources/proxy/uid/req6-prom/api/v1/query&quot;)</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «لإثبات التنبيهات: أحفظ قيمة عداد الإشعارات قبل العطل، ثم أوقف عمال البريد وأنشئ طلبات شراء حتى يتجاوز عدد الرسائل الجاهزة عتبة التنبيه، ثم أنتظر زيادة عدّاد firing. أعيد العمال، وأتحقق من التتبع ومن وصول البريد. بعدها أوقف نسخ API الثلاث وأُرسل طلبات إلى البوابة لإنتاج 5xx. أعيد النسخ وأنتظر في النهاية وصول إشعاري التعافي.»
+  </div>
+
+  <div class="show">
+    <strong>أظهر المقارنة الحاسمة:</strong>
+<p class="where"><bdi>ops/req6/verify.ts</bdi> · الأسطر <bdi>180–183</bdi></p><pre dir="ltr"><code>    await until(async () =&gt; await notified(QUEUE_ALERT, &quot;firing&quot;) &gt; queueFiring, 120, &quot;Queue alert not delivered&quot;)
+    console.log(&quot;Queue alert delivered; ready messages:&quot;, queueReady)
+  } finally {
+    await docker([&quot;start&quot;, ...workerIds])</code></pre>
+  </div>
+
+  <div class="say">
+    <strong>قل:</strong><br>
+    «لتتبع طلب واحد: أرسل طلب شراء بـ Correlation ID معروف، ثم أقرأ سجلات api و inventory و outbox-publisher و email-worker، وأتأكد أن الرسائل المطلوبة ظهرت بنفس المعرّف، وأطابق الحدث والطلب بين الناشر والعامل. يرتّب الاختبار السجلات زمنياً للعرض، ويفحص غياب العلامة ورمز الدخول من السجلات المحددة.»
+  </div>
+
+  <div class="say">
+    <strong>اختم بـ:</strong><br>
+    «بهذا أكون غطيت: جمع المقاييس وعرضها، تنبيهين يعملان فعليًا، سجلات JSON مع معرّف تتبع عبر السلسلة، وحماية من تسريب الأسرار، مع إثبات آلي.»
+  </div>
+<h3>تسلسل الجولة وإشارات الانتقال</h3>
+<ol><li><b>الحمل.</b> تسعة طلبات إحماء متتالية ثم انتظار ظهورها في العدادات. بعدها ٢٠ دفعة × ٢٥ طلباً، بعشرة طلبات متزامنة كحد أقصى. مجموع فترات الانتظار المبرمجة بين القياسات ٢٠ × ٠٫٤٥ = ٩ ثوانٍ، ويضاف إليه زمن الطلبات والسحب. بعد الطلب رقم ٢٥٠ يستعلم الاختبار عبر مصدر بيانات Grafana ويتحقق من وجود النسخ الثلاث.</li>
+<li><b>الطابور.</b> يحفظ عدّادات الإشعار، يوقف العمال الثلاثة وينشئ ستة طلبات شراء. عند <bdi>Queue alert delivered</bdi> يكون قد رأى ست رسائل جاهزة على الأقل وزيادة عداد تسليم التنبيه، ثم يبدأ بإعادة العمال.</li>
+<li><b>الشراء المتتبَّع.</b> عند <bdi>Traced order</bdi> اعرض الرقم ومعرّف الرحلة. يشترط الاختبار وجود محطات HTTP وgRPC والنشر والبريد والمعالجة. ويتحقق من نسخة SMTP واحدة لهذا الطلب داخل Mailpit.</li>
+<li><b>أخطاء HTTP.</b> يوقف نسخ API الثلاث ويطلب <bdi>/up</bdi> مع انتظار ٠٫٤ ثانية بين المحاولات. عند <bdi>HTTP error alert delivered</bdi> رصد العميل ثلاثة ردود 5xx على الأقل، وزاد عدّاد وصول الإشعار. يعيد الاختبار النسخ ويتحقق من 200 ثم من إشعاري التعافي قبل كتابة التقرير.</li></ol>
+<p>تُقاس كل مهلة من بداية فحصها. انتظار رصد تراكم الرسائل الست له مهلة ١٢٠ ثانية، وانتظار إشعار الطابور فحص مستقل بمهلة ١٢٠ ثانية. حلقة توليد أخطاء HTTP لها نافذة ١٠٠ ثانية، ثم مهلة ١٢٠ ثانية لعودة 200، و١٥٠ ثانية لرصد التعافي. هذه حدود انتظار، ويستمر الاختبار فور تحقق الشرط.</p>
+<p>تعطي نافذة رابط Grafana في تقرير ٢٧ تشرين الثاني ٢٠٢٦ مدة تقارب ٣ دقائق من بداية القياس إلى حفظ التقرير. تجهيز الحاويات وفحص الجاهزية يسبقان تلك النافذة. سجّل العميل توزيع ١٦٦ و١٦٧ و١٦٧، وقدّر Prometheus قيمة p95 بنحو ٩٧ ملي ثانية. استخدم أرقام جولتك عند العرض.</p>
+<p>في PowerShell، بعد ظهور <bdi>PASS</bdi> افتح نفس نافذة القياس واعرض الإثبات من الملف الذي كُتب للتو.</p><pre dir="ltr"><code>$r = Get-Content -Raw .\docs\req6-evidence.json | ConvertFrom-Json
+Start-Process $r.dashboard_url
+$r | Select-Object started_utc, client_http_200, load_200_by_replica, p95_seconds, queue_ready, observed_http_5xx, delivered_alerts, recovered_alerts, smtp_copies_for_order, secret_probe | Format-List
+$r.trace | Format-Table time, service, message, correlation_id -Wrap</code></pre>
+<div class="quiz"><h3>اختبر نفسك مع الأستاذ</h3><p>أجب بصوتك أولاً، ثم افتح السؤال لمقارنة إجابتك.</p><details class="question"><summary>بعد الطلب رقم ٢٥٠، أعطت لوحة Grafana مجموعاً أصغر من ٢٥٠. ما الذي اشترطه الاختبار في تلك اللحظة؟</summary><p>استعلم عبر proxy الخاص بمصدر Grafana واشترط وجود سلاسل النسخ الثلاث أثناء استمرار الدفعات. السحب دوري، لذلك قد تتأخر القيمة. في نهاية الحمل ينتظر مطابقة الزيادات لكل نسخة بالأعداد التي شاهدها العميل.</p></details><details class="question"><summary>كان عدّاد firing يساوي ٧ قبل العرض و٧ بعده، وتظهر صورة لتنبيه قديم. هل تقبل الإثبات؟</summary><p>لا أقبل الصورة كدليل على تسليم جديد. يسجل الاختبار القيمة قبل إحداث العطل وينتظر زيادة عداد القاعدة والحالة. أتحقق كذلك من إشعار التعافي ومن وقت الجولة في التقرير.</p></details><details class="question"><summary>أمامك دقيقتان فقط في نهاية المقابلة. أي ثلاثة أدلة تعرض ومن أين تأخذها؟</summary><p>أفتح dashboard_url من الجولة لعرض منحنى الحمل، وأعرض delivered_alerts وrecovered_alerts مع queue_ready وobserved_http_5xx. ثم أعرض trace لطلب واحد وsmtp_copies_for_order لإثبات وصول تأكيد واحد إلى صندوق المعمل.</p></details><details class="question"><summary>كيف تفرّق بين جواب المستخدم الناجح ونجاح توصيل البريد لو انقطع العرض عند مرحلة الطابور؟</summary><p>رد 201 يثبت إنشاء الطلب. ارتفاع ready يثبت وجود مهام تنتظر. لإثبات التوصيل أنتظر سجل قبول النقل ونتيجة Mailpit للطلب نفسه، ولإثبات اكتمال السيناريو أنتظر PASS بعد عودة التنبيهين.</p></details></div>
+</section>
+
+<!-- ========== Q ========== -->
+<section id="q"><h2>مراجعة سريعة قبل المقابلة</h2><p>تدرّب على سؤال تختاره من كل فقرة. أثناء الجواب أعطِ قيمة من الشاشة أو اسم حقل من تقرير الجولة.</p><ul><li><a href="#p0">الجاهزية وحدود الفحص</a></li><li><a href="#p1">العدّ والزمن والطابور</a></li><li><a href="#p2">شروط الإطلاق والتعافي</a></li><li><a href="#p3">ربط الطلب بالحدث والعامل</a></li><li><a href="#p4">نطاق فحص الأسرار</a></li><li><a href="#p5">الإثبات عند الضغط</a></li></ul></section>
+
+<!-- خريطة ملفات سريعة -->
+<section>
+  <h2>خريطة الملفات التي تفتحها أثناء الشرح</h2>
+  <table>
+    <thead>
+      <tr><th>الدقيقة</th><th>الملف</th><th>ماذا تشير إليه</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1–2</td><td>nginx-format.conf + access</td><td>الحقول الثلاثة + الوجهة</td></tr>
+      <tr><td>2–3</td><td>http-metrics.mjs</td><td>observe + metrics</td></tr>
+      <tr><td>3</td><td>prometheus.yml</td><td>هدفان gateway و rabbitmq</td></tr>
+      <tr><td>4–5</td><td>قواعد التنبيه</td><td>الشرطان for: 10s</td></tr>
+      <tr><td>5–6</td><td>contact point</td><td>POST إلى /notifications</td></tr>
+      <tr><td>7–8</td><td>TraceRequest.php</td><td>إنشاء/التقاط Correlation ID</td></tr>
+      <tr><td>8–9</td><td>InventoryGrpcClient + handlers.ts</td><td>تمرير وقراءة metadata</td></tr>
+      <tr><td>9–10</td><td>OrderService (Outbox)</td><td>نسخ ID داخل payload</td></tr>
+      <tr><td>10</td><td>EmailMessageProcessor</td><td>استعادة ID في سجلات العامل</td></tr>
+      <tr><td>11–12</td><td>SafeJsonFormatter</td><td>القائمة البيضاء والحقول</td></tr>
+      <tr><td>13–14</td><td>verify.ts</td><td>500 طلب + مقارنة العداد بعد العطل</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Req6 · دليل مقابلة 15 دقيقة · Monitoring &amp; Observability<br>
+  خطة شرح لـ١٥ دقيقة · نتائج الجولة وتوقيتها يحددهما تقرير التشغيل
+</footer>
+
+</div>
+</body>
+</html>

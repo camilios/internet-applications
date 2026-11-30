@@ -75,17 +75,18 @@ async function sampleAfterRestore(apis: Container[]) {
   return sample(12, peers, { concurrency: 1 })
 }
 
-async function stoppedReplica(apis: Container[]) {
+async function stoppedReplicas(apis: Container[]) {
   const names = await docker(["inspect", "-f", "{{.Name}} {{.State.Status}}", ...apis.map((api) => api.id)])
-  const stopped = names.split(/\r?\n/).filter((line) => line.endsWith(" exited"))
-  check(stopped.length <= 1, "Stop one API replica at a time")
-  return apis.find((api) => stopped.includes("/" + api.name + " exited"))
+  const states = new Set(names.split(/\r?\n/))
+  return apis.filter((api) => states.has("/" + api.name + " exited"))
 }
 
-async function liveLoad(apis: Container[], peers: Record<string, string>) {
+async function liveLoad(apis: Container[], peers: Record<string, string>, stopCount: number) {
   const started = performance.now()
   const replicas = { before: {} as Counts, transition: {} as Counts, down: {} as Counts }
   const failures: string[] = []
+  const fullOutage = stopCount === apis.length
+  const gatewayOutages = { before: 0, transition: 0, down: 0 }
   let completed = 0
 
   async function batch(count: number, phase: keyof typeof replicas, delay = 0) {
@@ -95,11 +96,13 @@ async function liveLoad(apis: Container[], peers: Record<string, string>) {
         const response = await health()
         const raw = response.headers["x-req5-upstream"] ?? "(missing)"
         const replica = peers[upstreamIp(response.headers)]
-        console.log(++completed + "/500 [" + phase + "] HTTP " + response.status + " | X-Req5-Upstream: " + raw + " | " + (replica ?? "unknown upstream"))
+        const servedBy = response.status === 200 ? (replica ?? "unknown upstream") : "no successful API response"
+        console.log(++completed + "/500 [" + phase + "] HTTP " + response.status + " | X-Req5-Upstream: " + raw + " | " + servedBy)
         if (response.status === 200 && replica) {
           replicas[phase][replica] = (replicas[phase][replica] ?? 0) + 1
         } else {
           failures.push(response.status === 200 ? "unknown upstream" : "HTTP " + response.status)
+          if ([502, 503, 504].includes(response.status)) gatewayOutages[phase]++
         }
       } catch (error) {
         const reason = error instanceof Error ? error.message : "connection failure"
@@ -111,32 +114,44 @@ async function liveLoad(apis: Container[], peers: Record<string, string>) {
 
   await batch(100, "before")
   check(sameSet(new Set(Object.keys(replicas.before)), new Set(Object.values(peers))), "Expected all three replicas before the manual stop")
-  console.log("STOP NOW: in terminal 2, stop ONE of " + apis.map((api) => api.name).join(", ") + ". Keep it stopped until START NOW.")
-  let stopped: Container | undefined
-  while (!stopped && completed < 440) {
+  console.log("STOP NOW: in terminal 2, stop " + stopCount + " of " + apis.map((api) => api.name).join(", ") + ". Keep them stopped until START NOW.")
+  let stopped: Container[] = []
+  while (stopped.length < stopCount && completed < 440) {
     // Pace these requests to give the presenter time to switch terminals.
     await batch(Math.min(24, 440 - completed), "transition", 2_000)
-    stopped = await stoppedReplica(apis)
-    if (!stopped && completed < 440) console.log("STOP NOW: waiting for your manual docker stop in terminal 2.")
+    stopped = await stoppedReplicas(apis)
+    check(stopped.length <= stopCount, "More replicas were stopped than requested")
+    if (stopped.length < stopCount && completed < 440) console.log("STOP NOW: observed " + stopped.length + " of " + stopCount + " stopped.")
   }
-  check(stopped, "No stopped replica observed during the load. Start with three running replicas and stop one at STOP NOW.")
+  check(stopped.length === stopCount, "Requested stop count not observed by request 440")
   const confirmed = (performance.now() - started) / 1_000
-  console.log("Docker confirmed " + stopped.name + " stopped. Sending the remaining requests.")
-  await batch(500 - completed, "down")
-  check((await stoppedReplica(apis))?.id === stopped.id, "Keep the selected replica stopped until START NOW")
-  const survivors = Object.fromEntries(Object.entries(peers).filter(([, name]) => name !== stopped.name))
-  check(sameSet(new Set(Object.keys(replicas.down)), new Set(Object.values(survivors))), "Expected both surviving replicas after the stop")
+  const stoppedNames = new Set(stopped.map((api) => api.name))
+  const downRequests = 500 - completed
+  console.log("Docker confirmed " + [...stoppedNames].join(", ") + " stopped. Sending the remaining requests.")
+  await batch(downRequests, "down")
+  const stillStopped = await stoppedReplicas(apis)
+  check(sameSet(stoppedNames, new Set(stillStopped.map((api) => api.name))), "Keep the selected replicas stopped until START NOW")
+  const survivors = Object.fromEntries(Object.entries(peers).filter(([, name]) => !stoppedNames.has(name)))
+  check(sameSet(new Set(Object.keys(replicas.down)), new Set(Object.values(survivors))), "Successful down-phase responses must cover exactly the surviving APIs")
+  if (fullOutage) check(gatewayOutages.down === downRequests, "Expected a gateway 502/503/504 on every request while all APIs were stopped")
   check(!failures.includes("unknown upstream"), "A successful response did not identify a known API replica in X-Req5-Upstream")
+  const expectedOutages = fullOutage ? gatewayOutages.transition + gatewayOutages.down : 0
   const stats = { attempted: completed, http_200: completed - failures.length, errors: countBy(failures),
-    error_percent: 100 * failures.length / completed, replicas, stop_target: stopped.name, stop_confirmed_s: confirmed,
+    error_percent: 100 * failures.length / completed, replicas, stop_target: stopped.length === 1 ? stopped[0].name : null,
+    stop_targets: [...stoppedNames], down_requests: downRequests, down_gateway_5xx: gatewayOutages.down,
+    expected_outage_responses: expectedOutages, unexpected_errors: failures.length - expectedOutages, stop_confirmed_s: confirmed,
     elapsed_s: (performance.now() - started) / 1_000 }
   console.log("500 requests / 12 clients:", JSON.stringify(stats))
-  check(failures.length <= 2, "More than 2 user-visible errors in 500 requests")
-  const categories = await sample(6, survivors, { path: "/api/categories", concurrency: 1 })
+  check(stats.unexpected_errors <= 2, "More than 2 unexpected errors in 500 requests")
+  const categories = fullOutage ? {} : await sample(6, survivors, { path: "/api/categories", concurrency: 1 })
   return { stats, stopped, categories }
 }
 
 async function main() {
+  const args = process.argv.slice(2)
+  check(args.length === 0 || (args.length === 2 && args[0] === "--stop-count" && /^[123]$/.test(args[1])),
+    "Usage: node ops/req5/interview.ts [--stop-count 1|2|3]")
+  const stopCount = Number(args[1] ?? 1)
   const apis = await containers(PROJECT, "api", 3)
   const workers = await containers(PROJECT, "email-worker", 3)
   const [gateway] = await containers(PROJECT, "gateway", 1)
@@ -154,10 +169,13 @@ async function main() {
   const initial = await edgeAddresses(apis)
   const distribution = await sample(9, initial, { concurrency: 1 })
   console.log("Initial header distribution:", distribution)
-  const { stats: load, stopped, categories } = await liveLoad(apis, initial)
-  console.log("START NOW: in terminal 2, run docker start " + stopped.name)
-  await until(async () => (await docker(["inspect", "-f", "{{.State.Health.Status}} {{.State.Running}}", stopped.id])) === "healthy true",
-    300, "Waiting for the manually restarted replica to become healthy")
+  const { stats: load, stopped, categories } = await liveLoad(apis, initial, stopCount)
+  console.log("START NOW: in terminal 2, run docker start " + stopped.map((api) => api.name).join(" "))
+  await until(async () => {
+    const states = await docker(["inspect", "-f", "{{.State.Health.Status}} {{.State.Running}}", ...stopped.map((api) => api.id)])
+    const lines = states.split(/\r?\n/)
+    return lines.length === stopped.length && lines.every((line) => line === "healthy true")
+  }, 300, "Waiting for all manually restarted replicas to become healthy")
   const restored = await sampleAfterRestore(apis)
   console.log("All three replicas are serving again:", restored)
 

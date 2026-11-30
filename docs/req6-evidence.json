@@ -1,5 +1,5 @@
 {
-  "started_utc": "2026-11-27T12:33:57+00:00",
+  "started_utc": "2026-11-30T07:10:10.590Z",
   "monitoring": {
     "dashboard": "Orders · Monitoring & Observability",
     "panels": 6,
@@ -12,90 +12,90 @@
       "OrderEmailQueueHigh"
     ]
   },
-  "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
+  "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
   "grafana_during_load": {
-    "172.30.65.5": 54.0,
-    "172.30.65.3": 54.0,
-    "172.30.65.4": 54.0
+    "172.30.65.3": 52,
+    "172.30.65.5": 50,
+    "172.30.65.4": 51
   },
   "client_http_200": {
-    "172.30.65.5": 166,
     "172.30.65.3": 167,
-    "172.30.65.4": 167
+    "172.30.65.5": 167,
+    "172.30.65.4": 166
   },
   "load_200_by_replica": {
-    "172.30.65.5": 167,
     "172.30.65.3": 167,
-    "172.30.65.4": 167
+    "172.30.65.5": 167,
+    "172.30.65.4": 166
   },
-  "p95_seconds": 0.09690068204755896,
-  "order_id": 1,
+  "p95_seconds": 0.20218767823040854,
+  "order_id": 25,
   "queue_ready": 6,
   "trace": [
     {
-      "service": "api",
-      "time": "2026-11-27T12:34:27.452796+00:00",
+      "time": "2026-11-30T07:10:42.811293+00:00",
       "level": "INFO",
       "message": "HTTP request started",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37"
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
+      "service": "api"
     },
     {
+      "time": "2026-11-30T07:10:44.005Z",
       "service": "inventory",
-      "time": "2026-11-27T12:34:28.870Z",
       "message": "Inventory RPC finished",
       "operation": "ReserveStock",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
       "status": 0
     },
     {
-      "service": "api",
-      "time": "2026-11-27T12:34:29.427372+00:00",
+      "time": "2026-11-30T07:10:44.941182+00:00",
       "level": "INFO",
       "message": "HTTP request finished",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
-      "status": 201
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
+      "status": 201,
+      "service": "api"
     },
     {
-      "service": "outbox-publisher",
-      "time": "2026-11-27T12:34:30.052514+00:00",
+      "time": "2026-11-30T07:10:45.072811+00:00",
       "level": "INFO",
       "message": "Outbox publication confirmed",
-      "event_id": "a233ba6a-e727-4c8e-8fad-138c1b7a45d6",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
-      "order_id": 1
+      "event_id": "dd1dbe48-5196-4516-8ee4-3757342e545d",
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
+      "order_id": 25,
+      "service": "outbox-publisher"
     },
     {
-      "service": "email-worker",
-      "time": "2026-11-27T12:35:01.046616+00:00",
+      "time": "2026-11-30T07:11:23.523116+00:00",
       "level": "INFO",
       "message": "Order email processing",
-      "event_id": "a233ba6a-e727-4c8e-8fad-138c1b7a45d6",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
-      "order_id": 1,
-      "attempt": 1
+      "event_id": "dd1dbe48-5196-4516-8ee4-3757342e545d",
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
+      "order_id": 25,
+      "attempt": 1,
+      "service": "email-worker"
     },
     {
-      "service": "email-worker",
-      "time": "2026-11-27T12:35:01.118731+00:00",
+      "time": "2026-11-30T07:11:24.240420+00:00",
       "level": "INFO",
       "message": "Order confirmation accepted by delivery transport",
-      "event_id": "a233ba6a-e727-4c8e-8fad-138c1b7a45d6",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
-      "delivery_mode": "external"
+      "event_id": "dd1dbe48-5196-4516-8ee4-3757342e545d",
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
+      "delivery_mode": "external",
+      "service": "email-worker"
     },
     {
-      "service": "email-worker",
-      "time": "2026-11-27T12:35:01.127185+00:00",
+      "time": "2026-11-30T07:11:24.248977+00:00",
       "level": "INFO",
       "message": "Order email processed",
-      "event_id": "a233ba6a-e727-4c8e-8fad-138c1b7a45d6",
-      "correlation_id": "094e7a9f-7914-4683-a6a8-9c4c2aaf9e37",
-      "order_id": 1,
-      "attempt": 1
+      "event_id": "dd1dbe48-5196-4516-8ee4-3757342e545d",
+      "correlation_id": "ac67b371-09db-4181-94f9-ede2e4459c57",
+      "order_id": 25,
+      "attempt": 1,
+      "service": "email-worker"
     }
   ],
   "smtp_copies_for_order": 1,
-  "observed_http_5xx": 61,
+  "observed_http_5xx": 55,
   "delivered_alerts": [
     "OrderEmailQueueHigh",
     "HttpErrorsHigh"
@@ -105,5 +105,5 @@
     "HttpErrorsHigh"
   ],
   "secret_probe": "absent from checked logs",
-  "dashboard_url": "http://127.0.0.1:3006/d/req6-orders/orders?from=1795782837371&to=1795783016928"
+  "dashboard_url": "http://127.0.0.1:3006/d/req6-orders/orders?from=1796022610590&to=1796022807132"
 }

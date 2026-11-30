@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شرح verify.ts سطراً بسطر | المتطلب السادس</title>
+<style>
+:root { color-scheme: light; --ink: #182c39; --muted: #325348; --line: #ccdad6; --surface: #f3f7f5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: white; color: var(--ink); font: 1.07rem/1.85 Tahoma, "Segoe UI", sans-serif; }
+main { max-width: 68rem; margin: 0 auto; padding: 1.6rem clamp(.85rem, 4vw, 3rem) 4rem; }
+section + section { margin-block-start: 2.5rem; }
+h1, h2 { font-size: clamp(1.15rem, 2.5vw, 1.5rem); line-height: 1.65; margin: 0 0 .8rem; }
+.block { border: 1px solid var(--line); border-radius: .55rem; overflow: hidden; }
+.pair { padding: .7rem 1rem; }
+.pair + .pair { border-block-start: 1px solid #e0e8e5; }
+.source { margin: 0; direction: ltr; text-align: left; overflow-x: auto; padding: .32rem .55rem; background: var(--surface); border-radius: .22rem; line-height: 1.6; tab-size: 2; }
+code, .prefix { font-family: Consolas, "Courier New", monospace; font-size: .92em; }
+.comment { margin: .3rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.prefix { white-space: nowrap; color: #225d50; font-weight: bold; }
+p, ul { margin-block: .85rem; }
+ul { padding-inline-start: 1.55rem; }
+p code, li code, h2 code { unicode-bidi: isolate; background: var(--surface); border-radius: .2rem; padding-inline: .15rem; overflow-wrap: anywhere; }
+hr { border: 0; border-block-start: 1px solid var(--line); margin: 2rem 0 0; }
+a { color: #09645b; text-underline-offset: .2em; }
+@media print { main { padding: 0; } .pair { break-inside: avoid; } .block { overflow: visible; } .source { white-space: pre-wrap; overflow-wrap: anywhere; } h1, h2 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<section aria-labelledby="section-1">
+<h1 id="section-1">الأسطر 6–12 | عناوين الخدمات وأسماء التنبيهات</h1>
+<div class="block">
+<div class="pair" id="L6"><pre class="source" dir="ltr"><code>const PROJECT = "ecommerce-req6"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 6 -</bdi> اسم مشروع Docker Compose الخاص بالمتطلب السادس. يستخدمه الاختبار ليختار حاويات هذا المعمل.</p></div>
+<div class="pair" id="L7"><pre class="source" dir="ltr"><code>const BASE = "http://127.0.0.1:8016"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 7 -</bdi> عنوان بوابة Nginx. كل طلب نريد إرساله مثل الزبون، مثل /up أو إنشاء طلب شراء، يمر من هنا.</p></div>
+<div class="pair" id="L8"><pre class="source" dir="ltr"><code>const PROMETHEUS = "http://127.0.0.1:9096"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 8 -</bdi> عنوان Prometheus. نسأله عن العدادات، زمن الاستجابة، وعدد رسائل RabbitMQ الجاهزة.</p></div>
+<div class="pair" id="L9"><pre class="source" dir="ltr"><code>const GRAFANA = "http://127.0.0.1:3006"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 9 -</bdi> عنوان Grafana. نستخدم واجهتها البرمجية لفحص اللوحة وقواعد التنبيه ومصدر البيانات.</p></div>
+<div class="pair" id="L10"><pre class="source" dir="ltr"><code>const INBOX = "http://127.0.0.1:8026"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 10 -</bdi> عنوان واجهة Mailpit. في نهاية تتبّع الطلب نفتح الصندوق برمجياً ونعدّ رسائل التأكيد المستلمة.</p></div>
+<div class="pair" id="L11"><pre class="source" dir="ltr"><code>const QUEUE_ALERT = "OrderEmailQueueHigh"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 11 -</bdi> اسم قاعدة التنبيه عند تراكم رسائل تأكيد الطلبات. يجب أن يطابق الاسم المسجّل في Grafana.</p></div>
+<div class="pair" id="L12"><pre class="source" dir="ltr"><code>const ERROR_ALERT = "HttpErrorsHigh"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 12 -</bdi> اسم قاعدة التنبيه عند ارتفاع أخطاء HTTP من فئة 5xx.</p></div>
+</div>
+<p><strong>شو بتقلها؟</strong> «الاختبار عم يتعامل مع أربع جهات. يرسل طلبات للبوابة، يقرأ القياسات من Prometheus، يتحقق من Grafana، ويتأكد من وصول البريد داخل Mailpit.»</p>
+</section>
+<section aria-labelledby="section-2">
+<h2 id="section-2">الأسطر 14–21 | كيف يبدو جواب Prometheus داخل TypeScript؟</h2>
+<div class="block">
+<div class="pair" id="L14"><pre class="source" dir="ltr"><code>interface Point {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 14 -</bdi> نعرّف شكل نقطة بيانات واحدة يرجعها استعلام Prometheus.</p></div>
+<div class="pair" id="L15"><pre class="source" dir="ltr"><code>  metric: Record&lt;string, string&gt;</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 15 -</bdi> هنا وسوم السلسلة. مثلاً قد يكون فيها replica بقيمة "172.30.65.3"، أو job بقيمة "rabbitmq".</p></div>
+<div class="pair" id="L16"><pre class="source" dir="ltr"><code>  value: [number, string]</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 16 -</bdi> العينة زوج مرتب: العنصر الأول وقت العينة، والثاني قيمتها كنص. مثلاً [وقت_العينة, "167"].</p></div>
+<div class="pair" id="L17"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 17 -</bdi> نهاية تعريف النقطة الواحدة.</p></div>
+<div class="pair" id="L19"><pre class="source" dir="ltr"><code>interface QueryResult {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 19 -</bdi> نعرّف شكل الجزء الذي نحتاجه من جواب الاستعلام الكامل.</p></div>
+<div class="pair" id="L20"><pre class="source" dir="ltr"><code>  data: { result: Point[] }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 20 -</bdi> داخل الجواب يوجد data، وداخله result، وهي مصفوفة نقاط. الاستعلام حسب النسخة قد يرجع نقطة لكل نسخة.</p></div>
+<div class="pair" id="L21"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 21 -</bdi> نهاية وصف جواب الاستعلام.</p></div>
+</div>
+<p>انتبه إلى <code dir="ltr">value[1]</code>: رح تتكرر كثير. <strong>العنصر رقم 1 هو القيمة</strong> لأن الترقيم يبدأ من الصفر. ولأن Prometheus يرسلها كنص، سنحوّل مثلاً <code dir="ltr">"167"</code> إلى العدد <code dir="ltr">167</code> قبل الحساب.</p>
+</section>
+<section aria-labelledby="section-3">
+<h2 id="section-3">الأسطر 23–26 | الدالة <code dir="ltr">query()</code> التي ترسل استعلاماً</h2>
+<div class="block">
+<div class="pair" id="L23"><pre class="source" dir="ltr"><code>async function query(expression: string, endpoint = PROMETHEUS + "/api/v1/query") {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 23 -</bdi> تستقبل استعلام PromQL. افتراضياً سترسله إلى Prometheus مباشرة، ويمكن للمستدعي تحديد عنوان آخر.</p></div>
+<div class="pair" id="L24"><pre class="source" dir="ltr"><code>  const result = await getJson&lt;QueryResult&gt;(endpoint + "?" + new URLSearchParams({ query: expression }))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 24 -</bdi> يضع الاستعلام في معامل URL اسمه query ويشفّر رموزه، ثم يرسل GET وينتظر جواب JSON بالشكل الموصوف أعلاه.</p></div>
+<div class="pair" id="L25"><pre class="source" dir="ltr"><code>  return result.data.result</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 25 -</bdi> يرجع مصفوفة النقاط للمستدعي، حتى يستطيع قراءتها مباشرة.</p></div>
+<div class="pair" id="L26"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 26 -</bdi> نهاية query.</p></div>
+</div>
+<p><strong>ليش خلّينا <code dir="ltr">endpoint</code> قابلاً للتغيير؟</strong> عند السطر 77 رح نرسل استعلاماً عبر <strong>Grafana نفسها</strong>. هيك منقدر نختبر أن البيانات قابلة للقراءة من الطريق الذي تستخدمه اللوحة.</p>
+</section>
+<section aria-labelledby="section-4">
+<h2 id="section-4">الأسطر 28–31 | الدالة <code dir="ltr">notified()</code> التي تعدّ الإشعارات المستلمة</h2>
+<div class="block">
+<div class="pair" id="L28"><pre class="source" dir="ltr"><code>async function notified(alert: string, state: "firing" | "resolved") {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 28 -</bdi> أعطِ الدالة اسم التنبيه والحالة المطلوبة: firing عند الإطلاق أو resolved عند التعافي.</p></div>
+<div class="pair" id="L29"><pre class="source" dir="ltr"><code>  const [point] = await query('order_alert_notifications_total{alert="' + alert + '",status="' + state + '"}')</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 29 -</bdi> تسأل عن عداد الإشعارات المطابق للاسم والحالة. [point] تعني خذ أول نقطة من مصفوفة النتائج.</p></div>
+<div class="pair" id="L30"><pre class="source" dir="ltr"><code>  return Number(point?.value[1] ?? 0)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 30 -</bdi> إذا وجدت نقطة، حوّل قيمتها إلى رقم. إذا لم تظهر هذه السلسلة بعد، اعتبر العدد الابتدائي صفراً.</p></div>
+<div class="pair" id="L31"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 31 -</bdi> نهاية notified.</p></div>
+</div>
+<p>مثلاً <code dir="ltr">notified(QUEUE_ALERT, "firing")</code> يجاوب عن سؤال <strong>«كم إشعار إطلاق وصل إلى مستقبل الـwebhook لهذا التنبيه؟»</strong>. أما «كم رسالة بريد تنتظر في الطابور؟» فهذا سؤال مختلف، وستشوف استعلامه في السطر 176.</p>
+</section>
+<section aria-labelledby="section-5">
+<h2 id="section-5">الأسطر 33–47 | الدالة <code dir="ltr">monitoring()</code> وفحص الجاهزية</h2>
+<div class="block">
+<div class="pair" id="L33"><pre class="source" dir="ltr"><code>async function monitoring() {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 33 -</bdi> بداية فحص جاهزية أدوات المراقبة وإعدادات المشروع.</p></div>
+<div class="pair" id="L34"><pre class="source" dir="ltr"><code>  await until(async () =&gt; (await http(GRAFANA + "/api/health")).status === 200, 120, "Grafana startup")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 34 -</bdi> يطلب فحص صحة Grafana ويعيد المحاولة حتى ترجع 200، بمهلة 120 ثانية لهذا الفحص.</p></div>
+<div class="pair" id="L35"><pre class="source" dir="ltr"><code>  await until(async () =&gt; (await http(PROMETHEUS + "/-/ready")).status === 200, 120, "Prometheus startup")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 35 -</bdi> يفحص جاهزية Prometheus لاستقبال الاستعلامات. له مهلة مستقلة مقدارها 120 ثانية.</p></div>
+<div class="pair" id="L36"><pre class="source" dir="ltr"><code>  const { dashboard } = await getJson&lt;{ dashboard: { title: string; panels: unknown[] } }&gt;(GRAFANA + "/api/dashboards/uid/req6-orders")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 36 -</bdi> يطلب لوحة المشروع بمعرّفها الثابت req6-orders ويستخرج dashboard. يحتاج عنوانها وقائمة أقسامها.</p></div>
+<div class="pair" id="L37"><pre class="source" dir="ltr"><code>  const targets = await until(async () =&gt; {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 37 -</bdi> يبدأ انتظاراً آخر لأن Prometheus قد يكون جاهزاً قبل إتمام أول عملية سحب ناجحة من الخدمات.</p></div>
+<div class="pair" id="L38"><pre class="source" dir="ltr"><code>    const points = await query('up{job=~"gateway|rabbitmq"} == 1')</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 38 -</bdi> اطلب السلاسل التي اسم مهمتها gateway أو rabbitmq وقيمة up فيها تساوي 1، أي نجح آخر سحب منها.</p></div>
+<div class="pair" id="L39"><pre class="source" dir="ltr"><code>    return points.length === 2 ? points : false</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 39 -</bdi> إذا ظهر الهدفان أعد بياناتهما وأنهِ الانتظار. إذا ظهر أقل أو أكثر من نقطتين، أعد false ليكرر الفحص.</p></div>
+<div class="pair" id="L40"><pre class="source" dir="ltr"><code>  }, 120, "Both Prometheus targets did not become healthy")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 40 -</bdi> مهلة انتظار الهدفين 120 ثانية. النص الأخير يوضح سبب الفشل إذا انتهت المهلة.</p></div>
+<div class="pair" id="L41"><pre class="source" dir="ltr"><code>  const rules = await getJson&lt;{ data: { groups: { rules: { name: string }[] }[] } }&gt;(</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 41 -</bdi> جهّز طلباً لقراءة قواعد التنبيه. الجواب يحتوي مجموعات، وفي كل مجموعة قواعد لها أسماء.</p></div>
+<div class="pair" id="L42"><pre class="source" dir="ltr"><code>    GRAFANA + "/api/prometheus/grafana/api/v1/rules")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 42 -</bdi> هذا هو عنوان قراءة القواعد من Grafana. نتيجة الطلب تُخزّن في rules.</p></div>
+<div class="pair" id="L43"><pre class="source" dir="ltr"><code>  const names = new Set(rules.data.groups.flatMap((group) =&gt; group.rules.map((rule) =&gt; rule.name)))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 43 -</bdi> يأخذ أسماء القواعد داخل كل مجموعة، يجمعها في قائمة واحدة، ثم يضعها في Set لفحص وجود الاسم بسهولة.</p></div>
+<div class="pair" id="L44"><pre class="source" dir="ltr"><code>  check(names.has(QUEUE_ALERT) &amp;&amp; names.has(ERROR_ALERT), "Expected both provisioned rules")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 44 -</bdi> يشترط وجود قاعدتي الطابور والأخطاء معاً. غياب إحدى القاعدتين يفشل الاختبار.</p></div>
+<div class="pair" id="L45"><pre class="source" dir="ltr"><code>  return { dashboard: dashboard.title, panels: dashboard.panels.length,</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 45 -</bdi> يبدأ بناء نتيجة الجاهزية بعنوان اللوحة وعدد أقسامها الفعلي.</p></div>
+<div class="pair" id="L46"><pre class="source" dir="ltr"><code>    targets: targets.map((point) =&gt; point.metric.job), rules: [...names].sort() }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 46 -</bdi> يضيف أسماء أهداف السحب وأسماء القواعد مرتبة. هذا ما تشاهده عند تشغيل --monitoring-only.</p></div>
+<div class="pair" id="L47"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 47 -</bdi> نهاية monitoring.</p></div>
+</div>
+<p>تفصيل دقيق للأستاذة: <strong>السطر 45 يقرأ عدد الأقسام ويطبعه</strong>. في مشروعك رجع <code dir="ltr">6</code>. لو سألتك «وين الشرط الذي يتحقق من أن الأقسام ستة بالضبط؟» الجواب أن هذا السطر يعرض العدد، بينما الشروط الصريحة في هذه الدالة تفحص جاهزية الخدمتين والهدفين ووجود القاعدتين.</p>
+</section>
+<section aria-labelledby="section-6">
+<h2 id="section-6">الأسطر 49–52 | الدالة <code dir="ltr">totals()</code> وعدادات كل نسخة</h2>
+<div class="block">
+<div class="pair" id="L49"><pre class="source" dir="ltr"><code>async function totals() {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 49 -</bdi> دالة تقرأ عدادات ردود HTTP الناجحة من Prometheus.</p></div>
+<div class="pair" id="L50"><pre class="source" dir="ltr"><code>  return Object.fromEntries((await query('sum by(replica) (order_http_requests_total{status="200",replica!="gateway"})'))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 50 -</bdi> اختَر ردود 200، واستبعد السلسلة المسماة gateway، ثم اجمع القيم بحسب وسم replica.</p></div>
+<div class="pair" id="L51"><pre class="source" dir="ltr"><code>    .map((point) =&gt; [point.metric.replica, Number(point.value[1])]))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 51 -</bdi> يحوّل كل نقطة إلى زوج [عنوان النسخة، العدد]. ثم يحول Object.fromEntries الأزواج إلى كائن مفاتيحه عناوين النسخ.</p></div>
+<div class="pair" id="L52"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 52 -</bdi> نهاية totals.</p></div>
+</div>
+<p>مثلاً تحصل على كائن يمكنك أن تسأله: <code dir="ltr">current["172.30.65.3"]</code>. الجواب هو <strong>العداد التراكمي</strong> لهذه النسخة وقت القراءة. لمعرفة عدد طلبات الجولة نحتاج لاحقاً إلى طرح قراءة البداية.</p>
+</section>
+<section aria-labelledby="section-7">
+<h2 id="section-7">الأسطر 54–60 | الدالة <code dir="ltr">readReplica()</code> وقراءة ترويسة الرد</h2>
+<div class="block">
+<div class="pair" id="L54"><pre class="source" dir="ltr"><code>async function readReplica() {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 54 -</bdi> ترسل طلباً واحداً، وتعيد عنوان نسخة Laravel التي أجابت عنه.</p></div>
+<div class="pair" id="L55"><pre class="source" dir="ltr"><code>  const response = await http(BASE + "/up")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 55 -</bdi> يرسل العميل GET /up إلى البوابة على 8016. Nginx هو الذي يختار النسخة.</p></div>
+<div class="pair" id="L56"><pre class="source" dir="ltr"><code>  check(response.status === 200, "Load request returned HTTP " + response.status)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 56 -</bdi> خلال مرحلة الحمل العادي يجب أن ينجح هذا الطلب. إذا رجع 502 مثلاً، يذكر الكود الحالة ويفشل.</p></div>
+<div class="pair" id="L57"><pre class="source" dir="ltr"><code>  const address = upstream(response.headers)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 57 -</bdi> يقرأ ترويسة X-Req5-Upstream. إذا تضمنت محاولات متعددة، تأخذ الدالة عنوان آخر محاولة.</p></div>
+<div class="pair" id="L58"><pre class="source" dir="ltr"><code>  check(address.endsWith(":8000"), "Missing API address on a successful response")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 58 -</bdi> يتأكد أن العنوان ينتهي بمنفذ API الداخلي. رد 200 وحده لا يكفي لإثبات أي نسخة أجابت.</p></div>
+<div class="pair" id="L59"><pre class="source" dir="ltr"><code>  return address.slice(0, -5)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 59 -</bdi> يحذف آخر خمسة أحرف، أي :8000. مثلاً تصبح 172.30.65.3:8000 هي 172.30.65.3.</p></div>
+<div class="pair" id="L60"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 60 -</bdi> نهاية readReplica.</p></div>
+</div>
+<p><strong>ليش حذفنا المنفذ؟</strong> لأن الترويسة تعرض <code dir="ltr">IP:port</code> بينما وسم <code dir="ltr">replica</code> في المقاييس يحتوي الـIP. توحيد الصيغة هو الذي يسمح بمقارنة قراءة العميل مع قراءة Prometheus.</p>
+</section>
+<section aria-labelledby="section-8">
+<h2 id="section-8">الأسطر 62–69 | بداية <code dir="ltr">load()</code> وفصل الإحماء عن الـ٥٠٠ طلب</h2>
+<div class="block">
+<div class="pair" id="L62"><pre class="source" dir="ltr"><code>async function load() {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 62 -</bdi> بداية تجربة الضغط التي تقارن بين عدّ العميل وقياس المراقبة.</p></div>
+<div class="pair" id="L63"><pre class="source" dir="ltr"><code>  const initial = await totals()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 63 -</bdi> احفظ عدادات Prometheus قبل إرسال أي طلب إحماء.</p></div>
+<div class="pair" id="L64"><pre class="source" dir="ltr"><code>  const warmup = countBy(await parallel(9, 1, readReplica))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 64 -</bdi> أرسل 9 طلبات إحماء بحد تزامن 1، أي بالتتابع. ثم احسب كم مرة ظهر IP كل نسخة.</p></div>
+<div class="pair" id="L65"><pre class="source" dir="ltr"><code>  check(Object.keys(warmup).length === 3, "Warmup did not reach three API replicas")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 65 -</bdi> يشترط أن تكون العناوين التي أجابت ثلاثة عناوين مختلفة.</p></div>
+<div class="pair" id="L66"><pre class="source" dir="ltr"><code>  const before = await until(async () =&gt; {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 66 -</bdi> سنحفظ قراءة بداية جديدة بعد التأكد من أن Prometheus رصد طلبات الإحماء.</p></div>
+<div class="pair" id="L67"><pre class="source" dir="ltr"><code>    const current = await totals()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 67 -</bdi> اقرأ العدادات الحالية في كل محاولة انتظار.</p></div>
+<div class="pair" id="L68"><pre class="source" dir="ltr"><code>    return Object.entries(warmup).every(([ip, n]) =&gt; (current[ip] ?? 0) &gt;= (initial[ip] ?? 0) + n) ? current : false</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 68 -</bdi> لكل نسخة: يجب أن يكون عدادها الحالي وصل على الأقل إلى عدادها القديم زائد طلبات إحمائها. إذا تحقق ذلك للجميع، أعد القراءة الحالية.</p></div>
+<div class="pair" id="L69"><pre class="source" dir="ltr"><code>  }, 120, "Replica counters did not capture warmup")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 69 -</bdi> انتظر هذا الشرط بمهلة 120 ثانية. القراءة التي نجحت تُخزّن في before.</p></div>
+</div>
+<p><strong>مثال السطر 68:</strong> لو كان عداد النسخة <code dir="ltr">100</code> قبل الإحماء، وشاهد العميل أنها أجابت عن 3 طلبات إحماء، ننتظر حتى نقرأ <code dir="ltr">103</code> على الأقل. إذا بدأنا حساب الـ٥٠٠ من <code dir="ltr">100</code>، ممكن نعدّ طلبات الإحماء ضمن نتيجة الضغط. لهذا يوجد متغيّران <code dir="ltr">initial</code> و<code dir="ltr">before</code>.</p>
+</section>
+<section aria-labelledby="section-9">
+<h2 id="section-9">الأسطر 71–82 | إرسال الحمل وفحص Grafana في منتصفه</h2>
+<div class="block">
+<div class="pair" id="L71"><pre class="source" dir="ltr"><code>  const client = []</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 71 -</bdi> مصفوفة سنضيف إليها IP النسخة التي أجابت عن كل طلب من طلبات الحمل.</p></div>
+<div class="pair" id="L72"><pre class="source" dir="ltr"><code>  let grafanaDuringLoad: Record&lt;string, number&gt; = {}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 72 -</bdi> متغير سيحفظ قيم العدادات التي شاهدناها عبر Grafana أثناء الحمل، مفصّلة حسب النسخة.</p></div>
+<div class="pair" id="L73"><pre class="source" dir="ltr"><code>  for (let remaining = 500; remaining &gt; 0; remaining -= 25) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 73 -</bdi> ابدأ بـ500 طلب متبقٍ. في كل دورة أنقص 25. النتيجة 20 دفعة.</p></div>
+<div class="pair" id="L74"><pre class="source" dir="ltr"><code>    client.push(...await parallel(25, 10, readReplica))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 74 -</bdi> نفّذ 25 طلباً في هذه الدفعة، وبحد أقصى 10 طلبات جارية معاً. أضف عناوين النسخ الناتجة إلى client.</p></div>
+<div class="pair" id="L75"><pre class="source" dir="ltr"><code>    if (remaining === 275) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 75 -</bdi> نفّذ فحص Grafana مرة واحدة في منتصف التجربة، مباشرة بعد إرسال الطلب رقم 250.</p></div>
+<div class="pair" id="L76"><pre class="source" dir="ltr"><code>      const points = await query("sum by (replica) (order_http_requests_total)",</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 76 -</bdi> اطلب مجموع عداد HTTP بحسب النسخة. غرض هذه القراءة التأكد من ظهور سلاسل النسخ أثناء الحمل.</p></div>
+<div class="pair" id="L77"><pre class="source" dir="ltr"><code>        GRAFANA + "/api/datasources/proxy/uid/req6-prom/api/v1/query")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 77 -</bdi> أرسل الاستعلام عبر واجهة مصدر البيانات في Grafana. هكذا نختبر المسار الذي يصل من Grafana إلى Prometheus.</p></div>
+<div class="pair" id="L78"><pre class="source" dir="ltr"><code>      grafanaDuringLoad = Object.fromEntries(points.map((point) =&gt; [point.metric.replica, Number(point.value[1])]))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 78 -</bdi> خزّن كل قراءة تحت IP النسخة المقابل لها، بعد تحويل القيمة من نص إلى رقم.</p></div>
+<div class="pair" id="L79"><pre class="source" dir="ltr"><code>      check(Object.keys(warmup).every((ip) =&gt; ip in grafanaDuringLoad), "Grafana did not return all three replica series during load")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 79 -</bdi> يشترط أن يظهر في جواب Grafana كل IP سبق أن شاهده العميل أثناء الإحماء.</p></div>
+<div class="pair" id="L80"><pre class="source" dir="ltr"><code>    }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 80 -</bdi> نهاية فحص منتصف التجربة.</p></div>
+<div class="pair" id="L81"><pre class="source" dir="ltr"><code>    await pause(450)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 81 -</bdi> انتظر 450 ميلي ثانية في نهاية كل دفعة. مجموع الوقفات المبرمجة 20 × 450ms = 9 ثوانٍ، وتُضاف إليها مدة تنفيذ الطلبات.</p></div>
+<div class="pair" id="L82"><pre class="source" dir="ltr"><code>  }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 82 -</bdi> نهاية حلقة الدفعات العشرين.</p></div>
+</div>
+<p><strong>غالباً هون رح تسألك: «ليش <code dir="ltr">275</code> إذا قلت لي عند الطلب <code dir="ltr">250</code>؟»</strong> قبل تلك الدورة أرسلنا <code dir="ltr">500 − 275 = 225</code>. السطر <strong>74</strong> يرسل 25 إضافية <strong>قبل</strong> تنفيذ الشرط في السطر <strong>75</strong>. إذن لحظة الفحص صار المجموع <code dir="ltr">225 + 25 = 250</code>.</p>
+</section>
+<section aria-labelledby="section-10">
+<h2 id="section-10">الأسطر 83–98 | التأكد من الـ٥٠٠ وحساب p95</h2>
+<div class="block">
+<div class="pair" id="L83"><pre class="source" dir="ltr"><code>  const counts = countBy(client)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 83 -</bdi> يحصي العناوين التي جمعها العميل. في جولتك حصلت النسخ على 167 و167 و166 رداً.</p></div>
+<div class="pair" id="L84"><pre class="source" dir="ltr"><code>  check(sum(counts) === 500 &amp;&amp; sameSet(new Set(Object.keys(counts)), new Set(Object.keys(warmup))), "Expected 500 successful load requests")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 84 -</bdi> يفحص شرطين: مجموع الردود 500، ومجموعة العناوين التي أجابت تطابق مجموعة النسخ الثلاث التي ظهرت في الإحماء.</p></div>
+<div class="pair" id="L85"><pre class="source" dir="ltr"><code>  const measured = await until(async () =&gt; {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 85 -</bdi> بعد انتهاء العميل ننتظر وصول أثر الدفعات إلى عدادات Prometheus.</p></div>
+<div class="pair" id="L86"><pre class="source" dir="ltr"><code>    const current = await totals()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 86 -</bdi> اقرأ مجدداً العدادات التراكمية لردود 200.</p></div>
+<div class="pair" id="L87"><pre class="source" dir="ltr"><code>    const delta = Object.fromEntries(Object.keys(counts).map((ip) =&gt; [ip, (current[ip] ?? 0) - before[ip]]))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 87 -</bdi> احسب لكل نسخة الزيادة خلال الجولة: العداد الحالي ناقص قراءته بعد الإحماء.</p></div>
+<div class="pair" id="L88"><pre class="source" dir="ltr"><code>    return Object.entries(counts).every(([ip, n]) =&gt; delta[ip] &gt;= n) ? delta : false</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 88 -</bdi> إذا غطّت زيادة كل نسخة عدد الردود التي رآها العميل منها، أعد الزيادات. وإلا كرر القراءة.</p></div>
+<div class="pair" id="L89"><pre class="source" dir="ltr"><code>  }, 120, "Prometheus did not capture the load by replica")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 89 -</bdi> مهلة انتظار تطابق القياس 120 ثانية. النتيجة الناجحة تُخزّن في measured.</p></div>
+<div class="pair" id="L90"><pre class="source" dir="ltr"><code>  const points = await until(async () =&gt; {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 90 -</bdi> يبدأ فحصاً مستقلاً لقياس زمن الاستجابة.</p></div>
+<div class="pair" id="L91"><pre class="source" dir="ltr"><code>    const result = await query("histogram_quantile(0.95,sum by(le)(rate(order_http_duration_seconds_bucket[1m])))")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 91 -</bdi> يحسب تقدير p95 باستخدام معدل تغيّر دلاء أزمنة الردود في آخر دقيقة، بعد جمع دلاء النسخ حسب حدّها الأعلى le.</p></div>
+<div class="pair" id="L92"><pre class="source" dir="ltr"><code>    return result.length &gt; 0 &amp;&amp; result</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 92 -</bdi> إذا أرجع الاستعلام عينة واحدة على الأقل، أعد المصفوفة. إذا كانت فارغة، أعد false لمواصلة الانتظار.</p></div>
+<div class="pair" id="L93"><pre class="source" dir="ltr"><code>  }, 120, "No response-time histogram")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 93 -</bdi> ينتظر ظهور عينة المدرّج الزمني بمهلة 120 ثانية.</p></div>
+<div class="pair" id="L94"><pre class="source" dir="ltr"><code>  const p95 = Number(points[0].value[1])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 94 -</bdi> يأخذ قيمة العينة الأولى ويحوّلها إلى رقم. الوحدة هنا الثانية.</p></div>
+<div class="pair" id="L95"><pre class="source" dir="ltr"><code>  check(Number.isFinite(p95) &amp;&amp; p95 &gt;= 0, "No finite latency sample")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 95 -</bdi> يتأكد أن القيمة رقم منتهٍ وغير سالب. لا يوجد هنا حدّ أداء مثل «يجب أن يكون أقل من 200ms».</p></div>
+<div class="pair" id="L96"><pre class="source" dir="ltr"><code>  console.log("Load shown on Grafana:", measured)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 96 -</bdi> يطبع الزيادة التي رصدتها Prometheus لكل نسخة. فحص ظهور النسخ عبر Grafana حصل سابقاً عند السطر 79.</p></div>
+<div class="pair" id="L97"><pre class="source" dir="ltr"><code>  return { grafana_during_load: grafanaDuringLoad, client_http_200: counts, load_200_by_replica: measured, p95_seconds: p95 }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 97 -</bdi> يعيد أربع نتائج للتقرير: قراءة Grafana في المنتصف، عدّ العميل، زيادة عدادات Prometheus، وتقدير p95.</p></div>
+<div class="pair" id="L98"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 98 -</bdi> نهاية load.</p></div>
+</div>
+<p>في <strong>جولتك</strong> تُقرأ هذه السطور هكذا:</p>
+<ul>
+<li><code dir="ltr">client_http_200</code> و<code dir="ltr">load_200_by_replica</code> أعطيا التوزيع نفسه: <code dir="ltr">167 + 167 + 166 = 500</code>.</li>
+<li>السطر 88 يستعمل <code dir="ltr">&gt;=</code> لأن طلباً إضافياً من Postman مثلاً قد يرفع عداد البوابة فوق عدد طلبات السكربت.</li>
+<li><code dir="ltr">p95_seconds</code> كانت تقريباً <code dir="ltr">0.202</code>، أي <strong>٢٠٢ ميلي ثانية</strong>. هذا تقدير للمئين ٩٥ خلال نافذة القياس. أما طلب الشراء رقم ٢٥ فله زمن منفصل، لأنه جاء بعد مرحلة حمل <code dir="ltr">/up</code>. <a href="req6-evidence.json">تقرير جولتك</a></li>
+</ul>
+</section>
+<hr>
+<section aria-labelledby="section-11">
+<h2 id="section-11">الأسطر 100–107 | شكل سجل واحد من رحلة الطلب</h2>
+<div class="block">
+<div class="pair" id="L100"><pre class="source" dir="ltr"><code>interface TraceRow {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 100 -</bdi> يصف الحقول التي يحتاجها الاختبار عندما يجمع سجلات الرحلة.</p></div>
+<div class="pair" id="L101"><pre class="source" dir="ltr"><code>  service: string</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 101 -</bdi> اسم الخدمة التي صدر عنها السجل، مثل api أو inventory أو email-worker.</p></div>
+<div class="pair" id="L102"><pre class="source" dir="ltr"><code>  time: string</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 102 -</bdi> وقت تسجيل الحدث. سيستخدم لاحقاً لترتيب المحطات زمنياً.</p></div>
+<div class="pair" id="L103"><pre class="source" dir="ltr"><code>  message: string</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 103 -</bdi> اسم المحطة، مثل "HTTP request started" أو "Order email processed".</p></div>
+<div class="pair" id="L104"><pre class="source" dir="ltr"><code>  correlation_id: string</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 104 -</bdi> معرّف الرحلة المشترك الذي نستعمله لجمع الأسطر المرتبطة بطلب واحد.</p></div>
+<div class="pair" id="L105"><pre class="source" dir="ltr"><code>  order_id?: number</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 105 -</bdi> رقم الطلب اختياري. عند تسجيل دخول HTTP قد لا يكون رقم الطلب قد أُنشئ بعد.</p></div>
+<div class="pair" id="L106"><pre class="source" dir="ltr"><code>  event_id?: string</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 106 -</bdi> معرّف الحدث اختياري أيضاً. نجده خصوصاً لدى الناشر وعامل البريد.</p></div>
+<div class="pair" id="L107"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 107 -</bdi> نهاية شكل سجل الرحلة.</p></div>
+</div>
+</section>
+<section aria-labelledby="section-12">
+<h2 id="section-12">الأسطر 109–124 | كيف تفتّش <code dir="ltr">readTrace()</code> داخل الحاويات؟</h2>
+<div class="block">
+<div class="pair" id="L109"><pre class="source" dir="ltr"><code>async function readTrace(services: [string, Container[]][], since: string, correlationId: string, order: number, sensitive: string[]) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 109 -</bdi> تأخذ مجموعات الخدمات وحاوياتها، وقت بداية الفحص، معرّف الرحلة، رقم الطلب المتوقع، والقيم الحساسة التي نبحث عن تسربها.</p></div>
+<div class="pair" id="L110"><pre class="source" dir="ltr"><code>  const required = ["HTTP request started", "Inventory RPC finished", "HTTP request finished", "Outbox publication confirmed",</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 110 -</bdi> يحدد أول أربع محطات إلزامية: دخول HTTP، انتهاء استدعاء المستودع، انتهاء HTTP، وتأكيد نشر حدث Outbox.</p></div>
+<div class="pair" id="L111"><pre class="source" dir="ltr"><code>    "Order confirmation accepted by delivery transport", "Order email processed"]</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 111 -</bdi> المحطتان الأخيرتان: قبول ناقل البريد للتأكيد، وانتهاء العامل من معالجة الرسالة.</p></div>
+<div class="pair" id="L112"><pre class="source" dir="ltr"><code>  return until(async () =&gt; {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 112 -</bdi> كرّر عملية البحث؛ البريد يعمل في الخلفية وقد تقرأ السجلات قبل انتهاء العامل.</p></div>
+<div class="pair" id="L113"><pre class="source" dir="ltr"><code>    const matches: TraceRow[] = []</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 113 -</bdi> قائمة جديدة في كل محاولة. هذا يمنع مضاعفة نفس الأسطر عند إعادة قراءة السجلات.</p></div>
+<div class="pair" id="L114"><pre class="source" dir="ltr"><code>    for (const [service, replicas] of services) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 114 -</bdi> خذ كل خدمة مع قائمة حاوياتها، مثلاً api مع نسخها الثلاث.</p></div>
+<div class="pair" id="L115"><pre class="source" dir="ltr"><code>      for (const replica of replicas) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 115 -</bdi> فتّش داخل كل نسخة؛ قبل إرسال الطلب لا نعرف أي نسخة اختارها Nginx.</p></div>
+<div class="pair" id="L116"><pre class="source" dir="ltr"><code>        const logs = await docker(["logs", "--since", since, replica.id])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 116 -</bdi> اقرأ سجلات هذه الحاوية منذ بداية الجولة. replica.id يحدد الحاوية نفسها داخل Docker.</p></div>
+<div class="pair" id="L117"><pre class="source" dir="ltr"><code>        check(!sensitive.some((value) =&gt; logs.includes(value)), "Sensitive value found in " + service + " logs")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 117 -</bdi> إذا وُجدت أي قيمة حساسة في السجلات المقروءة، يفشل الاختبار ويذكر اسم الخدمة. يفحص السجل قبل تصفيته حسب الطلب.</p></div>
+<div class="pair" id="L118"><pre class="source" dir="ltr"><code>        for (const line of logs.split(/\r?\n/)) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 118 -</bdi> يقسم النص إلى أسطر. التعبير يقبل نهاية السطر بصيغتي Windows وLinux.</p></div>
+<div class="pair" id="L119"><pre class="source" dir="ltr"><code>          if (!line.includes(correlationId)) continue</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 119 -</bdi> تجاوز السطر بسرعة إذا لم يحتوِ أصلاً على معرّف الرحلة الذي نبحث عنه.</p></div>
+<div class="pair" id="L120"><pre class="source" dir="ltr"><code>          const row = json&lt;Omit&lt;TraceRow, "service"&gt; &amp; { service?: string }&gt;(line, service + " log")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 120 -</bdi> حلّل السطر كـJSON. وصف النوع يسمح بغياب service في السطر الأصلي لأننا نعرف أي حاوية نقرأ منها.</p></div>
+<div class="pair" id="L121"><pre class="source" dir="ltr"><code>          if (row.correlation_id === correlationId) matches.push({ ...row, service: row.service ?? service })</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 121 -</bdi> تحقق من قيمة حقل correlation_id نفسه. أضف السجل، واستخدم اسم الخدمة الحالي إذا لم يذكر السجل اسمه.</p></div>
+<div class="pair" id="L122"><pre class="source" dir="ltr"><code>        }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 122 -</bdi> انتهى المرور على أسطر الحاوية الحالية.</p></div>
+<div class="pair" id="L123"><pre class="source" dir="ltr"><code>      }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 123 -</bdi> انتهى المرور على جميع نسخ هذه الخدمة.</p></div>
+<div class="pair" id="L124"><pre class="source" dir="ltr"><code>    }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 124 -</bdi> انتهى المرور على جميع الخدمات لهذه المحاولة.</p></div>
+</div>
+<p><strong>ليش السطران 119 و121؟</strong> الأول فلتر سريع على النص. الثاني فحص دقيق لبنية JSON. لو ظهر المعرّف في حقل آخر مصادفة، وجوده في النص وحده ما بيكفي لقبول السجل.</p>
+</section>
+<section aria-labelledby="section-13">
+<h2 id="section-13">الأسطر 125–131 | متى تعتبر الرحلة مكتملة؟</h2>
+<div class="block">
+<div class="pair" id="L125"><pre class="source" dir="ltr"><code>    if (!required.every((message) =&gt; matches.some((row) =&gt; row.message === message))) return false</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 125 -</bdi> لكل محطة إلزامية، يجب أن يوجد سجل واحد على الأقل يحمل اسمها. إذا غابت أي محطة، أعد false ليعيد until المحاولة.</p></div>
+<div class="pair" id="L126"><pre class="source" dir="ltr"><code>    const events = matches.filter((row) =&gt; ["Outbox publication confirmed", "Order email processed"].includes(row.message))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 126 -</bdi> اعزل أسطر الناشر الذي أكّد النشر والعامل الذي أنهى معالجة البريد. سنقارن هويّة الحدث بين الطرفين.</p></div>
+<div class="pair" id="L127"><pre class="source" dir="ltr"><code>    check(new Set(events.map((row) =&gt; row.event_id)).size === 1 &amp;&amp; events.every((row) =&gt; row.event_id &amp;&amp; row.order_id === order),</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 127 -</bdi> يشترط معرّف حدث واحداً مشتركاً، وأن يكون المعرّف موجوداً في كل سطر مختار، وأن يساوي رقم الطلب الرقم الذي أنشأناه.</p></div>
+<div class="pair" id="L128"><pre class="source" dir="ltr"><code>      "Trace reached a different order or event")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 128 -</bdi> رسالة الخطأ إذا وصلنا إلى حدث مختلف أو رقم طلب مختلف.</p></div>
+<div class="pair" id="L129"><pre class="source" dir="ltr"><code>    return matches.sort((left, right) =&gt; Date.parse(left.time) - Date.parse(right.time) || left.time.localeCompare(right.time))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 129 -</bdi> يرتب المحطات حسب وقتها. إذا تساوى الوقت عند دقة Date.parse، يستخدم نص الوقت للفصل بين القراءتين.</p></div>
+<div class="pair" id="L130"><pre class="source" dir="ltr"><code>  }, 120, "Incomplete correlation across services", 2_000)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 130 -</bdi> مهلة البحث 120 ثانية، وبين محاولات قراءة السجلات وقفة تقارب ثانيتين.</p></div>
+<div class="pair" id="L131"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 131 -</bdi> نهاية readTrace.</p></div>
+</div>
+<p>في طلبك رقم <strong>٢٥</strong>، المعرّف الذي جمع الرحلة كان <code dir="ltr">ac67b371-09db-4181-94f9-ede2e4459c57</code>. ثم تحقق السطر 127 من أن الناشر والعامل يتكلمان عن الحدث نفسه <code dir="ltr">dd1dbe48-5196-4516-8ee4-3757342e545d</code> وعن الطلب <code dir="ltr">25</code>. <strong>الربط هنا يعتمد على معرّفات صريحة؛ الوقت يُستعمل لترتيب العرض.</strong></p>
+</section>
+<hr>
+<section aria-labelledby="section-14">
+<h2 id="section-14">الأسطر 133–149 | بداية <code dir="ltr">main()</code> واختيار بيئة التشغيل</h2>
+<div class="block">
+<div class="pair" id="L133"><pre class="source" dir="ltr"><code>async function main() {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 133 -</bdi> هذه الدالة تنسّق التجربة كلها، وتستدعي الدوال السابقة بالترتيب المناسب.</p></div>
+<div class="pair" id="L134"><pre class="source" dir="ltr"><code>  if (process.argv[2] === "--monitoring-only" &amp;&amp; process.argv.length === 3) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 134 -</bdi> إذا شغّل المستخدم الملف بخيار --monitoring-only وحده، ادخل وضع فحص الجاهزية.</p></div>
+<div class="pair" id="L135"><pre class="source" dir="ltr"><code>    console.log(JSON.stringify(await monitoring(), null, 2))</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 135 -</bdi> شغّل فحص المراقبة واطبع نتيجته كـJSON منسّق بمسافتين لسهولة القراءة.</p></div>
+<div class="pair" id="L136"><pre class="source" dir="ltr"><code>    return</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 136 -</bdi> أنهِ main هنا. لهذا لا يؤدي أمر الجاهزية إلى إنشاء طلبات أو إيقاف حاويات.</p></div>
+<div class="pair" id="L137"><pre class="source" dir="ltr"><code>  }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 137 -</bdi> نهاية حالة --monitoring-only.</p></div>
+<div class="pair" id="L138"><pre class="source" dir="ltr"><code>  check(process.argv.length === 2, "Usage: node ops/req6/verify.ts [--monitoring-only]")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 138 -</bdi> في وضع الاختبار الكامل يُتوقع تشغيل الملف بلا خيارات إضافية. أي خيار غير معروف يسبب خطأ استخدام.</p></div>
+<div class="pair" id="L139"><pre class="source" dir="ltr"><code>  const monitored = await monitoring()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 139 -</bdi> افحص الجاهزية أيضاً عند بدء التجربة الكاملة، واحتفظ بالنتيجة لإضافتها إلى التقرير النهائي.</p></div>
+<div class="pair" id="L140"><pre class="source" dir="ltr"><code>  await until(async () =&gt; (await http(BASE + "/up")).status === 200, 120, "Gateway and Laravel startup")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 140 -</bdi> انتظر حتى يستطيع طلب من العميل المرور عبر Nginx والوصول إلى Laravel والحصول على 200.</p></div>
+<div class="pair" id="L141"><pre class="source" dir="ltr"><code>  const apis = await containers(PROJECT, "api", 3)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 141 -</bdi> اجلب نسخ API التابعة لمشروع ecommerce-req6، واشترط وجود ثلاث نسخ قيد التشغيل.</p></div>
+<div class="pair" id="L142"><pre class="source" dir="ltr"><code>  const workers = await containers(PROJECT, "email-worker", 3)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 142 -</bdi> اجلب عمّال البريد الثلاثة، وتحقق من العدد ومن انتمائهم للمشروع.</p></div>
+<div class="pair" id="L143"><pre class="source" dir="ltr"><code>  const inventory = await containers(PROJECT, "inventory-service", 1)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 143 -</bdi> اجلب حاوية خدمة المستودع. العدد المتوقع واحد.</p></div>
+<div class="pair" id="L144"><pre class="source" dir="ltr"><code>  const publisher = await containers(PROJECT, "outbox-publisher", 1)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 144 -</bdi> اجلب حاوية الناشر الذي ينقل أحداث Outbox إلى RabbitMQ.</p></div>
+<div class="pair" id="L145"><pre class="source" dir="ltr"><code>  const [gateway] = await containers(PROJECT, "gateway", 1)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 145 -</bdi> اشترط بوابة واحدة، ثم خذ الحاوية نفسها من المصفوفة وضعها في gateway.</p></div>
+<div class="pair" id="L146"><pre class="source" dir="ltr"><code>  await containers(PROJECT, "grafana", 1)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 146 -</bdi> تحقق من وجود حاوية Grafana واحدة في المشروع. هنا نحتاج نتيجة التحقق فقط.</p></div>
+<div class="pair" id="L147"><pre class="source" dir="ltr"><code>  const [mailpit] = await containers(PROJECT, "mailpit", 1)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 147 -</bdi> تحقق من وجود صندوق Mailpit في المعمل واحتفظ بمرجع حاويته لفحص المنفذ.</p></div>
+<div class="pair" id="L148"><pre class="source" dir="ltr"><code>  check(await docker(["port", gateway.id, "80/tcp"]) === "127.0.0.1:8016"</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 148 -</bdi> افحص عبر Docker أن منفذ البوابة الداخلي 80 مربوط فعلاً بمنفذ المعمل المحلي 8016.</p></div>
+<div class="pair" id="L149"><pre class="source" dir="ltr"><code>    &amp;&amp; await docker(["port", mailpit.id, "8025/tcp"]) === "127.0.0.1:8026", "Unexpected local port mapping")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 149 -</bdi> ضمن الشرط نفسه افحص أن واجهة Mailpit الداخلية 8025 مربوطة محلياً بـ8026.</p></div>
+</div>
+<p>ليش كل هالتحقق قبل الاختبار؟ لأن الملف بعد قليل رح ينفّذ <code dir="ltr">docker stop</code>. لذلك يختار الحاويات بوسوم مشروع <strong>Req 6</strong> واسم الخدمة ويتحقق من منافذها، خصوصاً أن جهازك فيه أيضاً معمل <strong>Req 5</strong> وفيه خدمات تحمل أسماء مشابهة.</p>
+</section>
+<section aria-labelledby="section-15">
+<h2 id="section-15">الأسطر 151–165 | تجهيز مستخدم ومنتج وتجربة حماية البيانات</h2>
+<div class="block">
+<div class="pair" id="L151"><pre class="source" dir="ltr"><code>  const started = new Date()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 151 -</bdi> احفظ لحظة بداية القياس بعد إتمام فحوص الجاهزية والحاويات.</p></div>
+<div class="pair" id="L152"><pre class="source" dir="ltr"><code>  const since = started.toISOString()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 152 -</bdi> حوّلها إلى توقيت ISO لاستخدامه لاحقاً مع docker logs --since وفي تقرير الجولة.</p></div>
+<div class="pair" id="L153"><pre class="source" dir="ltr"><code>  const runId = randomUUID()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 153 -</bdi> أنشئ معرّفاً فريداً للجولة كلها، لتمييز بياناتها وبريدها عن الجولات السابقة.</p></div>
+<div class="pair" id="L154"><pre class="source" dir="ltr"><code>  check((await Promise.all(workers.map((worker) =&gt; fixture(worker.id, runId, "mailer")))).every((local) =&gt; local === true),</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 154 -</bdi> افحص إعداد البريد على العمال الثلاثة بالتوازي. يجب أن تؤكد جميع النتائج أن SMTP موجّه إلى Mailpit المحلي وفق إعداد المعمل.</p></div>
+<div class="pair" id="L155"><pre class="source" dir="ltr"><code>    "This demonstration requires local Mailpit delivery")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 155 -</bdi> إذا كان أحد العمال يستخدم إعداد إرسال مختلفاً، يفشل الفحص قبل إنشاء طلبات العرض.</p></div>
+<div class="pair" id="L156"><pre class="source" dir="ltr"><code>  const user = await fixture(apis[0].id, runId, "setup")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 156 -</bdi> جهّز زبوناً ومنتجاً لهذه الجولة. النتيجة تحتوي رمز دخول الزبون ورقم المنتج.</p></div>
+<div class="pair" id="L157"><pre class="source" dir="ltr"><code>  await prepareInventory(inventory[0].id, user.product)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 157 -</bdi> أضف مخزوناً تجريبياً لهذا المنتج في خدمة المستودع حتى يمكن تنفيذ شراء فعلي.</p></div>
+<div class="pair" id="L158"><pre class="source" dir="ltr"><code>  const correlationId = randomUUID()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 158 -</bdi> أنشئ معرّف رحلة خاصاً بطلب الشراء الأول الذي سنتتبّعه عبر الخدمات.</p></div>
+<div class="pair" id="L159"><pre class="source" dir="ltr"><code>  const marker = "req6-test-" + runId</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 159 -</bdi> أنشئ قيمة اصطناعية معروفة وفريدة، نضعها مكان بيانات حساسة ثم نبحث عنها في السجلات.</p></div>
+<div class="pair" id="L160"><pre class="source" dir="ltr"><code>  // Deliberate synthetic leakage test. Keep the real test token and the marker out of output.</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 160 -</bdi> تعليق يشرح قصد التجربة: نختبر احتمال التسريب، ونحافظ على رمز الدخول والعلامة خارج مخرجات الطرفية.</p></div>
+<div class="pair" id="L161"><pre class="source" dir="ltr"><code>  await http(BASE + "/api/login?probe=" + marker, {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 161 -</bdi> أرسل محاولة دخول تجريبية وضع العلامة أولاً في query string للرابط.</p></div>
+<div class="pair" id="L162"><pre class="source" dir="ltr"><code>    data: { email: "req6@example.invalid", password: marker },</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 162 -</bdi> ضعها أيضاً في حقل كلمة المرور داخل جسم الطلب. وجود data يجعل دالة http ترسل POST هنا.</p></div>
+<div class="pair" id="L163"><pre class="source" dir="ltr"><code>    headers: { Authorization: "Bearer " + marker, Cookie: "probe=" + marker, "X-Correlation-ID": marker },</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 163 -</bdi> ضع القيمة في Authorization وCookie ورأس التتبّع، لاختبار عدة أماكن شائعة لتسريب البيانات.</p></div>
+<div class="pair" id="L164"><pre class="source" dir="ltr"><code>  })</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 164 -</bdi> انتهى إرسال محاولة الدخول. الغرض أن تمر العلامة في الطلب، لذلك لا يشترط هنا نجاح تسجيل الدخول.</p></div>
+<div class="pair" id="L165"><pre class="source" dir="ltr"><code>  const measured = await load()</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 165 -</bdi> الآن نفّذ تجربة الـ500 طلب كاملة، واحفظ قياساتها. هنا يُطبع أول سطر رأيته: Load shown on Grafana.</p></div>
+</div>
+<p><strong>فرق مهم بين ثلاثة متغيرات</strong>: <code dir="ltr">runId</code> يعرّف الجولة كلها، و<code dir="ltr">correlationId</code> يعرّف رحلة شراء واحد، و<code dir="ltr">marker</code> قيمة تجريبية هدفها كشف تسريب. العلامة المرسلة في محاولة الدخول <strong>تختلف عن UUID الصالح المرسل لاحقاً مع شراء الطلب ٢٥</strong>.</p>
+</section>
+<section aria-labelledby="section-16">
+<h2 id="section-16">الأسطر 166–184 | إيقاف العمال وإثبات تنبيه الطابور</h2>
+<div class="block">
+<div class="pair" id="L166"><pre class="source" dir="ltr"><code>  const [queueFiring, errorFiring, queueResolved, errorResolved] = await Promise.all([</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 166 -</bdi> اقرأ أربع قيم ابتدائية بالتوازي. سنقيس الإشعارات الجديدة بمقارنتها بهذه القيم.</p></div>
+<div class="pair" id="L167"><pre class="source" dir="ltr"><code>    notified(QUEUE_ALERT, "firing"), notified(ERROR_ALERT, "firing"), notified(QUEUE_ALERT, "resolved"), notified(ERROR_ALERT, "resolved"),</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 167 -</bdi> بالترتيب: إطلاق تنبيه الطابور، إطلاق تنبيه الأخطاء، تعافي الطابور، تعافي الأخطاء.</p></div>
+<div class="pair" id="L168"><pre class="source" dir="ltr"><code>  ])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 168 -</bdi> انتظر انتهاء القراءات الأربع ثم وزّع النتائج على المتغيرات بنفس ترتيب الاستدعاءات.</p></div>
+<div class="pair" id="L169"><pre class="source" dir="ltr"><code>  const workerIds = workers.map(({ id }) =&gt; id)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 169 -</bdi> استخرج معرّفات حاويات عمّال البريد الثلاثة لإرسالها إلى Docker.</p></div>
+<div class="pair" id="L170"><pre class="source" dir="ltr"><code>  let order: number, queueReady: number</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 170 -</bdi> جهّز متغيرين سنملؤهما أثناء التجربة: رقم الطلب المتتبّع، وعدد الرسائل الجاهزة الذي رأيناه.</p></div>
+<div class="pair" id="L171"><pre class="source" dir="ltr"><code>  try {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 171 -</bdi> بداية الجزء الذي نوقف فيه العمال. يوجد finally مقابله لإعادتهم حتى لو فشل أحد الفحوص.</p></div>
+<div class="pair" id="L172"><pre class="source" dir="ltr"><code>    await docker(["stop", "-t", "4", ...workerIds])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 172 -</bdi> أوقف الحاويات الثلاث. -t 4 يعطي مهلة إيقاف لطيف مقدارها أربع ثوانٍ قبل فرض الإيقاف عند الحاجة.</p></div>
+<div class="pair" id="L173"><pre class="source" dir="ltr"><code>    order = await checkout(BASE, user.product, user.token, correlationId)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 173 -</bdi> أنشئ طلب شراء حقيقياً عبر البوابة بمعرّف الرحلة المختار. checkout تتحقق من 201 ومن رأس التتبّع، ثم ترجع رقم الطلب. عندك رجع 25.</p></div>
+<div class="pair" id="L174"><pre class="source" dir="ltr"><code>    for (let index = 0; index &lt; 5; index++) await checkout(BASE, user.product, user.token, randomUUID())</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 174 -</bdi> أنشئ خمسة طلبات إضافية، لكل منها معرّف رحلة مستقل. مع الطلب الأول صار الإجمالي ستة.</p></div>
+<div class="pair" id="L175"><pre class="source" dir="ltr"><code>    const ready = await until(async () =&gt; {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 175 -</bdi> انتظر حتى يرصد Prometheus تراكم الرسائل فعلاً.</p></div>
+<div class="pair" id="L176"><pre class="source" dir="ltr"><code>      const [point] = await query('rabbitmq_queue_messages_ready{queue="orders.email"} &gt;= 6')</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 176 -</bdi> اقرأ عدد الرسائل الجاهزة للسحب في orders.email، وأرجع العينة فقط عندما تكون القيمة ستاً أو أكثر.</p></div>
+<div class="pair" id="L177"><pre class="source" dir="ltr"><code>      return point</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 177 -</bdi> إذا لم يتحقق الشرط تكون النقطة غائبة فيعيد until المحاولة. إذا وُجدت نقطة يكمل.</p></div>
+<div class="pair" id="L178"><pre class="source" dir="ltr"><code>    }, 120, "Six waiting emails did not appear")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 178 -</bdi> مهلة رؤية تراكم الرسائل هي 120 ثانية.</p></div>
+<div class="pair" id="L179"><pre class="source" dir="ltr"><code>    queueReady = Number(ready.value[1])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 179 -</bdi> خزّن العدد الذي رصدناه فعلاً. في جولتك كانت القيمة 6.</p></div>
+<div class="pair" id="L180"><pre class="source" dir="ltr"><code>    await until(async () =&gt; await notified(QUEUE_ALERT, "firing") &gt; queueFiring, 120, "Queue alert not delivered")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 180 -</bdi> انتظر زيادة عداد إشعارات الإطلاق مقارنة بالقراءة الأولى. هذه الزيادة تثبت وصول webhook جديد أثناء الجولة.</p></div>
+<div class="pair" id="L181"><pre class="source" dir="ltr"><code>    console.log("Queue alert delivered; ready messages:", queueReady)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 181 -</bdi> اطبع النتيجة بعدما تحقق الشرطان: رصد التراكم ووصول التنبيه.</p></div>
+<div class="pair" id="L182"><pre class="source" dir="ltr"><code>  } finally {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 182 -</bdi> سواء نجح فحص الطابور أو رمى خطأ، انتقل إلى محاولة استرجاع العمال.</p></div>
+<div class="pair" id="L183"><pre class="source" dir="ltr"><code>    await docker(["start", ...workerIds])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 183 -</bdi> أعد تشغيل نفس حاويات العمال التي أوقفتها ليبدأ استهلاك الرسائل.</p></div>
+<div class="pair" id="L184"><pre class="source" dir="ltr"><code>  }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 184 -</bdi> انتهت مرحلة إيقاف العمال.</p></div>
+</div>
+<p><strong>سؤال أستاذة محتمل:</strong> «إذا رأيتِ ٦ رسائل، ليش ما بتطبع النجاح فوراً؟» جوابك: «لأن السطر 176 يثبت <strong>وجود المشكلة</strong>، والسطر 180 يثبت <strong>وصول الإشعار عنها</strong>. ممكن يكون عندي طابور متراكم، لكن عنوان الـwebhook غلط».</p>
+<p>وسؤال ثانٍ: «ليش تقارن بالعداد القديم؟» لأن العداد <strong>تراكمي</strong>. إذا كانت قيمته <code dir="ltr">7</code> قبل العرض وبقيت <code dir="ltr">7</code> بعد العطل، فأنت ما أثبتت وصول إشعار جديد. لهذا الشرط <code dir="ltr">&gt; queueFiring</code>.</p>
+</section>
+<section aria-labelledby="section-17">
+<h2 id="section-17">الأسطر 186–193 | تتبّع الطلب وفحص الصندوق</h2>
+<div class="block">
+<div class="pair" id="L186"><pre class="source" dir="ltr"><code>  const sensitive = [marker, user.token]</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 186 -</bdi> هاتان القيمتان اللتان يجب أن يبحث الاختبار عنهما في السجلات: العلامة التجريبية ورمز دخول الزبون الحقيقي لهذه الجولة.</p></div>
+<div class="pair" id="L187"><pre class="source" dir="ltr"><code>  const trace = await readTrace([["api", apis], ["inventory-service", inventory], ["outbox-publisher", publisher],</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 187 -</bdi> ابدأ فحص سجلات نسخ التطبيق وخدمة المخزون وناشر الأحداث.</p></div>
+<div class="pair" id="L188"><pre class="source" dir="ltr"><code>    ["email-worker", workers]], since, correlationId, order, sensitive)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 188 -</bdi> أضف سجلات العمال، وحدد وقت البداية ومعرّف الرحلة ورقم الطلب والقيم الحساسة. النتيجة هي المحطات المكتملة والمرتبة.</p></div>
+<div class="pair" id="L189"><pre class="source" dir="ltr"><code>  const gatewayLogs = await docker(["logs", "--since", since, gateway.id])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 189 -</bdi> اقرأ أيضاً سجلات Docker المتاحة للبوابة منذ بداية نفس الجولة.</p></div>
+<div class="pair" id="L190"><pre class="source" dir="ltr"><code>  check(!sensitive.some((value) =&gt; gatewayLogs.includes(value)), "Sensitive value found in gateway log")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 190 -</bdi> تحقق أن القيمتين لم تظهرا في سجلات البوابة المقروءة. البوابة فُحصت هنا بصورة منفصلة عن خدمات readTrace.</p></div>
+<div class="pair" id="L191"><pre class="source" dir="ltr"><code>  const inbox = await inboxCounts(INBOX, runId + "@example.invalid")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 191 -</bdi> ابحث في Mailpit عن رسائل عنوان الجولة، وعدّ رسائل التأكيد بحسب رقم الطلب في عنوان الرسالة.</p></div>
+<div class="pair" id="L192"><pre class="source" dir="ltr"><code>  check(inbox[order] === 1, "Expected exactly one confirmation for the traced order")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 192 -</bdi> اشترط وصول نسخة واحدة بالضبط للطلب المتتبّع. إذا كان order يساوي 25، يُفحص inbox[25].</p></div>
+<div class="pair" id="L193"><pre class="source" dir="ltr"><code>  console.log("Traced order", order, "from HTTP through inventory and SMTP:", correlationId)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 193 -</bdi> الآن فقط اطبع رقم الطلب ومعرّف الرحلة، بعد نجاح فحص السجلات ووجود نسخة واحدة في الصندوق.</p></div>
+</div>
+<p>في تقريرك بدأ الطلب عند <code dir="ltr">07:10:42.811 UTC</code>، واكتمل رد HTTP بحالة <code dir="ltr">201</code> عند <code dir="ltr">07:10:44.941</code>. قَبِل ناقل البريد الرسالة عند <code dir="ltr">07:11:24.240</code>. يعني <strong>الزبون حصل على الرد خلال حوالي ٢٫١٣ ثانية، والبريد قُبل بعد الرد بحوالي ٣٩٫٣ ثانية</strong> أثناء تجربة توقف العمال وعودتهم. هذا مثال من بياناتك تقدر تشرح فيه فائدة التتبّع وفائدة العمل غير المتزامن معاً.</p>
+</section>
+<section aria-labelledby="section-18">
+<h2 id="section-18">الأسطر 195–211 | إيقاف الـAPI وإثبات تنبيه الأخطاء والتعافي</h2>
+<div class="block">
+<div class="pair" id="L195"><pre class="source" dir="ltr"><code>  let errors = 0</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 195 -</bdi> ابدأ عداداً محلياً لأخطاء الخادم التي سيشاهدها عميل الاختبار خلال العطل الجديد.</p></div>
+<div class="pair" id="L196"><pre class="source" dir="ltr"><code>  const apiIds = apis.map(({ id }) =&gt; id)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 196 -</bdi> استخرج معرّفات حاويات نسخ Laravel الثلاث الموجودة داخل معمل Req 6.</p></div>
+<div class="pair" id="L197"><pre class="source" dir="ltr"><code>  try {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 197 -</bdi> بداية مرحلة إيقاف الـAPI، ولها finally مستقل لإعادة النسخ.</p></div>
+<div class="pair" id="L198"><pre class="source" dir="ltr"><code>    await docker(["stop", "-t", "2", ...apiIds])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 198 -</bdi> أوقف النسخ الثلاث مع مهلة إيقاف لطيف ثانيتين. تبقى بوابة Nginx شغّالة لتستقبل الطلبات وترجع ردود الخطأ.</p></div>
+<div class="pair" id="L199"><pre class="source" dir="ltr"><code>    const deadline = performance.now() + 100_000</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 199 -</bdi> حدد نهاية زمنية لحلقة توليد الأخطاء بعد 100,000 ميلي ثانية، أي 100 ثانية تقريباً.</p></div>
+<div class="pair" id="L200"><pre class="source" dir="ltr"><code>    while (performance.now() &lt; deadline &amp;&amp; await notified(ERROR_ALERT, "firing") &lt;= errorFiring) {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 200 -</bdi> استمر طالما لم تنته النافذة الزمنية وما زال عداد إشعارات خطأ HTTP عند قيمته السابقة أو أقل.</p></div>
+<div class="pair" id="L201"><pre class="source" dir="ltr"><code>      if ((await http(BASE + "/up")).status &gt;= 500) errors++</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 201 -</bdi> أرسل طلباً فعلياً إلى البوابة. إذا شاهد العميل رد خطأ خادم زِد عداد errors بواحد.</p></div>
+<div class="pair" id="L202"><pre class="source" dir="ltr"><code>      await pause(400)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 202 -</bdi> انتظر 400 ميلي ثانية قبل الدورة التالية. يُضاف إليها زمن HTTP وقراءة عداد الإشعارات.</p></div>
+<div class="pair" id="L203"><pre class="source" dir="ltr"><code>    }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 203 -</bdi> اخرج من الحلقة عند رصد إشعار جديد أو انتهاء النافذة الزمنية.</p></div>
+<div class="pair" id="L204"><pre class="source" dir="ltr"><code>    check(errors &gt;= 3 &amp;&amp; await notified(ERROR_ALERT, "firing") &gt; errorFiring, "HTTP error alert did not reach its receiver")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 204 -</bdi> يشترط دليلين: العميل شاهد ثلاثة أخطاء على الأقل، ومستقبل التنبيه سجّل إطلاقاً جديداً للقاعدة.</p></div>
+<div class="pair" id="L205"><pre class="source" dir="ltr"><code>    console.log("HTTP error alert delivered; observed 5xx:", errors)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 205 -</bdi> اطبع عدد الأخطاء الذي شاهده العميل إلى أن رُصد الإشعار. عندك كانت النتيجة 55.</p></div>
+<div class="pair" id="L206"><pre class="source" dir="ltr"><code>  } finally {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 206 -</bdi> انتقل لاسترجاع الخدمة حتى إذا انتهت المهلة أو فشل التحقق من التنبيه.</p></div>
+<div class="pair" id="L207"><pre class="source" dir="ltr"><code>    await docker(["start", ...apiIds])</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 207 -</bdi> أعد تشغيل نفس نسخ Laravel الثلاث.</p></div>
+<div class="pair" id="L208"><pre class="source" dir="ltr"><code>  }</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 208 -</bdi> نهاية كتلة إيقاف الـAPI واسترجاعه.</p></div>
+<div class="pair" id="L209"><pre class="source" dir="ltr"><code>  await until(async () =&gt; (await http(BASE + "/up")).status === 200, 120, "API recovery")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 209 -</bdi> انتظر حتى تنجح قراءة عبر البوابة مجدداً. هذا يثبت عودة خدمة HTTP للعميل.</p></div>
+<div class="pair" id="L210"><pre class="source" dir="ltr"><code>  await until(async () =&gt; await notified(QUEUE_ALERT, "resolved") &gt; queueResolved &amp;&amp; await notified(ERROR_ALERT, "resolved") &gt; errorResolved,</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 210 -</bdi> اشترط وصول إشعار تعافٍ جديد لكل من تنبيه الطابور وتنبيه أخطاء HTTP مقارنة ببداية الجولة.</p></div>
+<div class="pair" id="L211"><pre class="source" dir="ltr"><code>    150, "Both recovery notifications did not arrive")</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 211 -</bdi> مهلة انتظار إشعاري التعافي 150 ثانية.</p></div>
+</div>
+<p><strong>لماذا شفت ٥٥ خطأ إذا الشرط في السطر 204 يطلب ثلاثة؟</strong> لأن ثلاثة هي الحد الأدنى الذي يريد الاختبار أن يشاهده العميل. أما Grafana فتحسب قاعدة الأخطاء على نافذة دقيقة، وتفحص العدد والنسبة وتنتظر مدة <code dir="ltr">for</code>. وخلال انتظار الإطلاق ووصول الـwebhook ثم ظهور زيادة عداده، تظل الحلقة ترسل طلبات. لذلك وصلت إلى ٥٥ في جولتك، وقد يتغيّر العدد في جولة ثانية.</p>
+<p><strong>ولماذا السطران 209 و210 منفصلان؟</strong> لأن أول رد <code dir="ltr">200</code> يقول إن التطبيق أجاب <strong>الآن</strong>. أما <code dir="ltr">resolved</code> فيعني أن قاعدة التنبيه قيّمت نافذتها الزمنية من جديد، ووصل إشعار التعافي إلى المستقبل. قد تشاهد الأول قبل الثاني.</p>
+</section>
+<section aria-labelledby="section-19">
+<h2 id="section-19">الأسطر 212–221 | كتابة التقرير وإعلان النجاح</h2>
+<div class="block">
+<div class="pair" id="L212"><pre class="source" dir="ltr"><code>  const path = writeEvidence("req6-evidence.json", {</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 212 -</bdi> بعد نجاح الفحوص، اكتب تقرير JSON وأعد مسار الملف. المسار الافتراضي داخل مجلد docs.</p></div>
+<div class="pair" id="L213"><pre class="source" dir="ltr"><code>    started_utc: since, monitoring: monitored, correlation_id: correlationId, ...measured, order_id: order,</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 213 -</bdi> احفظ وقت البداية ونتيجة الجاهزية ومعرّف الرحلة ورقم الطلب. ...measured يضيف قياسات الحمل كحقول منفصلة.</p></div>
+<div class="pair" id="L214"><pre class="source" dir="ltr"><code>    queue_ready: queueReady, trace, smtp_copies_for_order: 1, observed_http_5xx: errors,</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 214 -</bdi> احفظ عدد الرسائل الجاهزة، ومحطات الرحلة، ونسخة التأكيد الواحدة، وعدد أخطاء HTTP التي شاهدها العميل.</p></div>
+<div class="pair" id="L215"><pre class="source" dir="ltr"><code>    delivered_alerts: [QUEUE_ALERT, ERROR_ALERT], recovered_alerts: [QUEUE_ALERT, ERROR_ALERT], secret_probe: "absent from checked logs",</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 215 -</bdi> سجّل اسمي التنبيهين اللذين تحقّقنا من إطلاقهما وتعافيهما، ونتيجة فحص القيم الحساسة في السجلات المفحوصة.</p></div>
+<div class="pair" id="L216"><pre class="source" dir="ltr"><code>    dashboard_url: GRAFANA + "/d/req6-orders/orders?from=" + started.getTime() + "&amp;to=" + Date.now(),</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 216 -</bdi> ابنِ رابط Grafana من لحظة بداية القياس إلى الوقت الحالي. عندما تفتحه لاحقاً سترى نافذة هذه الجولة.</p></div>
+<div class="pair" id="L217"><pre class="source" dir="ltr"><code>  })</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 217 -</bdi> نهاية كائن التقرير واكتمال استدعاء writeEvidence.</p></div>
+<div class="pair" id="L218"><pre class="source" dir="ltr"><code>  console.log("PASS", path, "correlation_id", correlationId)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 218 -</bdi> اطبع PASS ومسار التقرير ومعرّف الرحلة بعد الانتهاء من كتابة الملف.</p></div>
+<div class="pair" id="L219"><pre class="source" dir="ltr"><code>}</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 219 -</bdi> نهاية main.</p></div>
+<div class="pair" id="L221"><pre class="source" dir="ltr"><code>if (import.meta.main) run(main)</code></pre><p class="comment"><bdi class="prefix" dir="ltr">// 221 -</bdi> نقطة الدخول الفعلية: عند تشغيل هذا الملف مباشرة عبر Node شغّل main من خلال دالة run التي تتعامل مع الفشل.</p></div>
+</div>
+<p><strong>آخر سؤال ممكن تدقّق فيه الأستاذة:</strong> «بالسطر 214 أنت كاتب <code dir="ltr">smtp_copies_for_order: 1</code> بإيدك، كيف أثبتّ أنه وصل إيميل واحد؟» افتح لها السطر <strong>192</strong>. قل: «قرأت Mailpit وعددت الرسائل الفعلية للطلب ٢٥، ثم اشترطت <code dir="ltr">inbox[order] === 1</code>. لو وصل صفر أو نسختان، التنفيذ يفشل هناك وما بيوصل إلى كتابة التقرير». ونفس المنطق ينطبق على اسمي التنبيهين في السطر 215؛ <strong>الإثبات حصل في 180 و204 و210، والتقرير يسجّل نتيجة هذه الفحوص</strong>.</p>
+</section>
+</main>
+</body>
+</html>
