@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل المقابلة · المقاييس من Nginx إلى Grafana</title>
+<style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9bb4; --accent: #3b82f6;
+      --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+      --code: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI","Tahoma","Arial",sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; padding: 1.5rem 1rem 4rem; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.55rem; color: #fff; margin-bottom: .35rem; }
+    header p { color: var(--muted); font-size: .95rem; }
+    .timeline { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 1rem; }
+    .timeline span { background: var(--card); border: 1px solid var(--border); padding: .25rem .65rem; border-radius: 999px; font-size: .78rem; color: var(--muted); }
+    .timeline span.on { color: var(--accent); border-color: var(--accent); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin-bottom: 1.2rem; }
+    section h2 { font-size: 1.15rem; color: #fff; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .time { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; border-radius: 6px; }
+    .say { background: rgba(34,197,94,.1); border-right: 3px solid var(--green); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .94rem; }
+    .show { background: rgba(59,130,246,.1); border-right: 3px solid var(--accent); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .ask { background: rgba(245,158,11,.1); border-right: 3px solid var(--orange); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .warn { background: rgba(239,68,68,.1); border-right: 3px solid var(--red); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    pre { direction: ltr; text-align: left; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: .6rem 0; }
+    .ic { font-family: monospace; background: var(--code); padding: .08rem .3rem; border-radius: 3px; font-size: .84em; direction: ltr; display: inline-block; }
+    ul, ol { padding-right: 1.25rem; margin: .5rem 0 .7rem; }
+    li { margin-bottom: .35rem; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+    .toc h3 { color: var(--orange); margin-bottom: .5rem; font-size: 1rem; }
+    .toc ol { padding-right: 1.2rem; font-size: .9rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+    th { background: rgba(255,255,255,.04); color: var(--muted); }
+    .min { color: var(--orange); font-weight: 700; }
+    .question { margin:.45rem 0; border:1px solid var(--border); border-radius:7px; padding:.45rem .75rem }
+    .question summary, .prep summary { cursor:pointer; font-weight:600; color:#f8c577 }
+    .question p { margin:.55rem 0 .15rem } .where { color:#b8c9df; font-size:.86rem; overflow-wrap:anywhere }
+    .pace { color:#b8c9df; font-size:.9rem; margin:.2rem 0 .8rem }
+    .prep { margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem }
+    .wrap { overflow-wrap:anywhere } pre { direction:ltr; text-align:left; overflow:auto; unicode-bidi:isolate }
+    .wrap a { color:#8ac1ff } .quiz h3 { margin:1rem 0 .4rem } :focus-visible { outline:2px solid #f8c577 }
+    
+    .timeline a { text-decoration:none }
+    .timeline a span { display:inline-block }
+    h3 { margin:.6rem 0 .4rem }
+    .where { margin-top:.8rem }
+    .phase-link { scroll-margin-block-start:1rem }
+    .details-lines { margin:.35rem 0 .75rem }
+    .details-lines summary { cursor:pointer; color:#b8c9df; font-size:.88rem }
+    .line-block { padding:.35rem .15rem; border-bottom:1px solid var(--border) }
+    .line-block pre { margin:.2rem 0 }
+    .line-note { font-size:.86rem }
+    .line-prefix { font:600 .85rem Consolas, monospace; color:#a0dfad }
+    .link-row { margin-top:.6rem }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>المقاييس من Nginx إلى Grafana</h1>
+  <p>المتطلب السادس · ٣ دقائق</p>
+  <p>اعرض كيف تتحول استجابة HTTP إلى رقم في Grafana، ثم اربط رقم الطابور بمصدره المستقل في RabbitMQ.</p>
+  <div class="timeline">
+    <a href="#part-1"><span class="on"><bdi>0:00–0:50</bdi> · من الطلب إلى عيّنة القياس</span></a>
+    <a href="#part-2"><span class="on"><bdi>0:50–1:50</bdi> · من العيّنة إلى العداد والرسم</span></a>
+    <a href="#part-3"><span class="on"><bdi>1:50–3:00</bdi> · اربط الرسم بنتيجة العميل</span></a>
+  </div>
+</header>
+<details class="prep" open>
+  <summary>قبل المقابلة · جهّز العرض</summary>
+  <p>افتح لوحة Grafana قبل تشغيل الاختبار الكامل. أثناء أول مرحلة سترى البيانات الخاصة بنسخ API الثلاث. خلّي الرسم ظاهر عند بدء الحمل ثم انتقل لمقاطع الكود.</p>
+  <p class="link-row"><a href="req6-demo-commands-ar.html#req6">أوامر التشغيل والعرض</a> · <a href="req6-second-laptop-ar.html">التجهيز على اللابتوب الثاني</a></p>
+  <p class="link-row"><a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a> · <a href="http://127.0.0.1:3006/alerting/list">قواعد التنبيه</a></p>
+
+</details>
+<nav class="toc" aria-label="خريطة الدقائق">
+  <h3>خريطة الدقائق</h3>
+  <ol>
+    <li><a href="#part-1"><bdi>0:00–0:50</bdi> · من الطلب إلى عيّنة القياس</a></li>
+    <li><a href="#part-2"><bdi>0:50–1:50</bdi> · من العيّنة إلى العداد والرسم</a></li>
+    <li><a href="#part-3"><bdi>1:50–3:00</bdi> · اربط الرسم بنتيجة العميل</a></li>
+    <li><a href="#questions">أسئلة المقابلة</a></li>
+  </ol>
+</nav>
+<details class="prep" id="report"><summary>اقرأ تقرير الجولة بعد ظهور PASS</summary><p>من PowerShell بجذر المشروع اقرأ الملف الذي طبع الاختبار مساره. يستخدم هذا الأمر ACCEPTANCE_REPORT_DIR إن ضبطته، أو مسار التقرير المعتاد داخل docs.</p><p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$reportPath = if ($env:ACCEPTANCE_REPORT_DIR) {
+    Join-Path $env:ACCEPTANCE_REPORT_DIR &#x27;req6-evidence.json&#x27;
+} else {
+    &#x27;.\docs\req6-evidence.json&#x27;
+}
+$r = Get-Content -Raw -LiteralPath $reportPath | ConvertFrom-Json</code></pre></details>
+<section class="phase-link" id="part-1">
+  <h2><span class="time"><bdi>0:00–0:50</bdi></span> من الطلب إلى عيّنة القياس</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«القياس يبدأ عند Nginx. لكل رد تكتب البوابة رمز الحالة وزمن الطلب وسلسلة عناوين upstream. يرسل السطر عبر Syslog إلى http-metrics، وهناك ننسب الرد إلى آخر عنوان صالح في آخر السلسلة، أو إلى gateway إذا ما وجدنا عنوان نسخة صالحاً.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>افتح تنسيق Nginx، ثم أشر إلى معالجة عنوان النسخة في المصدّر. اذكر أن القياس من جهة البوابة ويشمل وقت أي محاولة سابقة.</p>
+<div class="source-block" data-source="ops/req6/nginx-format.conf" data-first="2" data-last="2">
+  <p class="where"><a href="../ops/req6/nginx-format.conf"><bdi>ops/req6/nginx-format.conf</bdi></a> · الأسطر <bdi>2</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>log_format req6_metrics escape=json &#x27;{&quot;status&quot;:$status,&quot;seconds&quot;:$request_time,&quot;upstream&quot;:&quot;$upstream_addr&quot;}&#x27;;</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="2"><pre dir="ltr"><code>log_format req6_metrics escape=json &#x27;{&quot;status&quot;:$status,&quot;seconds&quot;:$request_time,&quot;upstream&quot;:&quot;$upstream_addr&quot;}&#x27;;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 2 -</bdi> يعرّف اسم التنسيق، ويهرب محارف JSON، ويرسل حالة عددية وزمناً بالثواني وعنوان upstream نصياً.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/nginx-access.conf" data-first="1" data-last="1">
+  <p class="where"><a href="../ops/req6/nginx-access.conf"><bdi>ops/req6/nginx-access.conf</bdi></a> · الأسطر <bdi>1</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>access_log syslog:server=172.30.65.10:5514,tag=req6,nohostname req6_metrics;</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="1"><pre dir="ltr"><code>access_log syslog:server=172.30.65.10:5514,tag=req6,nohostname req6_metrics;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 1 -</bdi> يرسل سجلاً بالتنسيق req6_metrics إلى IPv4 الثابت للمجمّع على UDP 5514. تتيح tag العثور على بداية سجلنا وتحذف nohostname اسم المضيف من رسالة syslog.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/http-metrics.mjs" data-first="13" data-last="15">
+  <p class="where"><a href="../ops/req6/http-metrics.mjs"><bdi>ops/req6/http-metrics.mjs</bdi></a> · الأسطر <bdi>13–15</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>  // Nginx may have retried. Charge one client response to the final contacted upstream.
+  const address = upstream.match(/(\d+\.\d+\.\d+\.\d+):8000$/)?.[1]
+  const replica = address &amp;&amp; isIPv4(address) ? address : &#x27;gateway&#x27;</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="13"><pre dir="ltr"><code>  // Nginx may have retried. Charge one client response to the final contacted upstream.</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 13 -</bdi> يبيّن سبب إسناد الرد إلى آخر طرف جرت محاولة الاتصال به عند وجود أكثر من عنوان.</p></div>
+    <div class="line-block" data-line="14"><pre dir="ltr"><code>  const address = upstream.match(/(\d+\.\d+\.\d+\.\d+):8000$/)?.[1]</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 14 -</bdi> يطابق IPv4 المتبوع بـ8000 في نهاية النص. المجموعة الأولى تعطي العنوان من دون المنفذ.</p></div>
+    <div class="line-block" data-line="15"><pre dir="ltr"><code>  const replica = address &amp;&amp; isIPv4(address) ? address : &#x27;gateway&#x27;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 15 -</bdi> إذا وصل عنوان صالح يُستعمل للنسخة، وإلا يُنسب الرد إلى gateway.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-2">
+  <h2><span class="time"><bdi>0:50–1:50</bdi></span> من العيّنة إلى العداد والرسم</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«المصدّر يزيد عدّاد حالة HTTP ويضيف مدة الطلب للدلاء التراكمية. Prometheus يسحب من المصدّر ومن RabbitMQ كل خمس ثوانٍ. Grafana تقرأ المقاييس وتعرض الطلبات حسب النسخة ومعدل الطلبات وp95 والأخطاء والطابور.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>أشر إلى عدّاد HTTP ودلاء الزمن. في الرسم اختر Requests by API replica، ثم Response time · p95. بعدها افتح Email queue depth وEmail messages waiting لتوضح الفرق بين العدد الإجمالي وعدد الجاهز.</p>
+<div class="source-block" data-source="ops/req6/http-metrics.mjs" data-first="20" data-last="23">
+  <p class="where"><a href="../ops/req6/http-metrics.mjs"><bdi>ops/req6/http-metrics.mjs</bdi></a> · الأسطر <bdi>20–23</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>  stats.codes.set(status, (stats.codes.get(status) ?? 0) + 1)
+  stats.count++
+  stats.sum += seconds
+  buckets.forEach((bound, i) =&gt; { if (seconds &lt;= bound) stats.buckets[i]++ })</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="20"><pre dir="ltr"><code>  stats.codes.set(status, (stats.codes.get(status) ?? 0) + 1)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 20 -</bdi> يزيد عداد هذه الحالة بمقدار واحد. الحالة التي لم تظهر تبدأ من صفر.</p></div>
+    <div class="line-block" data-line="21"><pre dir="ltr"><code>  stats.count++</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 21 -</bdi> يزيد العدد الكلي للردود المنسوبة إلى العنوان.</p></div>
+    <div class="line-block" data-line="22"><pre dir="ltr"><code>  stats.sum += seconds</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 22 -</bdi> يضيف زمن الطلب إلى مجموع الثواني.</p></div>
+    <div class="line-block" data-line="23"><pre dir="ltr"><code>  buckets.forEach((bound, i) =&gt; { if (seconds &lt;= bound) stats.buckets[i]++ })</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 23 -</bdi> يزيد كل حاوية حدّها الأعلى أكبر من الزمن أو يساويه، وتلك خاصية الحاويات التراكمية.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/prometheus.yml" data-first="1" data-last="11">
+  <p class="where"><a href="../ops/req6/prometheus.yml"><bdi>ops/req6/prometheus.yml</bdi></a> · الأسطر <bdi>1–11</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+scrape_configs:
+  - job_name: gateway
+    static_configs:
+      - targets: [&#x27;http-metrics:9108&#x27;]
+  - job_name: rabbitmq
+    metrics_path: /metrics/per-object
+    static_configs:
+      - targets: [&#x27;rabbitmq:15692&#x27;]</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="1"><pre dir="ltr"><code>global:</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 1 -</bdi> يبدأ الإعداد المشترك لكل مهام الجمع.</p></div>
+    <div class="line-block" data-line="2"><pre dir="ltr"><code>  scrape_interval: 5s</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 2 -</bdi> يأخذ Prometheus عينة كل ٥ ثوانٍ.</p></div>
+    <div class="line-block" data-line="3"><pre dir="ltr"><code>  scrape_timeout: 4s</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 3 -</bdi> يمنح كل محاولة جمع ٤ ثوانٍ قبل اعتبارها فاشلة.</p></div>
+    <div class="line-block" data-line="4"><pre dir="ltr"><code>scrape_configs:</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 4 -</bdi> يفتح قائمة أهداف Prometheus.</p></div>
+    <div class="line-block" data-line="5"><pre dir="ltr"><code>  - job_name: gateway</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 5 -</bdi> يسمي سلسلة السحب الخاصة بمقاييس Nginx باسم gateway.</p></div>
+    <div class="line-block" data-line="6"><pre dir="ltr"><code>    static_configs:</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 6 -</bdi> يستخدم هدفاً ثابتاً بدل الاكتشاف الديناميكي لهذا المجمّع الداخلي.</p></div>
+    <div class="line-block" data-line="7"><pre dir="ltr"><code>      - targets: [&#x27;http-metrics:9108&#x27;]</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 7 -</bdi> يتصل بمجمّع Node على 9108 ويستعمل /metrics الافتراضي.</p></div>
+    <div class="line-block" data-line="8"><pre dir="ltr"><code>  - job_name: rabbitmq</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 8 -</bdi> يعرّف مهمة مستقلة لمقاييس RabbitMQ.</p></div>
+    <div class="line-block" data-line="9"><pre dir="ltr"><code>    metrics_path: /metrics/per-object</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 9 -</bdi> يطلب مقاييس الكائنات الفردية حتى يحصل على تسمية queue.</p></div>
+    <div class="line-block" data-line="10"><pre dir="ltr"><code>    static_configs:</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 10 -</bdi> يحدد عنوان الوسيط باسم خدمته الداخلي.</p></div>
+    <div class="line-block" data-line="11"><pre dir="ltr"><code>      - targets: [&#x27;rabbitmq:15692&#x27;]</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 11 -</bdi> يتصل بإضافة المقاييس على 15692.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/grafana/dashboards/orders.json" data-first="72" data-last="72">
+  <p class="where"><a href="../ops/req6/grafana/dashboards/orders.json"><bdi>ops/req6/grafana/dashboards/orders.json</bdi></a> · الأسطر <bdi>72</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>          &quot;expr&quot;: &quot;histogram_quantile(0.95, sum by (le, replica) (rate(order_http_duration_seconds_bucket[1m])))&quot;,</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="72"><pre dir="ltr"><code>          &quot;expr&quot;: &quot;histogram_quantile(0.95, sum by (le, replica) (rate(order_http_duration_seconds_bucket[1m])))&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 72 -</bdi> يحوّل الحاويات إلى معدلات في الدقيقة، يجمعها مع الحفاظ على le وreplica، ثم يستخرج p95 لكل نسخة.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-3">
+  <h2><span class="time"><bdi>1:50–3:00</bdi></span> اربط الرسم بنتيجة العميل</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«أحصينا ٥٠٠ رد ناجح من جهة العميل، وطرحنا قراءة عداد Prometheus قبل الحمل من القراءة بعده لكل عنوان. إذا سألنا عن الزمن، لوحة Grafana تحسب p95 لكل نسخة، والتقرير يجمع الدلاء ليحسبه عبر النسخ كلها.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>بعد PASS اقرأ عدّ العميل والزيادة التي رصدها Prometheus. أشر إلى p95 بوحدة الثواني. اعرض من جدول الأسئلة كيف يؤثر طلب فحص إضافي على الفرق بين العدّادين.</p>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="85" data-last="91">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>85–91</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>  const measured = await until(async () =&gt; {
+    const current = await totals()
+    const delta = Object.fromEntries(Object.keys(counts).map((ip) =&gt; [ip, (current[ip] ?? 0) - before[ip]]))
+    return Object.entries(counts).every(([ip, n]) =&gt; delta[ip] &gt;= n) ? delta : false
+  }, 120, &quot;Prometheus did not capture the load by replica&quot;)
+  const points = await until(async () =&gt; {
+    const result = await query(&quot;histogram_quantile(0.95,sum by(le)(rate(order_http_duration_seconds_bucket[1m])))&quot;)</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="85"><pre dir="ltr"><code>  const measured = await until(async () =&gt; {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 85 -</bdi> بعد انتهاء العميل ننتظر وصول أثر الدفعات إلى عدادات Prometheus.</p></div>
+    <div class="line-block" data-line="86"><pre dir="ltr"><code>    const current = await totals()</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 86 -</bdi> اقرأ مجدداً العدادات التراكمية لردود 200.</p></div>
+    <div class="line-block" data-line="87"><pre dir="ltr"><code>    const delta = Object.fromEntries(Object.keys(counts).map((ip) =&gt; [ip, (current[ip] ?? 0) - before[ip]]))</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 87 -</bdi> احسب لكل نسخة الزيادة خلال الجولة: العداد الحالي ناقص قراءته بعد الإحماء.</p></div>
+    <div class="line-block" data-line="88"><pre dir="ltr"><code>    return Object.entries(counts).every(([ip, n]) =&gt; delta[ip] &gt;= n) ? delta : false</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 88 -</bdi> إذا غطّت زيادة كل نسخة عدد الردود التي رآها العميل منها، أعد الزيادات. وإلا كرر القراءة.</p></div>
+    <div class="line-block" data-line="89"><pre dir="ltr"><code>  }, 120, &quot;Prometheus did not capture the load by replica&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 89 -</bdi> مهلة انتظار تطابق القياس 120 ثانية. النتيجة الناجحة تُخزّن في measured.</p></div>
+    <div class="line-block" data-line="90"><pre dir="ltr"><code>  const points = await until(async () =&gt; {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 90 -</bdi> يبدأ فحصاً مستقلاً لقياس زمن الاستجابة.</p></div>
+    <div class="line-block" data-line="91"><pre dir="ltr"><code>    const result = await query(&quot;histogram_quantile(0.95,sum by(le)(rate(order_http_duration_seconds_bucket[1m])))&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 91 -</bdi> يحسب تقدير p95 باستخدام معدل تغيّر دلاء أزمنة الردود في آخر دقيقة، بعد جمع دلاء النسخ حسب حدّها الأعلى le.</p></div>
+  </details>
+</div>
+<p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$r.client_http_200
+$r.load_200_by_replica
+$r.p95_seconds</code></pre>
+
+  </div>
+</section>
+<section class="quiz" id="questions">
+  <h2>أسئلة الأستاذة</h2>
+  <p>جاوب بصوتك أولاً، ثم افتح السؤال وقارن جوابك.</p>
+  <details class="question"><summary>ليش قرأنا وقت الاستجابة من Nginx؟ <span class="where">· متوسط</span></summary><p>هي البوابة التي ترى زمن جلب الرد ومحاولات upstream وحالة HTTP النهائية، ويمكنها قياس 502 حتى إذا لم يصل الطلب إلى التطبيق.</p></details>
+  <details class="question"><summary>أفرجيني أين عُرّفت مهمة جمع حجم الطابور وأين اختير orders.email. <span class="where">· متوسط</span></summary><p>prometheus.yml يقرأ /metrics/per-object ويحتفظ باسم المقاييس المطابق. orders.json يختار تسمية queue الخاصة بطابور البريد.</p></details>
+  <details class="question"><summary>ما الفرق بين عدد الطلبات وطلبات كل ثانية؟ <span class="where">· متوسط</span></summary><p>الأول عداد تراكمي. الثاني rate على نافذة دقيقة ويعطي معدل تغير العداد لكل ثانية.</p></details>
+  <details class="question"><summary>طلب 83ms. أي حاويات يزيدها؟ ولماذا نحتفظ بـle في sum؟ <span class="where">· صعب</span></summary><p>يزيد الحاويات من 0.1 ثانية فما فوق، ويزيد +Inf. تجميع le وreplica يحافظ على حدود الحاويات ويفصل النسخ، وإزالة le تخسر بنية التوزيع اللازمة لـ histogram_quantile.</p></details>
+  <details class="question"><summary>ليش ما منعمل متوسط قيم p95 للنسخ لنحسب p95 الكلي؟ <span class="where">· صعب</span></summary><p>المئين ليس خطياً ويختلف وزن كل نسخة بحسب عدد ردودها. نجمع معدلات الحاويات المتوافقة بحسب le أولاً ثم نحسب المئين عليها.</p></details>
+  <details class="question"><summary>وصل الطلب إلى نسختين بسبب retry. كم مرة بيعدّه المصدر ومن أي نسخة؟ <span class="where">· صعب</span></summary><p>يعدّ الرد النهائي مرة واحدة. يأخذ آخر عنوان IPv4 على المنفذ 8000 في upstream. إذا لم يوجد عنوان يمكن نسبه إلى API، يستعمل gateway.</p></details>
+  <details class="question"><summary>أوقفت http-metrics وأعدت تشغيله. أي الرسوم يتأثر؟ وكيف تفسر؟ <span class="where">· صعب</span></summary><p>عدادات HTTP والإشعارات في ذاكرة العملية تبدأ من جديد. العينات القديمة تبقى عند Prometheus وتتعامل rate وincrease مع الانقطاع المعروف في العداد. سلسلة RabbitMQ مستقلة عن ذاكرة مجمّع Node.</p></details>
+  <details class="question"><summary>إذا ظهر ٥٠١ في Prometheus بينما العميل نفسه أرسل ٥٠٠، كيف تفسّر الفرق؟ كيف تثبت الفرق بالكود؟ <span class="where">· صعب</span></summary><p>client_http_200 يعد ردود الدفعة نفسها. load_200_by_replica يعتمد خط أساس وقراءة جميع ردود 200 العابرة للبوابة، وفي الجولة وُجد فحص إضافي. الشرط يتحقق لكل نسخة باستخدام &gt;=.</p></details>
+  <details class="question"><summary>Prometheus Targets أخضر وp95 فارغ. ما أول اختبارين تعملهم؟ <span class="where">· صعب</span></summary><p>ولّد طلبات وتحقق من وجود قيم histogram buckets محلية وظهورها بعينات داخل نافذة الدقيقة. بعد ذلك طابق UID المصدر واستعلام اللوحة والفترة الزمنية، لأن up وحدها تعني نجاح الجمع لا وجود مشاهدات كافية.</p></details>
+  <details class="question"><summary>كيف تثبت أن الرسم أثناء الضغط أخذ رقماً حقيقياً من Grafana؟ أشر للسطر. <span class="where">· صعب</span></summary><p>verify.ts عند بلوغ 250 طلباً يستعمل مسار Grafana datasource proxy ويطلب استعلام العداد، ثم يشترط ثلاث سلاسل على الأقل ويحفظها في grafana_during_load.</p></details>
+</section>
+<footer>
+  <a href="req6-interview-guide.html">الدليل الموحّد للمقابلة</a> · <a href="explanations-ar/req6-point-01-metrics.html">الشرح التفصيلي لهذه النقطة</a>
+</footer>
+</main>
+</body>
+</html>

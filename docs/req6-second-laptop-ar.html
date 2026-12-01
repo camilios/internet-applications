@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تشغيل المتطلب السادس على اللابتوب الثاني</title>
+<style>
+:root{color-scheme:light;--ink:#19332c;--green:#165848;--line:#d4dfd9;--surface:#f2f6f3}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:1.05rem/1.8 Tahoma,"Segoe UI",sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem clamp(1rem,4vw,4rem) 4rem}header{border-bottom:2px solid var(--green);padding-bottom:1rem}
+h1,h2,h3{line-height:1.55;text-wrap:pretty}h1{font-size:clamp(1.55rem,3.5vw,2.3rem);margin:.15rem 0 .7rem}h2{font-size:1.5rem;border-bottom:1px solid var(--line);padding-bottom:.5rem;margin:0}
+h3{font-size:1.08rem;margin:.25rem 0 .6rem}nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}a{color:var(--green);text-underline-offset:.22em}
+section{margin-top:2.7rem;scroll-margin-top:1rem}article{margin:1.5rem 0}.shell{color:var(--green);font-weight:600;font-size:.88rem}
+.entry{border:1px solid var(--line);border-radius:.45rem;padding:.6rem .8rem;margin:.4rem 0}.cmdrow{display:flex;align-items:flex-start;gap:.5rem;direction:ltr}
+pre{margin:0;flex:1;min-width:0;padding:.4rem .5rem;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:.25rem;line-height:1.55}
+code,.prefix{font-family:Consolas,"Courier New",monospace}pre code{font-size:.91em}p{margin:.5rem 0}p code{unicode-bidi:isolate;overflow-wrap:anywhere;font-size:.92em}
+.comment{margin:.35rem 0 0;color:#344f45;overflow-wrap:anywhere}.prefix{font-weight:700;color:var(--green);white-space:nowrap}.note{border-inline-start:3px solid #93afa1;padding:.35rem .85rem}
+button{background:transparent;color:var(--green);border:1px solid var(--line);border-radius:.3rem;padding:.35rem .7rem;font:inherit;font-size:.84rem;cursor:pointer}button:hover,button:focus-visible{background:var(--surface)}
+@media print{main{max-width:none;padding:0}.entry{break-inside:avoid}h2,h3{break-after:avoid}button,nav{display:none}section{margin-top:1.3rem}}
+</style>
+<style>
+.setup-line{border-block-end:1px solid var(--line);padding:.45rem 0}
+summary{cursor:pointer;margin:.45rem 0}
+nav a{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>تشغيل المتطلب السادس على اللابتوب الثاني</h1>
+  <nav aria-label="انتقل إلى خطوة">
+    <a href="#start">متطلبات الجهاز</a>
+    <a href="#env">إعداد المشروع</a>
+    <a href="#build">البناء والتشغيل</a>
+    <a href="#show">العرض المباشر</a>
+    <a href="#troubleshoot">فحص الأعطال</a>
+    <a href="#manual-demo">تجربة التعطل المفاجئ</a>
+  </nav>
+</header>
+
+<section id="start">
+  <h2>١. افتح المشروع على اللابتوب الثاني</h2>
+  <p>الأوامر تفترض Windows مع Ubuntu على WSL2 وDocker شغّال فيه. استخدم Docker وCompose الداعم لـ ‎2.24.4‎ أو أحدث، وNode.js ‎24.2‎ أو أحدث على Windows. جلسة Ubuntu تشغّل الحاويات وتتابعها. جلسة PowerShell تشغّل الاختبار وتفتح المتصفح. إذا كانت التوزيعة باسم مختلف وكان Docker متاحاً فيها فقط، شغّل اختبار Node من داخلها أيضاً، بالإصدار نفسه.</p>
+  <article class="powershell">
+    <div class="shell">PowerShell</div>
+    <h3>تأكد من النسخ وحدّث المشروع</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>Set-Location 'C:\Users\NEW MSI\Desktop\see'</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 1">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 1 -</bdi> افتح المجلد الذي فيه نسخة المشروع عند زميلك. إذا حفظه بمكان آخر، غيّر المسار في أوامر فتح النوافذ.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>git pull</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 2">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 2 -</bdi> نزّل آخر نسخة من الفرع الحالي قبل البناء إذا كان المشروع مستنسخاً مسبقاً وتريد تحديثه.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>node --version</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 3">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 3 -</bdi> تحقق أن إصدار Node في PowerShell هو 24.2 أو أحدث.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>wsl -l -v</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 4">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 4 -</bdi> تأكد أن توزيعة Ubuntu ظاهرة وتعمل بإصدار WSL 2. استخدم اسم التوزيعة الفعلي إذا ظهر باسم مختلف.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>wsl -d Ubuntu --cd '/mnt/c/Users/NEW MSI/Desktop/see'</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 5">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 5 -</bdi> ادخل Ubuntu في جذر المشروع. احتفظ بهذه الجلسة للحاويات، وافتح PowerShell ثانية لخطوات العرض.</p>
+    </div>
+  </article>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>تأكد أن Ubuntu تصل إلى Docker</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>pwd</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 6">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 6 -</bdi> يُفترض أن يطبع مسار جذر المشروع الذي يحتوي docker-compose.req5.yml ومجلدي ops وdocs.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>docker version</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 7">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 7 -</bdi> تأكد أن الإخراج يتضمن Client وServer. مع Docker Desktop فعّل تكامل WSL لتوزيعتك إذا لم تتصل التوزيعة بالمحرك.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>docker compose version</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 8">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 8 -</bdi> تحقق أن Compose يدعم !override المستخدم في ملفات المتطلب السادس. الحد الأدنى في هذا المشروع 2.24.4.</p>
+    </div>
+  </article>
+</section>
+
+<section id="env">
+  <h2>٢. جهّز إعدادات المشروع لأول مرة</h2>
+  <p>إذا كان المشروع مستخدماً على هذا اللابتوب، استخدم ملف ‎.env‎ الموجود وملفات secrets الأصلية المتوافقة مع قواعد البيانات. خطوة التوليد التالية مخصّصة لنسخة جديدة على جهاز يبدأ ببيانات جديدة. يحتاج بناء الصور أول مرة إلى اتصال بالإنترنت.</p>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>تحقق من الملفات المحلية</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>ls -ld .env secrets</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 9">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 9 -</bdi> إذا كانا موجودين، تحقّق من ملفات كلمات مرور قواعد البيانات الأربع بالخطوة التالية. إذا كان هذا جهازاً جديداً والملفات ناقصة، استخدم كتلة الإنشاء.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>ls -l secrets/mysql_password.txt secrets/mysql_root_password.txt secrets/inventory_mysql_password.txt secrets/inventory_mysql_root_password.txt</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 10">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 10 -</bdi> تحقق من وجود الملفات الأربع. يعرض الأمر أسماءها وأحجامها من دون كشف محتواها.</p>
+    </div>
+  </article>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>إنشاء الإعدادات المحلية على جهاز جديد</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>openssl version</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 11">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 11 -</bdi> تحقق من توفر OpenSSL قبل توليد القيم المحلية.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>(
+  set -e
+  umask 077
+  if [ ! -e .env ]; then
+    app_key=$(openssl rand -base64 32)
+    jwt_secret=$(openssl rand -hex 32)
+    rabbitmq_password=$(openssl rand -hex 24)
+    reverb_secret=$(openssl rand -hex 32)
+    sed -e &quot;s|^APP_KEY=.*|APP_KEY=base64:$app_key|&quot; \
+        -e &quot;s|^JWT_SECRET=.*|JWT_SECRET=$jwt_secret|&quot; \
+        -e &quot;s|^RABBITMQ_PASSWORD=.*|RABBITMQ_PASSWORD=$rabbitmq_password|&quot; \
+        -e &quot;s|^REVERB_APP_SECRET=.*|REVERB_APP_SECRET=$reverb_secret|&quot; .env.example &gt; .env
+  fi
+  mkdir -p secrets
+  for name in mysql_password mysql_root_password inventory_mysql_password inventory_mysql_root_password; do
+    if [ ! -e &quot;secrets/$name.txt&quot; ]; then
+      openssl rand -hex 24 &gt; &quot;secrets/$name.txt&quot;
+    fi
+  done
+)</code></pre><button type="button" dir="rtl">نسخ الكتلة</button></div>
+      <details>
+        <summary>شرح أسطر كتلة الإعداد</summary>
+        <div class="setup-line"><pre dir="ltr"><code>(</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 12 -</bdi> ابدأ كتلة منفصلة كي تبقى إعدادات الصدفة داخلها.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  set -e</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 13 -</bdi> أوقف الكتلة إذا فشل أحد أوامرها.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  umask 077</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 14 -</bdi> اضبط أذونات الملفات الجديدة حيث يدعم نظام الملفات ذلك.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  if [ ! -e .env ]; then</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 15 -</bdi> ولّد إعدادات البيئة فقط إذا كان ‎.env‎ غائباً.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    app_key=$(openssl rand -base64 32)</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 16 -</bdi> ولّد 32 بايت لمفتاح Laravel.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    jwt_secret=$(openssl rand -hex 32)</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 17 -</bdi> ولّد سر توقيع رموز الدخول.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    rabbitmq_password=$(openssl rand -hex 24)</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 18 -</bdi> ولّد كلمة مرور لوسيط RabbitMQ.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    reverb_secret=$(openssl rand -hex 32)</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 19 -</bdi> ولّد سر تطبيق Reverb المطلوب لقراءة إعداد Compose.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    sed -e &quot;s|^APP_KEY=.*|APP_KEY=base64:$app_key|&quot; \</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 20 -</bdi> ابدأ نسخة من قالب المشروع واكتب APP_KEY بالتنسيق الذي يتوقعه Laravel.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>        -e &quot;s|^JWT_SECRET=.*|JWT_SECRET=$jwt_secret|&quot; \</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 21 -</bdi> استبدل قيمة JWT_SECRET الافتراضية.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>        -e &quot;s|^RABBITMQ_PASSWORD=.*|RABBITMQ_PASSWORD=$rabbitmq_password|&quot; \</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 22 -</bdi> ضع كلمة المرور في متغير RabbitMQ الذي يقرأه Compose.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>        -e &quot;s|^REVERB_APP_SECRET=.*|REVERB_APP_SECRET=$reverb_secret|&quot; .env.example &gt; .env</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 23 -</bdi> أكمل بديل Reverb واكتب الملف في جذر المشروع.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  fi</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 24 -</bdi> أغلق شرط إنشاء ‎.env‎.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  mkdir -p secrets</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 25 -</bdi> أنشئ مجلد ملفات كلمات المرور إن كان غائباً.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  for name in mysql_password mysql_root_password inventory_mysql_password inventory_mysql_root_password; do</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 26 -</bdi> مرّ على أسماء ملفات MySQL لتطبيقي المتجر والمستودع.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    if [ ! -e &quot;secrets/$name.txt&quot; ]; then</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 27 -</bdi> ولّد الملف عندما يكون المسار غائباً.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>      openssl rand -hex 24 &gt; &quot;secrets/$name.txt&quot;</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 28 -</bdi> احفظ كلمة مرور محلية عشوائية لكل ملف جديد.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>    fi</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 29 -</bdi> أغلق شرط وجود ملف كلمة المرور.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>  done</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 30 -</bdi> أغلق حلقة الملفات الأربعة.</p></div>
+        <div class="setup-line"><pre dir="ltr"><code>)</code></pre><p class="comment"><bdi dir="ltr" class="prefix">// 31 -</bdi> أنهِ كتلة الإعداد.</p></div>
+      </details>
+    </div>
+  </article>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>افحص إعداد Compose قبل البناء</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh config --quiet</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 32">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 32 -</bdi> يفحص تركيب ملفات Compose والمتغيرات المطلوبة دون طباعة إعدادات المشروع. لو نسخت ‎.env.example‎ مسبقاً، املأ APP_KEY وJWT_SECRET وRABBITMQ_PASSWORD وREVERB_APP_SECRET بقيم محلية صالحة قبل إعادة الفحص.</p>
+    </div>
+  </article>
+</section>
+
+<section id="build">
+  <h2>٣. ابنِ الصور وشغّل المتطلب السادس</h2>
+  <p>نفّذ الأوامر في جلسة Ubuntu بالترتيب. على جهاز شغّل المتطلب السادس مسبقاً، ابدأ من أمر up إذا كانت الصور موجودة ومطابقة للكود الحالي.</p>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>البناء أول مرة أو بعد تغيّر الكود الذي يدخل في الصور</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>export REQ5_APP_IMAGE=ecommerce-req5-app:local</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 33">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 33 -</bdi> حدّد اسم صورة Laravel الأساسية المستخدمة في خطوتَي البناء.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>docker compose -f docker-compose.req5.yml build migrate</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 34">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 34 -</bdi> ابنِ صورة Laravel الأساسية. مهمة migrate لاحقاً تستخدمها نقطة انطلاق لبناء صورة السادس.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh build migrate inventory-service</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 35">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 35 -</bdi> ابنِ صورة Laravel الخاصة بالمراقبة وصورة خدمة المستودع.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh up -d --no-build --wait</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 36">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 36 -</bdi> ابدأ حاويات المشروع ecommerce-req6 وانتظر جاهزيتها. يُنزّل Docker الصور العامة الناقصة عند أول تشغيل.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh ps -a</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 37">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 37 -</bdi> تحقّق من تشغيل نسخ api الثلاث وعمّال البريد الثلاثة وGrafana وPrometheus وRabbitMQ وMailpit. خروج migrate بقيمة 0 يعني أن مهمة ترحيل الجداول انتهت بنجاح.</p>
+    </div>
+  </article>
+</section>
+
+<section id="show">
+  <h2>٤. شغّل العرض المباشر قدّام الأستاذة</h2>
+  <p>الاختبار يرسل الطلبات عبر Nginx، ويوقف العمال والـAPI ضمن مشروع المتطلب السادس ويرجعها تلقائياً، ثم يكتب تقرير الجولة عند النجاح. يستلم Mailpit بريد العرض محلياً.</p>
+  <article class="powershell">
+    <div class="shell">PowerShell</div>
+    <h3>تأكّد من جاهزية المراقبة وافتح الصفحات</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>Set-Location 'C:\Users\NEW MSI\Desktop\see'</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 38">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 38 -</bdi> في جلسة PowerShell المفتوحة إلى جانب Ubuntu، انتقل إلى نفس مجلد المشروع.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>curl.exe --fail --silent --show-error http://127.0.0.1:8016/up</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 39">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 39 -</bdi> افحص بوابة التطبيق. نجاح الطلب يعني أن البوابة أوصلته إلى نسخة حية من Laravel.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>node ops/req6/verify.ts --monitoring-only</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 40">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 40 -</bdi> تأكد من ظهور اسم لوحة Grafana ومصدري القياس وقاعدتي التنبيه قبل إرسال الضغط.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>Start-Process 'http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s'</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 41">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 41 -</bdi> افتح لوحة Grafana على آخر 15 دقيقة لمشاهدة المقاييس خلال الاختبار.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>Start-Process 'http://127.0.0.1:3006/alerting/list'</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 42">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 42 -</bdi> افتح صفحة قواعد التنبيه لتتابع حالة الطابور وأخطاء HTTP.</p>
+    </div>
+  </article>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>افتح سجل إشعارات Grafana واتركه ظاهراً</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh logs -f --tail=0 http-metrics</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 43">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 43 -</bdi> راقب وصول Alert notification مع حالة firing ثم resolved لكل قاعدة. بعد العرض استخدم Ctrl+C لإيقاف متابعة السجل.</p>
+    </div>
+  </article>
+  <article class="powershell">
+    <div class="shell">PowerShell</div>
+    <h3>نفّذ الجولة واحفظ إثبات هذا الجهاز</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>$env:ACCEPTANCE_REPORT_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ('req6-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 44">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 44 -</bdi> اختر مكان تقرير جديد داخل مجلد Windows المؤقت كي يبقى تقرير المستودع مثالاً مستقلاً عن هذه الجولة.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>node ops/req6/verify.ts</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 45">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 45 -</bdi> شغّل الاختبار الكامل. أشر إلى مقاييس النسخ أثناء الـ500 طلب، ثم إلى ارتفاع الطابور ووصول تنبيه الأخطاء. انتظر ظهور PASS ومسار تقرير الجولة.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>$proof = Get-Content -Raw (Join-Path $env:ACCEPTANCE_REPORT_DIR 'req6-evidence.json') | ConvertFrom-Json</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 46">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 46 -</bdi> بعد PASS اقرأ تقرير الجولة التي شغّلتها الآن.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>$proof.client_http_200; $proof.load_200_by_replica</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 47">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 47 -</bdi> طابق توزيع طلبات HTTP التي عدّها العميل مع قياسات Prometheus لكل نسخة.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>$proof | Format-List queue_ready,observed_http_5xx,delivered_alerts,recovered_alerts,order_id,correlation_id,smtp_copies_for_order,secret_probe</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 48">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 48 -</bdi> اعرض قياس الطابور، الأخطاء، وصول التنبيهات وتعافيها، ورقم الطلب ومعرّف التتبّع وعدد رسائل Mailpit وفحص السجلات.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>$proof.trace | Format-Table time,service,message,correlation_id -AutoSize -Wrap</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 49">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 49 -</bdi> بيّن المعرّف نفسه في سجل HTTP والمستودع وناشر الحدث وعامل البريد.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>Start-Process $proof.dashboard_url</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 50">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 50 -</bdi> اعرض فترة الجولة نفسها في Grafana بعد انتهاء الاختبار.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>Start-Process 'http://127.0.0.1:8026'</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 51">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 51 -</bdi> افتح Mailpit وابحث عن تأكيد الطلب باستخدام رقمه من التقرير.</p>
+    </div>
+  </article>
+</section>
+
+<section id="troubleshoot">
+  <h2>٥. إذا توقف العرض عند فحص الجاهزية</h2>
+  <p>إذا ظهر خطأ على 3006 أو 8016، ارجع إلى جلسة Ubuntu واقرأ حالة الحاويات والسجل قبل إعادة الاختبار.</p>
+  <article class="bash">
+    <div class="shell">Ubuntu</div>
+    <h3>افحص حالة الخدمات وسجلها</h3>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh ps -a</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 52">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 52 -</bdi> حدّد الخدمة التي بقيت Starting أو خرجت، وتأكد أن Grafana مقيّدة بـ127.0.0.1:3006 وأن البوابة ظاهرة على 127.0.0.1:8016.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh logs --tail 70 grafana prometheus gateway rabbitmq migrate</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 53">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 53 -</bdi> اعرض آخر سجلات بدء التشغيل، ثم أعد أمر up وفحص monitoring-only عند حل المشكلة.</p>
+    </div>
+  </article>
+</section>
+
+<section id="manual-demo">
+  <h2>٦. محاكاة تعطل مفاجئ أثناء الـ٥٠٠ طلب</h2>
+  <p>بعد ما يشتغل معمل السادس، شغّل السكربت اليدوي في PowerShell من جذر المشروع. خلي المراقبة شغّالة واختر لحظة تعطيل الخدمة وإعادتها من نافذة Ubuntu ثانية.</p>
+  <article class="powershell">
+    <div class="shell">الترمينال الأولى · PowerShell</div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>node ops/req6/manual-demo.ts</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 54">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 54 -</bdi> عند READY يبدأ إرسال الـ٥٠٠ على دفعات من ١٠ وبين الدفعات ثانيتان. اختَر لحظة التعطيل أثناء الإرسال. راقب مثلاً OBSERVED [160/500] لترى كم محاولة اكتملت عند تغيّر حالة الحاوية. إذا اخترت عمّال البريد اكتب orders بعد تعطيلهم لإرسال ست محاولات شراء محلية.</p>
+    </div>
+  </article>
+  <article class="bash">
+    <div class="shell">الترمينال الثانية · Ubuntu</div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh ps -a</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 55">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 55 -</bdi> اعرض أسماء الخدمات والحاويات لتختار الأستاذة ما تريد إيقافه.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL email-worker</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 56">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 56 -</bdi> يعطّل عمّال البريد فوراً وقت ما تختار. بدّل email-worker باسم الخدمة المطلوبة، أو استخدم docker kill --signal=SIGKILL مع اسم حاوية واحدة من الأمر ٥٥.</p>
+    </div>
+    <div class="entry">
+      <div class="cmdrow"><pre dir="ltr"><code>bash ops/req6/compose.sh start email-worker</code></pre><button type="button" dir="rtl" aria-label="نسخ الأمر 57">نسخ الأمر</button></div>
+      <p class="comment"><bdi dir="ltr" class="prefix">// 57 -</bdi> أعد تشغيل نفس الخدمة يدوياً بعد مشاهدة الأثر. إذا كنت أوقفت حاوية واحدة استخدم docker start مع اسمها.</p>
+    </div>
+  </article>
+  <p>عندما تنتهي، اكتب <code dir="ltr">finish</code> في الترمينال الأولى. يطبع السكربت مسار <code dir="ltr">req6-manual-evidence.json</code> وفيه النتائج التي رصدها. <a href="req6-monitoring-ar.md">خيارات الإيقاف والنتيجة المتوقعة لكل خدمة</a></p>
+</section>
+
+<p><a href="explanations-ar/req6-point-05-live-proof.html">شرح كود الاختبار وأسئلة المقابلة</a></p>
+</main>
+<script>
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const code = button.parentElement.querySelector('code');
+  const label = button.textContent;
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    button.textContent = 'تم النسخ';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    button.textContent = 'اضغط Ctrl+C';
+  }
+  setTimeout(() => { button.textContent = label; }, 2400);
+});
+</script>
+</body>
+</html>

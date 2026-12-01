@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل المقابلة · سجلات JSON وتتبع الطلب بين الخدمات</title>
+<style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9bb4; --accent: #3b82f6;
+      --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+      --code: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI","Tahoma","Arial",sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; padding: 1.5rem 1rem 4rem; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.55rem; color: #fff; margin-bottom: .35rem; }
+    header p { color: var(--muted); font-size: .95rem; }
+    .timeline { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 1rem; }
+    .timeline span { background: var(--card); border: 1px solid var(--border); padding: .25rem .65rem; border-radius: 999px; font-size: .78rem; color: var(--muted); }
+    .timeline span.on { color: var(--accent); border-color: var(--accent); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin-bottom: 1.2rem; }
+    section h2 { font-size: 1.15rem; color: #fff; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .time { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; border-radius: 6px; }
+    .say { background: rgba(34,197,94,.1); border-right: 3px solid var(--green); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .94rem; }
+    .show { background: rgba(59,130,246,.1); border-right: 3px solid var(--accent); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .ask { background: rgba(245,158,11,.1); border-right: 3px solid var(--orange); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .warn { background: rgba(239,68,68,.1); border-right: 3px solid var(--red); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    pre { direction: ltr; text-align: left; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: .6rem 0; }
+    .ic { font-family: monospace; background: var(--code); padding: .08rem .3rem; border-radius: 3px; font-size: .84em; direction: ltr; display: inline-block; }
+    ul, ol { padding-right: 1.25rem; margin: .5rem 0 .7rem; }
+    li { margin-bottom: .35rem; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+    .toc h3 { color: var(--orange); margin-bottom: .5rem; font-size: 1rem; }
+    .toc ol { padding-right: 1.2rem; font-size: .9rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+    th { background: rgba(255,255,255,.04); color: var(--muted); }
+    .min { color: var(--orange); font-weight: 700; }
+    .question { margin:.45rem 0; border:1px solid var(--border); border-radius:7px; padding:.45rem .75rem }
+    .question summary, .prep summary { cursor:pointer; font-weight:600; color:#f8c577 }
+    .question p { margin:.55rem 0 .15rem } .where { color:#b8c9df; font-size:.86rem; overflow-wrap:anywhere }
+    .pace { color:#b8c9df; font-size:.9rem; margin:.2rem 0 .8rem }
+    .prep { margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem }
+    .wrap { overflow-wrap:anywhere } pre { direction:ltr; text-align:left; overflow:auto; unicode-bidi:isolate }
+    .wrap a { color:#8ac1ff } .quiz h3 { margin:1rem 0 .4rem } :focus-visible { outline:2px solid #f8c577 }
+    
+    .timeline a { text-decoration:none }
+    .timeline a span { display:inline-block }
+    h3 { margin:.6rem 0 .4rem }
+    .where { margin-top:.8rem }
+    .phase-link { scroll-margin-block-start:1rem }
+    .details-lines { margin:.35rem 0 .75rem }
+    .details-lines summary { cursor:pointer; color:#b8c9df; font-size:.88rem }
+    .line-block { padding:.35rem .15rem; border-bottom:1px solid var(--border) }
+    .line-block pre { margin:.2rem 0 }
+    .line-note { font-size:.86rem }
+    .line-prefix { font:600 .85rem Consolas, monospace; color:#a0dfad }
+    .link-row { margin-top:.6rem }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>سجلات JSON وتتبع الطلب بين الخدمات</h1>
+  <p>المتطلب السادس · ٤ دقائق</p>
+  <p>اتبع قيمة واحدة من X-Correlation-ID في HTTP إلى gRPC ثم إلى حدث البريد.</p>
+  <div class="timeline">
+    <a href="#part-1"><span class="on"><bdi>0:00–1:00</bdi> · Laravel يبدأ الرحلة</span></a>
+    <a href="#part-2"><span class="on"><bdi>1:00–2:00</bdi> · انتقال المعرّف إلى المستودع</span></a>
+    <a href="#part-3"><span class="on"><bdi>2:00–3:00</bdi> · انتقال المعرّف إلى عامل البريد</span></a>
+    <a href="#part-4"><span class="on"><bdi>3:00–4:00</bdi> · اعرض رحلة فعلية لمعرّف واحد</span></a>
+  </div>
+</header>
+<details class="prep" open>
+  <summary>قبل المقابلة · جهّز العرض</summary>
+  <p>أبقِ تقرير الجولة وMailpit مفتوحين. انتظر في خرج الاختبار سطر Traced order، وبعد PASS اعرض مراحل هذا الطلب من التقرير.</p>
+  <p class="link-row"><a href="req6-demo-commands-ar.html#req6">أوامر التشغيل والعرض</a> · <a href="req6-second-laptop-ar.html">التجهيز على اللابتوب الثاني</a></p>
+  <p class="link-row"><a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a> · <a href="http://127.0.0.1:3006/alerting/list">قواعد التنبيه</a></p>
+
+</details>
+<nav class="toc" aria-label="خريطة الدقائق">
+  <h3>خريطة الدقائق</h3>
+  <ol>
+    <li><a href="#part-1"><bdi>0:00–1:00</bdi> · Laravel يبدأ الرحلة</a></li>
+    <li><a href="#part-2"><bdi>1:00–2:00</bdi> · انتقال المعرّف إلى المستودع</a></li>
+    <li><a href="#part-3"><bdi>2:00–3:00</bdi> · انتقال المعرّف إلى عامل البريد</a></li>
+    <li><a href="#part-4"><bdi>3:00–4:00</bdi> · اعرض رحلة فعلية لمعرّف واحد</a></li>
+    <li><a href="#questions">أسئلة المقابلة</a></li>
+  </ol>
+</nav>
+<details class="prep" id="report"><summary>اقرأ تقرير الجولة بعد ظهور PASS</summary><p>من PowerShell بجذر المشروع اقرأ الملف الذي طبع الاختبار مساره. يستخدم هذا الأمر ACCEPTANCE_REPORT_DIR إن ضبطته، أو مسار التقرير المعتاد داخل docs.</p><p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$reportPath = if ($env:ACCEPTANCE_REPORT_DIR) {
+    Join-Path $env:ACCEPTANCE_REPORT_DIR &#x27;req6-evidence.json&#x27;
+} else {
+    &#x27;.\docs\req6-evidence.json&#x27;
+}
+$r = Get-Content -Raw -LiteralPath $reportPath | ConvertFrom-Json</code></pre></details>
+<section class="phase-link" id="part-1">
+  <h2><span class="time"><bdi>0:00–1:00</bdi></span> Laravel يبدأ الرحلة</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«TraceRequest يقرأ X-Correlation-ID من الطلب. إذا وصله UUID صالح، يوحّد الأحرف للصيغة الصغيرة. وإذا كانت القيمة غائبة أو مختلفة عن الصيغة، يولّد UUID جديداً. يحفظه في خصائص الطلب ويرجعه بترويسة الرد.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>افتح TraceRequest ثم أشر إلى سطر حفظ المعرّف. شرح الفرق قدام الأستاذة يبدأ من اسم الحقل. correlation_id يربط مراحل الرحلة، order_id يحدّد الشراء، وevent_id يحدّد رسالة Outbox.</p>
+<div class="source-block" data-source="backend/my-project/app/Http/Middleware/TraceRequest.php" data-first="15" data-last="17">
+  <p class="where"><a href="../backend/my-project/app/Http/Middleware/TraceRequest.php"><bdi>backend/my-project/app/Http/Middleware/TraceRequest.php</bdi></a> · الأسطر <bdi>15–17</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        $incoming = $request-&gt;header(&#x27;X-Correlation-ID&#x27;);
+        $id = is_string($incoming) &amp;&amp; Str::isUuid($incoming) ? strtolower($incoming) : (string) Str::uuid();
+        $request-&gt;attributes-&gt;set(&#x27;correlation_id&#x27;, $id);</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="15"><pre dir="ltr"><code>        $incoming = $request-&gt;header(&#x27;X-Correlation-ID&#x27;);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 15 -</bdi> يقرأ الترويسة التي يستطيع العميل تعيينها.</p></div>
+    <div class="line-block" data-line="16"><pre dir="ltr"><code>        $id = is_string($incoming) &amp;&amp; Str::isUuid($incoming) ? strtolower($incoming) : (string) Str::uuid();</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 16 -</bdi> يعيد UUID صالحاً بحروف صغيرة، أو يولّد UUID جديداً إذا غاب أو كان خارج الصيغة.</p></div>
+    <div class="line-block" data-line="17"><pre dir="ltr"><code>        $request-&gt;attributes-&gt;set(&#x27;correlation_id&#x27;, $id);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 17 -</bdi> يثبت القيمة في attributes الخاصة بهذا الطلب ليقرأها gRPC وOutbox دون استخدام جسم HTTP.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="backend/my-project/app/Http/Middleware/TraceRequest.php" data-first="22" data-last="25">
+  <p class="where"><a href="../backend/my-project/app/Http/Middleware/TraceRequest.php"><bdi>backend/my-project/app/Http/Middleware/TraceRequest.php</bdi></a> · الأسطر <bdi>22–25</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        $response = $next($request);
+        $response-&gt;headers-&gt;set(&#x27;X-Correlation-ID&#x27;, $id);
+        if ($observed) {
+            Log::info(&#x27;HTTP request finished&#x27;, [&#x27;correlation_id&#x27; =&gt; $id, &#x27;status&#x27; =&gt; $response-&gt;getStatusCode()]);</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="22"><pre dir="ltr"><code>        $response = $next($request);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 22 -</bdi> يمرر الطلب إلى الوسطاء والمسار ويرجع الرد الناتج.</p></div>
+    <div class="line-block" data-line="23"><pre dir="ltr"><code>        $response-&gt;headers-&gt;set(&#x27;X-Correlation-ID&#x27;, $id);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 23 -</bdi> يعيد UUID في ترويسة الرد ليطابقه عميل الاختبار.</p></div>
+    <div class="line-block" data-line="24"><pre dir="ltr"><code>        if ($observed) {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 24 -</bdi> يفعّل كتابة نهاية الطلب وفق القناة ذاتها.</p></div>
+    <div class="line-block" data-line="25"><pre dir="ltr"><code>            Log::info(&#x27;HTTP request finished&#x27;, [&#x27;correlation_id&#x27; =&gt; $id, &#x27;status&#x27; =&gt; $response-&gt;getStatusCode()]);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 25 -</bdi> يكتب UUID وحالة الرد التي أمكن الحصول عليها بعد اكتمال المعالجة.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-2">
+  <h2><span class="time"><bdi>1:00–2:00</bdi></span> انتقال المعرّف إلى المستودع</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«قبل gRPC يأخذ عميل المخزون المعرّف من خصائص طلب Laravel ويحطّه في metadata تحت x-correlation-id. خدمة المخزون تستخرجه وتكتب JSON فيه العملية والنتيجة والمعرّف نفسه.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>افتح InventoryGrpcClient.php ثم handlers.ts. أشّر إلى ReserveStock في سجل التقرير إذا سألت عن العملية الفعلية.</p>
+<div class="source-block" data-source="backend/my-project/app/Services/InventoryGrpcClient.php" data-first="83" data-last="86">
+  <p class="where"><a href="../backend/my-project/app/Services/InventoryGrpcClient.php"><bdi>backend/my-project/app/Services/InventoryGrpcClient.php</bdi></a> · الأسطر <bdi>83–86</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        $trace = request()-&gt;attributes-&gt;get(&#x27;correlation_id&#x27;);
+        $metadata = $trace ? [&#x27;x-correlation-id&#x27; =&gt; [$trace]] : [];
+        $call = $client-&gt;{$method}($request, $metadata, [&#x27;timeout&#x27; =&gt; $this-&gt;timeoutMicros]);
+        [$response, $status] = $call-&gt;wait();</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="83"><pre dir="ltr"><code>        $trace = request()-&gt;attributes-&gt;get(&#x27;correlation_id&#x27;);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 83 -</bdi> يستخرج correlation_id من attributes المحلية للطلب.</p></div>
+    <div class="line-block" data-line="84"><pre dir="ltr"><code>        $metadata = $trace ? [&#x27;x-correlation-id&#x27; =&gt; [$trace]] : [];</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 84 -</bdi> يضيف المعرّف كقيمة metadata باسم lowercase. عند غيابه يستعمل قائمة metadata فارغة.</p></div>
+    <div class="line-block" data-line="85"><pre dir="ltr"><code>        $call = $client-&gt;{$method}($request, $metadata, [&#x27;timeout&#x27; =&gt; $this-&gt;timeoutMicros]);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 85 -</bdi> ينادي عملية Stub الموافقة ويمرر الحمولة وmetadata والمهلة كوسائط منفصلة.</p></div>
+    <div class="line-block" data-line="86"><pre dir="ltr"><code>        [$response, $status] = $call-&gt;wait();</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 86 -</bdi> ينتظر الرد وحالة RPC.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="inventory-service/src/grpc/handlers.ts" data-first="165" data-last="173">
+  <p class="where"><a href="../inventory-service/src/grpc/handlers.ts"><bdi>inventory-service/src/grpc/handlers.ts</bdi></a> · الأسطر <bdi>165–173</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>      const incoming = call.metadata?.get(&#x27;x-correlation-id&#x27;)[0];
+      const correlationId = typeof incoming === &#x27;string&#x27; &amp;&amp;
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(incoming)
+        ? incoming.toLowerCase() : randomUUID();
+      return handlers[operation](call, (error, response) =&gt; {
+        console.log(JSON.stringify({time: new Date().toISOString(), service: &#x27;inventory&#x27;,
+          message: &#x27;Inventory RPC finished&#x27;, operation, correlation_id: correlationId,
+          status: error?.code ?? grpc.status.OK}));
+        callback(error, response);</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="165"><pre dir="ltr"><code>      const incoming = call.metadata?.get(&#x27;x-correlation-id&#x27;)[0];</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 165 -</bdi> يقرأ أول قيمة x-correlation-id من metadata إن توفرت.</p></div>
+    <div class="line-block" data-line="166"><pre dir="ltr"><code>      const correlationId = typeof incoming === &#x27;string&#x27; &amp;&amp;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 166 -</bdi> يشترط أن تكون القيمة نصاً.</p></div>
+    <div class="line-block" data-line="167"><pre dir="ltr"><code>        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(incoming)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 167 -</bdi> يطابق النص بنمط UUID مقيد من البداية للنهاية.</p></div>
+    <div class="line-block" data-line="168"><pre dir="ltr"><code>        ? incoming.toLowerCase() : randomUUID();</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 168 -</bdi> يوحد حروف UUID الصحيح أو يولد قيمة جديدة عند غيابه أو فساده.</p></div>
+    <div class="line-block" data-line="169"><pre dir="ltr"><code>      return handlers[operation](call, (error, response) =&gt; {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 169 -</bdi> ينادي المنطق الأصلي ويغلف callback لتسجيل النتيجة.</p></div>
+    <div class="line-block" data-line="170"><pre dir="ltr"><code>        console.log(JSON.stringify({time: new Date().toISOString(), service: &#x27;inventory&#x27;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 170 -</bdi> ينشئ كائن سجل بالوقت والخدمة ويحوله إلى سطر JSON قبل الخرج.</p></div>
+    <div class="line-block" data-line="171"><pre dir="ltr"><code>          message: &#x27;Inventory RPC finished&#x27;, operation, correlation_id: correlationId,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 171 -</bdi> يضيف اسم حدث ثابتاً واسم RPC ومعرف النداء.</p></div>
+    <div class="line-block" data-line="172"><pre dir="ltr"><code>          status: error?.code ?? grpc.status.OK}));</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 172 -</bdi> يسجل رمز الخطأ أو حالة gRPC OK عند النجاح.</p></div>
+    <div class="line-block" data-line="173"><pre dir="ltr"><code>        callback(error, response);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 173 -</bdi> يمرر الرد والخطأ الأصليين إلى الخادم بعد تسجيل النتيجة.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-3">
+  <h2><span class="time"><bdi>2:00–3:00</bdi></span> انتقال المعرّف إلى عامل البريد</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«مع حفظ الطلب، نسخنا المعرّف إلى حمولة Outbox داخل المعاملة. الناشر يرسل نفس الحمولة إلى RabbitMQ. العامل يقرؤها ويربط سجلاته بمعرّف التتبّع ورقم الطلب ومعرّف الحدث.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>أظهر سطر correlation_id في payload، ثم سطر سياق العامل. هيك ممكن متابعة الحدث بعد انتهاء اتصال HTTP.</p>
+<div class="source-block" data-source="backend/my-project/app/Services/OrderService.php" data-first="185" data-last="191">
+  <p class="where"><a href="../backend/my-project/app/Services/OrderService.php"><bdi>backend/my-project/app/Services/OrderService.php</bdi></a> · الأسطر <bdi>185–191</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>                OutboxEvent::create([
+                    &#x27;event_id&#x27; =&gt; $eventId,
+                    &#x27;order_id&#x27; =&gt; $order-&gt;id,
+                    &#x27;event_type&#x27; =&gt; &#x27;OrderCreated&#x27;,
+                    &#x27;payload&#x27; =&gt; [&#x27;event_id&#x27; =&gt; $eventId, &#x27;type&#x27; =&gt; &#x27;OrderCreated&#x27;, &#x27;order_id&#x27; =&gt; $order-&gt;id,
+                        &#x27;occurred_at&#x27; =&gt; $occurredAt, &#x27;correlation_id&#x27; =&gt; request()-&gt;attributes-&gt;get(&#x27;correlation_id&#x27;) ?? $eventId],
+                    &#x27;available_at&#x27; =&gt; now(),</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="185"><pre dir="ltr"><code>                OutboxEvent::create([</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 185 -</bdi> ينشئ صف Outbox ضمن معاملة الطلب.</p></div>
+    <div class="line-block" data-line="186"><pre dir="ltr"><code>                    &#x27;event_id&#x27; =&gt; $eventId,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 186 -</bdi> يثبت UUID الحدث في العمود المخصص له.</p></div>
+    <div class="line-block" data-line="187"><pre dir="ltr"><code>                    &#x27;order_id&#x27; =&gt; $order-&gt;id,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 187 -</bdi> يربط سجل Outbox برقم الطلب.</p></div>
+    <div class="line-block" data-line="188"><pre dir="ltr"><code>                    &#x27;event_type&#x27; =&gt; &#x27;OrderCreated&#x27;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 188 -</bdi> يميز هذه الرسالة كحدث إنشاء طلب.</p></div>
+    <div class="line-block" data-line="189"><pre dir="ltr"><code>                    &#x27;payload&#x27; =&gt; [&#x27;event_id&#x27; =&gt; $eventId, &#x27;type&#x27; =&gt; &#x27;OrderCreated&#x27;, &#x27;order_id&#x27; =&gt; $order-&gt;id,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 189 -</bdi> يحفظ الحدث والطلب داخل حمولة الرسالة المستقلة عن صف قاعدة البيانات.</p></div>
+    <div class="line-block" data-line="190"><pre dir="ltr"><code>                        &#x27;occurred_at&#x27; =&gt; $occurredAt, &#x27;correlation_id&#x27; =&gt; request()-&gt;attributes-&gt;get(&#x27;correlation_id&#x27;) ?? $eventId],</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 190 -</bdi> يحفظ وقت حدوثها والـCorrelation ID من الطلب أو معرّف الحدث افتراضياً.</p></div>
+    <div class="line-block" data-line="191"><pre dir="ltr"><code>                    &#x27;available_at&#x27; =&gt; now(),</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 191 -</bdi> يجعل الرسالة متاحة للناشر بعد حفظ المعاملة.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="backend/my-project/app/Services/Messaging/OutboxPublisher.php" data-first="24" data-last="28">
+  <p class="where"><a href="../backend/my-project/app/Services/Messaging/OutboxPublisher.php"><bdi>backend/my-project/app/Services/Messaging/OutboxPublisher.php</bdi></a> · الأسطر <bdi>24–28</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>            $context = [&#x27;event_id&#x27; =&gt; $event-&gt;event_id, &#x27;order_id&#x27; =&gt; $event-&gt;order_id,
+                &#x27;correlation_id&#x27; =&gt; $event-&gt;payload[&#x27;correlation_id&#x27;] ?? $event-&gt;event_id];
+            try {
+                $this-&gt;broker-&gt;publish(
+                    json_encode($event-&gt;payload, JSON_THROW_ON_ERROR),</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="24"><pre dir="ltr"><code>            $context = [&#x27;event_id&#x27; =&gt; $event-&gt;event_id, &#x27;order_id&#x27; =&gt; $event-&gt;order_id,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 24 -</bdi> يبني بيانات تسجيل موحدة للحدث والطلب.</p></div>
+    <div class="line-block" data-line="25"><pre dir="ltr"><code>                &#x27;correlation_id&#x27; =&gt; $event-&gt;payload[&#x27;correlation_id&#x27;] ?? $event-&gt;event_id];</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 25 -</bdi> يضيف تتبع HTTP أو يستخدم UUID الحدث مع الحمولة القديمة.</p></div>
+    <div class="line-block" data-line="26"><pre dir="ltr"><code>            try {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 26 -</bdi> يحاول تسليم الرسالة إلى RabbitMQ.</p></div>
+    <div class="line-block" data-line="27"><pre dir="ltr"><code>                $this-&gt;broker-&gt;publish(</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 27 -</bdi> ينادي publish في RabbitMqBroker عبر واجهة الحقن.</p></div>
+    <div class="line-block" data-line="28"><pre dir="ltr"><code>                    json_encode($event-&gt;payload, JSON_THROW_ON_ERROR),</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 28 -</bdi> يرمّز الحمولة التي تتضمن correlation_id كـJSON.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="backend/my-project/app/Services/Messaging/EmailMessageProcessor.php" data-first="19" data-last="21">
+  <p class="where"><a href="../backend/my-project/app/Services/Messaging/EmailMessageProcessor.php"><bdi>backend/my-project/app/Services/Messaging/EmailMessageProcessor.php</bdi></a> · الأسطر <bdi>19–21</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>            $trace = [&#x27;correlation_id&#x27; =&gt; $event[&#x27;correlation_id&#x27;] ?? $event[&#x27;event_id&#x27;], &#x27;order_id&#x27; =&gt; $event[&#x27;order_id&#x27;]];
+            Log::info(&#x27;Order email processing&#x27;, [&#x27;event_id&#x27; =&gt; $event[&#x27;event_id&#x27;], &#x27;attempt&#x27; =&gt; $message-&gt;attempt] + $trace);
+            $this-&gt;sender-&gt;send($event);</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="19"><pre dir="ltr"><code>            $trace = [&#x27;correlation_id&#x27; =&gt; $event[&#x27;correlation_id&#x27;] ?? $event[&#x27;event_id&#x27;], &#x27;order_id&#x27; =&gt; $event[&#x27;order_id&#x27;]];</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 19 -</bdi> يختار correlation_id، ويستخدم event_id للأحداث القديمة التي تفتقر إليه، ويثبت رقم الطلب.</p></div>
+    <div class="line-block" data-line="20"><pre dir="ltr"><code>            Log::info(&#x27;Order email processing&#x27;, [&#x27;event_id&#x27; =&gt; $event[&#x27;event_id&#x27;], &#x27;attempt&#x27; =&gt; $message-&gt;attempt] + $trace);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 20 -</bdi> يسجل بدء المعالجة مع UUID الحدث ورقم المحاولة والسياق.</p></div>
+    <div class="line-block" data-line="21"><pre dir="ltr"><code>            $this-&gt;sender-&gt;send($event);</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 21 -</bdi> يفوض تسليم تأكيد الطلب إلى OrderConfirmationSender.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-4">
+  <h2><span class="time"><bdi>3:00–4:00</bdi></span> اعرض رحلة فعلية لمعرّف واحد</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«في التقرير ستظهر بداية HTTP ثم عملية المستودع ورد الشراء، ثم تأكيد نشر الحدث وقبول البريد ومعالجته. أُطابق رقم الطلب ومعرّف الحدث بين سجل الناشر والعامل، وأُطابق رقم الطلب مع رسالة Mailpit.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>فرجي نفس correlation_id في عمود التقرير عبر الخدمات. إذا سألت عن الاستلام افتح Mailpit واعرض عنوان الرسالة الذي يحمل رقم هذا الطلب.</p>
+
+<p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$r.trace | Format-Table time, service, message, correlation_id -Wrap
+$r | Format-List order_id, correlation_id, smtp_copies_for_order</code></pre>
+<p class="link-row"><a href="http://127.0.0.1:8026">افتح Mailpit</a></p>
+  </div>
+</section>
+<section class="quiz" id="questions">
+  <h2>أسئلة الأستاذة</h2>
+  <p>جاوب بصوتك أولاً، ثم افتح السؤال وقارن جوابك.</p>
+  <details class="question"><summary>ما الفرق بين Correlation ID وEvent ID ورقم الطلب؟ <span class="where">· متوسط</span></summary><p>الأول يمتد من HTTP إلى الخطوات المرتبطة به، والثاني يعرّف رسالة Outbox ومعالجتها، والثالث هو هوية الطلب في البيانات والواجهة.</p></details>
+  <details class="question"><summary>أين يولد Laravel معرّفاً ويمرره؟ <span class="where">· متوسط</span></summary><p>TraceRequest يقرأ الترويسة ويفحص UUID أو يولد واحداً ثم يحفظه في attributes ويعيده في الرد.</p></details>
+  <details class="question"><summary>ليش لازم نضعه في الحمولة عند إنشاء Outbox؟ <span class="where">· متوسط</span></summary><p>ناشر Outbox وعامل الرسالة يعملان بعد انتهاء HTTP وفي عمليات أخرى. تخزين القيمة ضمن الحمولة يجعلها متاحة لهما.</p></details>
+  <details class="question"><summary>إذا وصلت قيمة `private-value` في الترويسة، تتبع ما يصير. <span class="where">· صعب</span></summary><p>يفشل فحص UUID في الوسيط، فيولد UUID جديداً. هذا UUID يعاد في الرد ويمر عبر metadata والحمولة، وتُكتب القيمة الجديدة في حقول السجل المسموحة.</p></details>
+  <details class="question"><summary>أفرجيني مكان الاعتماد على نفس التتبع عند PHP وTypeScript دون تعديل protobuf. <span class="where">· صعب</span></summary><p>InventoryGrpcClient يضع x-correlation-id في metadata، وينقلها InventoryGrpcStub إلى نداء gRPC. handlers.ts يقرأ أول قيمة منها في الغلاف قبل كتابة نتيجة العملية.</p></details>
+  <details class="question"><summary>الجسم فيه Correlation ID ولكن log في المستودع فيه قيمة مختلفة. أين تبحث؟ <span class="where">· صعب</span></summary><p>طابق ترويسة HTTP والـattributes، وتأكد أن Stub تلقى metadata وأرسلها باسم lowercase، وأن القيمة التي قرأها wrapper اجتازت نمط UUID.</p></details>
+  <details class="question"><summary>لو أُعيد تسليم الحدث بعد تعطل الناشر، ما الذي يبقى ثابتاً؟ وما الذي قد يزيد؟ <span class="where">· صعب</span></summary><p>UUID الحدث والتتبع ورقم الطلب تبقى من جسم الرسالة نفسه. رقم المحاولة قد يزيد عبر مسار retry. يتحقق المرسل من سجل تسليم فريد للحدث قبل إعادة إرسال البريد.</p></details>
+  <details class="question"><summary>هل ACK وحده دليل أن البريد وصل للصندوق؟ <span class="where">· صعب</span></summary><p>ACK يعني أن الوسيط يستطيع اعتبار رسالة العمل منتهية، وقد يحدث بعد نشرها إلى retry أو DLQ. الإثبات الأخير في الجولة يفحص قبول الناقل ثم يعد رسالة مطابقة في Mailpit.</p></details>
+  <details class="question"><summary>كيف تمنع سطر قديم أو طلباً آخر من اختلاط رحلة العميل؟ <span class="where">· صعب</span></summary><p>يقرأ verify.ts خرج الحاويات من وقت بدء الجولة، يفك JSON ويطابق حقل correlation_id، ثم يقارن event_id وorder_id عبر الناشر والعامل.</p></details>
+  <details class="question"><summary>إذا وصل رسالة قديمة بلا correlation_id، هل تظهر نفس رحلة HTTP؟ <span class="where">· صعب</span></summary><p>يستعمل الناشر والمعالج UUID الحدث للربط في الخلفية. استعادة رحلة HTTP القديمة تحتاج معرّفها الأصلي الذي لم يُحفظ في الحدث.</p></details>
+</section>
+<footer>
+  <a href="req6-interview-guide.html">الدليل الموحّد للمقابلة</a> · <a href="explanations-ar/req6-point-03-correlation-logs.html">الشرح التفصيلي لهذه النقطة</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل المقابلة · حماية البيانات في السجلات</title>
+<style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9bb4; --accent: #3b82f6;
+      --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+      --code: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI","Tahoma","Arial",sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; padding: 1.5rem 1rem 4rem; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.55rem; color: #fff; margin-bottom: .35rem; }
+    header p { color: var(--muted); font-size: .95rem; }
+    .timeline { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 1rem; }
+    .timeline span { background: var(--card); border: 1px solid var(--border); padding: .25rem .65rem; border-radius: 999px; font-size: .78rem; color: var(--muted); }
+    .timeline span.on { color: var(--accent); border-color: var(--accent); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin-bottom: 1.2rem; }
+    section h2 { font-size: 1.15rem; color: #fff; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .time { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; border-radius: 6px; }
+    .say { background: rgba(34,197,94,.1); border-right: 3px solid var(--green); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .94rem; }
+    .show { background: rgba(59,130,246,.1); border-right: 3px solid var(--accent); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .ask { background: rgba(245,158,11,.1); border-right: 3px solid var(--orange); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .warn { background: rgba(239,68,68,.1); border-right: 3px solid var(--red); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    pre { direction: ltr; text-align: left; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: .6rem 0; }
+    .ic { font-family: monospace; background: var(--code); padding: .08rem .3rem; border-radius: 3px; font-size: .84em; direction: ltr; display: inline-block; }
+    ul, ol { padding-right: 1.25rem; margin: .5rem 0 .7rem; }
+    li { margin-bottom: .35rem; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+    .toc h3 { color: var(--orange); margin-bottom: .5rem; font-size: 1rem; }
+    .toc ol { padding-right: 1.2rem; font-size: .9rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+    th { background: rgba(255,255,255,.04); color: var(--muted); }
+    .min { color: var(--orange); font-weight: 700; }
+    .question { margin:.45rem 0; border:1px solid var(--border); border-radius:7px; padding:.45rem .75rem }
+    .question summary, .prep summary { cursor:pointer; font-weight:600; color:#f8c577 }
+    .question p { margin:.55rem 0 .15rem } .where { color:#b8c9df; font-size:.86rem; overflow-wrap:anywhere }
+    .pace { color:#b8c9df; font-size:.9rem; margin:.2rem 0 .8rem }
+    .prep { margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem }
+    .wrap { overflow-wrap:anywhere } pre { direction:ltr; text-align:left; overflow:auto; unicode-bidi:isolate }
+    .wrap a { color:#8ac1ff } .quiz h3 { margin:1rem 0 .4rem } :focus-visible { outline:2px solid #f8c577 }
+    
+    .timeline a { text-decoration:none }
+    .timeline a span { display:inline-block }
+    h3 { margin:.6rem 0 .4rem }
+    .where { margin-top:.8rem }
+    .phase-link { scroll-margin-block-start:1rem }
+    .details-lines { margin:.35rem 0 .75rem }
+    .details-lines summary { cursor:pointer; color:#b8c9df; font-size:.88rem }
+    .line-block { padding:.35rem .15rem; border-bottom:1px solid var(--border) }
+    .line-block pre { margin:.2rem 0 }
+    .line-note { font-size:.86rem }
+    .line-prefix { font:600 .85rem Consolas, monospace; color:#a0dfad }
+    .link-row { margin-top:.6rem }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>حماية البيانات في السجلات</h1>
+  <p>المتطلب السادس · دقيقتان</p>
+  <p>اعرض كيف يختار كل مكوّن حقول السجل، ثم كيف يختبر المشروع غياب القيم الحساسة من نطاق محدد.</p>
+  <div class="timeline">
+    <a href="#part-1"><span class="on"><bdi>0:00–0:45</bdi> · شو يُسمح بكتابته في Laravel؟</span></a>
+    <a href="#part-2"><span class="on"><bdi>0:45–1:25</bdi> · الحماية عند البوابة وتجربة العلامة</span></a>
+    <a href="#part-3"><span class="on"><bdi>1:25–2:00</bdi> · اعرض النتيجة وحدود الفحص</span></a>
+  </div>
+</header>
+<details class="prep" open>
+  <summary>قبل المقابلة · جهّز العرض</summary>
+  <p>أبقِ SafeJsonFormatter.php وverify.ts مفتوحين. بعد PASS اعرض نتيجة secret_probe من التقرير. استخدم القيم والحقول المحفوظة في نتيجة الاختبار.</p>
+  <p class="link-row"><a href="req6-demo-commands-ar.html#req6">أوامر التشغيل والعرض</a> · <a href="req6-second-laptop-ar.html">التجهيز على اللابتوب الثاني</a></p>
+  <p class="link-row"><a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a> · <a href="http://127.0.0.1:3006/alerting/list">قواعد التنبيه</a></p>
+
+</details>
+<nav class="toc" aria-label="خريطة الدقائق">
+  <h3>خريطة الدقائق</h3>
+  <ol>
+    <li><a href="#part-1"><bdi>0:00–0:45</bdi> · شو يُسمح بكتابته في Laravel؟</a></li>
+    <li><a href="#part-2"><bdi>0:45–1:25</bdi> · الحماية عند البوابة وتجربة العلامة</a></li>
+    <li><a href="#part-3"><bdi>1:25–2:00</bdi> · اعرض النتيجة وحدود الفحص</a></li>
+    <li><a href="#questions">أسئلة المقابلة</a></li>
+  </ol>
+</nav>
+<details class="prep" id="report"><summary>اقرأ تقرير الجولة بعد ظهور PASS</summary><p>من PowerShell بجذر المشروع اقرأ الملف الذي طبع الاختبار مساره. يستخدم هذا الأمر ACCEPTANCE_REPORT_DIR إن ضبطته، أو مسار التقرير المعتاد داخل docs.</p><p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$reportPath = if ($env:ACCEPTANCE_REPORT_DIR) {
+    Join-Path $env:ACCEPTANCE_REPORT_DIR &#x27;req6-evidence.json&#x27;
+} else {
+    &#x27;.\docs\req6-evidence.json&#x27;
+}
+$r = Get-Content -Raw -LiteralPath $reportPath | ConvertFrom-Json</code></pre></details>
+<section class="phase-link" id="part-1">
+  <h2><span class="time"><bdi>0:00–0:45</bdi></span> شو يُسمح بكتابته في Laravel؟</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«قناة observability تمرّ عبر SafeJsonFormatter. المنسّق يبني سطر JSON جديد. يحتفظ بمفاتيح معروفة وبقيم توافق نوعها. رسالة السجل تكون من قائمة أحداث ثابتة، وللاستثناء يكتب صنفه فقط.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>أظهر time وlevel وقائمة الرسائل، ثم تحقق UUID واسم صنف الاستثناء. هالخطوة بتشرح ليش ممكن أشوف معرّف الحدث والخدمة في نفس الوقت اللي تختفي فيه قيمة password.</p>
+<div class="source-block" data-source="backend/my-project/app/Logging/SafeJsonFormatter.php" data-first="34" data-last="39">
+  <p class="where"><a href="../backend/my-project/app/Logging/SafeJsonFormatter.php"><bdi>backend/my-project/app/Logging/SafeJsonFormatter.php</bdi></a> · الأسطر <bdi>34–39</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        $row = [&#x27;time&#x27; =&gt; $record-&gt;datetime-&gt;format(&#x27;Y-m-d\TH:i:s.uP&#x27;), &#x27;level&#x27; =&gt; $record-&gt;level-&gt;getName(),
+            &#x27;message&#x27; =&gt; in_array($record-&gt;message, self::EVENTS, true) ? $record-&gt;message : &#x27;Application diagnostic&#x27;];
+        foreach ([&#x27;event_id&#x27;, &#x27;correlation_id&#x27;] as $key) {
+            $value = $record-&gt;context[$key] ?? null;
+            if (is_string($value) &amp;&amp; Str::isUuid($value)) {
+                $row[$key] = $value;</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="34"><pre dir="ltr"><code>        $row = [&#x27;time&#x27; =&gt; $record-&gt;datetime-&gt;format(&#x27;Y-m-d\TH:i:s.uP&#x27;), &#x27;level&#x27; =&gt; $record-&gt;level-&gt;getName(),</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 34 -</bdi> يبني سجلاً جديداً من تاريخ مضبوط ISO مع أجزاء الثانية ومستوى الخطورة.</p></div>
+    <div class="line-block" data-line="35"><pre dir="ltr"><code>            &#x27;message&#x27; =&gt; in_array($record-&gt;message, self::EVENTS, true) ? $record-&gt;message : &#x27;Application diagnostic&#x27;];</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 35 -</bdi> يختار نصاً ثابتاً من القائمة أو يستبدله باسم تشخيص عام، دون نسخ الرسالة الخام.</p></div>
+    <div class="line-block" data-line="36"><pre dir="ltr"><code>        foreach ([&#x27;event_id&#x27;, &#x27;correlation_id&#x27;] as $key) {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 36 -</bdi> يمر على مفتاحي UUID المسموحين فقط.</p></div>
+    <div class="line-block" data-line="37"><pre dir="ltr"><code>            $value = $record-&gt;context[$key] ?? null;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 37 -</bdi> يقرأ قيمة المفتاح من سياق السجل، أو null إن كان غائباً.</p></div>
+    <div class="line-block" data-line="38"><pre dir="ltr"><code>            if (is_string($value) &amp;&amp; Str::isUuid($value)) {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 38 -</bdi> يتحقق من النوع والصيغة كي لا يكتب نصاً حراً مكان UUID.</p></div>
+    <div class="line-block" data-line="39"><pre dir="ltr"><code>                $row[$key] = $value;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 39 -</bdi> يضيف المعرّف بعد أن ينجح التحقق.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="backend/my-project/app/Logging/SafeJsonFormatter.php" data-first="52" data-last="56">
+  <p class="where"><a href="../backend/my-project/app/Logging/SafeJsonFormatter.php"><bdi>backend/my-project/app/Logging/SafeJsonFormatter.php</bdi></a> · الأسطر <bdi>52–56</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        if (($record-&gt;context[&#x27;exception&#x27;] ?? null) instanceof Throwable) {
+            $row[&#x27;exception_type&#x27;] = $record-&gt;context[&#x27;exception&#x27;]::class;
+        }
+
+        return json_encode($row, JSON_THROW_ON_ERROR).&quot;\n&quot;;</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="52"><pre dir="ltr"><code>        if (($record-&gt;context[&#x27;exception&#x27;] ?? null) instanceof Throwable) {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 52 -</bdi> يتحقق من وجود كائن استثناء فعلي.</p></div>
+    <div class="line-block" data-line="53"><pre dir="ltr"><code>            $row[&#x27;exception_type&#x27;] = $record-&gt;context[&#x27;exception&#x27;]::class;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 53 -</bdi> يكتب اسم الصنف فقط دون رسالة أو stack trace.</p></div>
+    <div class="line-block" data-line="54"><pre dir="ltr"><code>        }</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 54 -</bdi> ينهي هذه الكتلة أو الوسيط عند مستوى التداخل الظاهر.</p></div>
+    <div class="line-block" data-line="56"><pre dir="ltr"><code>        return json_encode($row, JSON_THROW_ON_ERROR).&quot;\n&quot;;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 56 -</bdi> يرمّز الحقول المنتقاة كـJSON ويختم بسطر جديد. الخطأ في الترميز يُرفع بدلاً من إخراج سطر ناقص.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-2">
+  <h2><span class="time"><bdi>0:45–1:25</bdi></span> الحماية عند البوابة وتجربة العلامة</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«سجل Nginx في العرض فيه رمز الحالة والزمن وعنوان upstream. الاختبار يرسل علامة اصطناعية في query وكلمة المرور وAuthorization وCookie وترويسة التتبّع. بعدين يدور على العلامة ورمز دخول مستخدم الاختبار في سجل البوابة ونسخ API والمستودع والناشر والعمال ضمن نافذة الجولة.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>أشر إلى الحقول الثلاثة في Nginx، ثم اعرض مكان إدخال العلامة وشرط رفض النتيجة إذا ظهرت قيمة حساسة.</p>
+<div class="source-block" data-source="ops/req6/nginx-format.conf" data-first="2" data-last="2">
+  <p class="where"><a href="../ops/req6/nginx-format.conf"><bdi>ops/req6/nginx-format.conf</bdi></a> · الأسطر <bdi>2</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>log_format req6_metrics escape=json &#x27;{&quot;status&quot;:$status,&quot;seconds&quot;:$request_time,&quot;upstream&quot;:&quot;$upstream_addr&quot;}&#x27;;</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="2"><pre dir="ltr"><code>log_format req6_metrics escape=json &#x27;{&quot;status&quot;:$status,&quot;seconds&quot;:$request_time,&quot;upstream&quot;:&quot;$upstream_addr&quot;}&#x27;;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 2 -</bdi> يعرّف اسم التنسيق، ويهرب محارف JSON، ويرسل حالة عددية وزمناً بالثواني وعنوان upstream نصياً.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="159" data-last="164">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>159–164</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>  const marker = &quot;req6-test-&quot; + runId
+  // Deliberate synthetic leakage test. Keep the real test token and the marker out of output.
+  await http(BASE + &quot;/api/login?probe=&quot; + marker, {
+    data: { email: &quot;req6@example.invalid&quot;, password: marker },
+    headers: { Authorization: &quot;Bearer &quot; + marker, Cookie: &quot;probe=&quot; + marker, &quot;X-Correlation-ID&quot;: marker },
+  })</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="159"><pre dir="ltr"><code>  const marker = &quot;req6-test-&quot; + runId</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 159 -</bdi> أنشئ قيمة اصطناعية معروفة وفريدة، نضعها مكان بيانات حساسة ثم نبحث عنها في السجلات.</p></div>
+    <div class="line-block" data-line="160"><pre dir="ltr"><code>  // Deliberate synthetic leakage test. Keep the real test token and the marker out of output.</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 160 -</bdi> تعليق يشرح قصد التجربة: نختبر احتمال التسريب، ونحافظ على رمز الدخول والعلامة خارج مخرجات الطرفية.</p></div>
+    <div class="line-block" data-line="161"><pre dir="ltr"><code>  await http(BASE + &quot;/api/login?probe=&quot; + marker, {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 161 -</bdi> أرسل محاولة دخول تجريبية وضع العلامة أولاً في query string للرابط.</p></div>
+    <div class="line-block" data-line="162"><pre dir="ltr"><code>    data: { email: &quot;req6@example.invalid&quot;, password: marker },</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 162 -</bdi> ضعها أيضاً في حقل كلمة المرور داخل جسم الطلب. وجود data يجعل دالة http ترسل POST هنا.</p></div>
+    <div class="line-block" data-line="163"><pre dir="ltr"><code>    headers: { Authorization: &quot;Bearer &quot; + marker, Cookie: &quot;probe=&quot; + marker, &quot;X-Correlation-ID&quot;: marker },</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 163 -</bdi> ضع القيمة في Authorization وCookie ورأس التتبّع، لاختبار عدة أماكن شائعة لتسريب البيانات.</p></div>
+    <div class="line-block" data-line="164"><pre dir="ltr"><code>  })</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 164 -</bdi> انتهى إرسال محاولة الدخول. الغرض أن تمر العلامة في الطلب، لذلك لا يشترط هنا نجاح تسجيل الدخول.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="116" data-last="117">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>116–117</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        const logs = await docker([&quot;logs&quot;, &quot;--since&quot;, since, replica.id])
+        check(!sensitive.some((value) =&gt; logs.includes(value)), &quot;Sensitive value found in &quot; + service + &quot; logs&quot;)</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="116"><pre dir="ltr"><code>        const logs = await docker([&quot;logs&quot;, &quot;--since&quot;, since, replica.id])</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 116 -</bdi> اقرأ سجلات هذه الحاوية منذ بداية الجولة. replica.id يحدد الحاوية نفسها داخل Docker.</p></div>
+    <div class="line-block" data-line="117"><pre dir="ltr"><code>        check(!sensitive.some((value) =&gt; logs.includes(value)), &quot;Sensitive value found in &quot; + service + &quot; logs&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 117 -</bdi> إذا وُجدت أي قيمة حساسة في السجلات المقروءة، يفشل الاختبار ويذكر اسم الخدمة. يفحص السجل قبل تصفيته حسب الطلب.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-3">
+  <h2><span class="time"><bdi>1:25–2:00</bdi></span> اعرض النتيجة وحدود الفحص</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«هذا السطر يثبت غياب قيم الاختبار من السجلات المفحوصة خلال الجولة. ولما أفحص رحلة طلب، لسه بقدر أقرأ اسم الحدث والوقت ومعرّف التتبّع ورقم الطلب.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>اقرأ secret_probe بعد PASS، واعرض سطراً واحداً من أثر الطلب لتبيّن الحقول المحفوظة.</p>
+
+<p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$r | Format-List started_utc, secret_probe
+$r.trace | Select-Object -First 1</code></pre>
+
+  </div>
+</section>
+<section class="quiz" id="questions">
+  <h2>أسئلة الأستاذة</h2>
+  <p>جاوب بصوتك أولاً، ثم افتح السؤال وقارن جوابك.</p>
+  <details class="question"><summary>شو الحقول المفيدة اللي لساتها ظاهرة؟ <span class="where">· متوسط</span></summary><p>وقت الحدث، وشدته واسمه الثابت، ومعرفات UUID الصالحة، وحقول رقمية ونطاقات نصية محددة مثل destination.</p></details>
+  <details class="question"><summary>كيف تختبر الحماية قدامي من دون طباعة الرمز؟ <span class="where">· متوسط</span></summary><p>أشغل verify.ts، أظهر PASS وsecret_probe من التقرير، ثم أظهر سطور UUID المطابق فقط. القيم التجريبية يفحصها السكربت داخل الذاكرة.</p></details>
+  <details class="question"><summary>أين يتفعّل المنسق؟ <span class="where">· متوسط</span></summary><p>docker-compose.req6.yml يحدد LOG_CHANNEL، وconfig/logging.php يحتوي القناة ويحدد SafeJsonFormatter وstdout.</p></details>
+  <details class="question"><summary>ليش تنقية password وtoken باسمين فقط ما بتكفي؟ <span class="where">· صعب</span></summary><p>القيم قد تظهر في نص الاستثناء أو SQL أو ترويسة داخل كائن أو extra. بناء سجل جديد من قائمة سماح يزيل هذه المسارات معاً.</p></details>
+  <details class="question"><summary>استثناء يحمل SQL وAuthorization nested. أي أسطر تقرر ما يخرج؟ <span class="where">· صعب</span></summary><p>format يختار رسالة ثابتة، وينسخ فقط المفاتيح المطابقة لأنواعها ومعاييرها. يكتب اسم صنف Throwable وحده. ObservabilityTest يزرع القيمة داخل مواضع متعددة ويفحص غيابها.</p></details>
+  <details class="question"><summary>كيف ممكن يتسرب رابط فيه query حتى لو Log Laravel محمي؟ وكيف عالجناه؟ <span class="where">· صعب</span></summary><p>خادم HTTP أو طبقة Nginx قد يسجلان سطر الطلب قبل المفسّر. تنسيق access يحصر الحقول، وتُعطّل سجلات التشخيص الخام المناسبة للمعمل.</p></details>
+  <details class="question"><summary>هل UUID صحيح يثبت هوية المستخدم؟ وهل يسمح بأي نص؟ <span class="where">· صعب</span></summary><p>هو معرف ربط وليس وسيلة توثيق. صلاحية شكله فقط شرط لكتابته. JWT ومصادقة API ما زالا يتحققان بشكل مستقل.</p></details>
+  <details class="question"><summary>ما حدود تجربة secret_probe؟ <span class="where">· صعب</span></summary><p>تبحث حرفياً عن قيمة اختبار ورمز زبون معروفين في stdout وstderr لخدمات الرحلة والبوابة ضمن وقت الجولة. لا تغطي كل خدمة أو تمثيل مشفر أو سجل من قناة مختلفة.</p></details>
+  <details class="question"><summary>كيف يتعامل Node مع خطأ مخزون فيه query bindings؟ <span class="where">· صعب</span></summary><p>يرجع INTERNAL برسالة ثابتة. الـwrapper يكتب UUID واسم العملية ورمز الحالة، دون طباعة exception.message أو جسم الطلب.</p></details>
+  <details class="question"><summary>لقيت error_message في قاعدة البيانات. هل هذا ينسف الإثبات؟ <span class="where">· صعب</span></summary><p>الإثبات يخص السجلات. يجب تمييز كتابة الصف التشخيصي من Log أو stdout. حماية محتوى قاعدة البيانات موضوع يستدعي ضوابطها الخاصة.</p></details>
+</section>
+<footer>
+  <a href="req6-interview-guide.html">الدليل الموحّد للمقابلة</a> · <a href="explanations-ar/req6-point-04-log-data-protection.html">الشرح التفصيلي لهذه النقطة</a>
+</footer>
+</main>
+</body>
+</html>

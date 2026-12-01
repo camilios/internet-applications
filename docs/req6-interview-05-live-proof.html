@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل المقابلة · عرض الإثبات المتكامل أمام الأستاذة</title>
+<style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9bb4; --accent: #3b82f6;
+      --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+      --code: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI","Tahoma","Arial",sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; padding: 1.5rem 1rem 4rem; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.55rem; color: #fff; margin-bottom: .35rem; }
+    header p { color: var(--muted); font-size: .95rem; }
+    .timeline { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 1rem; }
+    .timeline span { background: var(--card); border: 1px solid var(--border); padding: .25rem .65rem; border-radius: 999px; font-size: .78rem; color: var(--muted); }
+    .timeline span.on { color: var(--accent); border-color: var(--accent); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin-bottom: 1.2rem; }
+    section h2 { font-size: 1.15rem; color: #fff; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .time { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; border-radius: 6px; }
+    .say { background: rgba(34,197,94,.1); border-right: 3px solid var(--green); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .94rem; }
+    .show { background: rgba(59,130,246,.1); border-right: 3px solid var(--accent); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .ask { background: rgba(245,158,11,.1); border-right: 3px solid var(--orange); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .warn { background: rgba(239,68,68,.1); border-right: 3px solid var(--red); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    pre { direction: ltr; text-align: left; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: .6rem 0; }
+    .ic { font-family: monospace; background: var(--code); padding: .08rem .3rem; border-radius: 3px; font-size: .84em; direction: ltr; display: inline-block; }
+    ul, ol { padding-right: 1.25rem; margin: .5rem 0 .7rem; }
+    li { margin-bottom: .35rem; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+    .toc h3 { color: var(--orange); margin-bottom: .5rem; font-size: 1rem; }
+    .toc ol { padding-right: 1.2rem; font-size: .9rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+    th { background: rgba(255,255,255,.04); color: var(--muted); }
+    .min { color: var(--orange); font-weight: 700; }
+    .question { margin:.45rem 0; border:1px solid var(--border); border-radius:7px; padding:.45rem .75rem }
+    .question summary, .prep summary { cursor:pointer; font-weight:600; color:#f8c577 }
+    .question p { margin:.55rem 0 .15rem } .where { color:#b8c9df; font-size:.86rem; overflow-wrap:anywhere }
+    .pace { color:#b8c9df; font-size:.9rem; margin:.2rem 0 .8rem }
+    .prep { margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem }
+    .wrap { overflow-wrap:anywhere } pre { direction:ltr; text-align:left; overflow:auto; unicode-bidi:isolate }
+    .wrap a { color:#8ac1ff } .quiz h3 { margin:1rem 0 .4rem } :focus-visible { outline:2px solid #f8c577 }
+    
+    .timeline a { text-decoration:none }
+    .timeline a span { display:inline-block }
+    h3 { margin:.6rem 0 .4rem }
+    .where { margin-top:.8rem }
+    .phase-link { scroll-margin-block-start:1rem }
+    .details-lines { margin:.35rem 0 .75rem }
+    .details-lines summary { cursor:pointer; color:#b8c9df; font-size:.88rem }
+    .line-block { padding:.35rem .15rem; border-bottom:1px solid var(--border) }
+    .line-block pre { margin:.2rem 0 }
+    .line-note { font-size:.86rem }
+    .line-prefix { font:600 .85rem Consolas, monospace; color:#a0dfad }
+    .link-row { margin-top:.6rem }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>عرض الإثبات المتكامل أمام الأستاذة</h1>
+  <p>المتطلب السادس · دقيقتان للشرح</p>
+  <p>ابعث الجولة مرة واحدة من الطرفية. اعرض الحمل، ثم وصول التنبيه بعد العطل المقصود، ثم مسار الشراء والتعافي. زمن انتظار التجربة يعتمد على وصول النتائج.</p>
+  <div class="timeline">
+    <a href="#part-1"><span class="on"><bdi>0:00–0:40</bdi> · الجاهزية والحمل</span></a>
+    <a href="#part-2"><span class="on"><bdi>0:40–1:20</bdi> · ارتفاع الطابور وأخطاء الخدمة</span></a>
+    <a href="#part-3"><span class="on"><bdi>1:20–2:00</bdi> · التقرير بعد PASS</span></a>
+  </div>
+</header>
+<details class="prep" open>
+  <summary>قبل المقابلة · جهّز العرض</summary>
+  <p>تأكد من الجاهزية أولاً وافتح Grafana ونافذة سجل الإشعارات. بعدها شغّل الاختبار عند اللحظة التي تريد عرضها. إذا طلبت شرحاً سريعاً اعرض سجلاً من جولة ناجحة ووقته.</p>
+  <p class="link-row"><a href="req6-demo-commands-ar.html#req6">أوامر التشغيل والعرض</a> · <a href="req6-second-laptop-ar.html">التجهيز على اللابتوب الثاني</a></p>
+  <p class="link-row"><a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a> · <a href="http://127.0.0.1:3006/alerting/list">قواعد التنبيه</a></p>
+<p class="where">PowerShell</p><pre dir="ltr" class="command"><code>node ops/req6/verify.ts --monitoring-only</code></pre><p class="where">Ubuntu</p><pre dir="ltr" class="command"><code>bash ops/req6/compose.sh logs -f --tail=0 http-metrics</code></pre><p class="where">PowerShell</p><pre dir="ltr" class="command"><code>node ops/req6/verify.ts</code></pre>
+</details>
+<nav class="toc" aria-label="خريطة الدقائق">
+  <h3>خريطة الدقائق</h3>
+  <ol>
+    <li><a href="#part-1"><bdi>0:00–0:40</bdi> · الجاهزية والحمل</a></li>
+    <li><a href="#part-2"><bdi>0:40–1:20</bdi> · ارتفاع الطابور وأخطاء الخدمة</a></li>
+    <li><a href="#part-3"><bdi>1:20–2:00</bdi> · التقرير بعد PASS</a></li>
+    <li><a href="#questions">أسئلة المقابلة</a></li>
+  </ol>
+</nav>
+<details class="prep" id="report"><summary>اقرأ تقرير الجولة بعد ظهور PASS</summary><p>من PowerShell بجذر المشروع اقرأ الملف الذي طبع الاختبار مساره. يستخدم هذا الأمر ACCEPTANCE_REPORT_DIR إن ضبطته، أو مسار التقرير المعتاد داخل docs.</p><p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$reportPath = if ($env:ACCEPTANCE_REPORT_DIR) {
+    Join-Path $env:ACCEPTANCE_REPORT_DIR &#x27;req6-evidence.json&#x27;
+} else {
+    &#x27;.\docs\req6-evidence.json&#x27;
+}
+$r = Get-Content -Raw -LiteralPath $reportPath | ConvertFrom-Json</code></pre></details>
+<section class="phase-link" id="part-1">
+  <h2><span class="time"><bdi>0:00–0:40</bdi></span> الجاهزية والحمل</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«بفحص الجاهزية أتأكد من ظهور اللوحة والهدفين وقاعدتي التنبيه. الاختبار الكامل يرسل ٥٠٠ طلب بعد الإحماء. عند الطلب رقم ٢٥٠ يستعلم من خلال مصدر Grafana حتى يثبت ظهور النسخ الثلاث أثناء الدفعات.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>أظهر Requests by API replica أثناء تشغيل الدفعات. عندما يظهر Load shown on Grafana اقرأ عدد الطلبات لكل نسخة من الطرفية.</p>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="73" data-last="79">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>73–79</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>  for (let remaining = 500; remaining &gt; 0; remaining -= 25) {
+    client.push(...await parallel(25, 10, readReplica))
+    if (remaining === 275) {
+      const points = await query(&quot;sum by (replica) (order_http_requests_total)&quot;,
+        GRAFANA + &quot;/api/datasources/proxy/uid/req6-prom/api/v1/query&quot;)
+      grafanaDuringLoad = Object.fromEntries(points.map((point) =&gt; [point.metric.replica, Number(point.value[1])]))
+      check(Object.keys(warmup).every((ip) =&gt; ip in grafanaDuringLoad), &quot;Grafana did not return all three replica series during load&quot;)</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="73"><pre dir="ltr"><code>  for (let remaining = 500; remaining &gt; 0; remaining -= 25) {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 73 -</bdi> ابدأ بـ500 طلب متبقٍ. في كل دورة أنقص 25. النتيجة 20 دفعة.</p></div>
+    <div class="line-block" data-line="74"><pre dir="ltr"><code>    client.push(...await parallel(25, 10, readReplica))</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 74 -</bdi> نفّذ 25 طلباً في هذه الدفعة، وبحد أقصى 10 طلبات جارية معاً. أضف عناوين النسخ الناتجة إلى client.</p></div>
+    <div class="line-block" data-line="75"><pre dir="ltr"><code>    if (remaining === 275) {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 75 -</bdi> نفّذ فحص Grafana مرة واحدة في منتصف التجربة، مباشرة بعد إرسال الطلب رقم 250.</p></div>
+    <div class="line-block" data-line="76"><pre dir="ltr"><code>      const points = await query(&quot;sum by (replica) (order_http_requests_total)&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 76 -</bdi> اطلب مجموع عداد HTTP بحسب النسخة. غرض هذه القراءة التأكد من ظهور سلاسل النسخ أثناء الحمل.</p></div>
+    <div class="line-block" data-line="77"><pre dir="ltr"><code>        GRAFANA + &quot;/api/datasources/proxy/uid/req6-prom/api/v1/query&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 77 -</bdi> أرسل الاستعلام عبر واجهة مصدر البيانات في Grafana. هكذا نختبر المسار الذي يصل من Grafana إلى Prometheus.</p></div>
+    <div class="line-block" data-line="78"><pre dir="ltr"><code>      grafanaDuringLoad = Object.fromEntries(points.map((point) =&gt; [point.metric.replica, Number(point.value[1])]))</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 78 -</bdi> خزّن كل قراءة تحت IP النسخة المقابل لها، بعد تحويل القيمة من نص إلى رقم.</p></div>
+    <div class="line-block" data-line="79"><pre dir="ltr"><code>      check(Object.keys(warmup).every((ip) =&gt; ip in grafanaDuringLoad), &quot;Grafana did not return all three replica series during load&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 79 -</bdi> يشترط أن يظهر في جواب Grafana كل IP سبق أن شاهده العميل أثناء الإحماء.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-2">
+  <h2><span class="time"><bdi>0:40–1:20</bdi></span> ارتفاع الطابور وأخطاء الخدمة</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«يوقف الاختبار عمّال البريد وينشئ ستة طلبات. حين يصل الإشعار يرجّع العمّال ويتحقق من طلب واحد إلى Mailpit. بعدها يوقف نسخ API ويبقي Nginx شغالة لإنتاج 5xx يراها العميل، ثم يرجّع النسخ وينتظر التعافي.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>تابع إشارات الطرفية حسب ترتيبها. Queue alert delivered ثم Traced order ثم HTTP error alert delivered. قد تظهر الإشارات خلال انتظار يتجاوز وقت الفقرة. عند ظهورها ارجع للرسم والسجل وطابق اسم القاعدة وحالتها.</p>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="180" data-last="183">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>180–183</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>    await until(async () =&gt; await notified(QUEUE_ALERT, &quot;firing&quot;) &gt; queueFiring, 120, &quot;Queue alert not delivered&quot;)
+    console.log(&quot;Queue alert delivered; ready messages:&quot;, queueReady)
+  } finally {
+    await docker([&quot;start&quot;, ...workerIds])</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="180"><pre dir="ltr"><code>    await until(async () =&gt; await notified(QUEUE_ALERT, &quot;firing&quot;) &gt; queueFiring, 120, &quot;Queue alert not delivered&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 180 -</bdi> انتظر زيادة عداد إشعارات الإطلاق مقارنة بالقراءة الأولى. هذه الزيادة تثبت وصول webhook جديد أثناء الجولة.</p></div>
+    <div class="line-block" data-line="181"><pre dir="ltr"><code>    console.log(&quot;Queue alert delivered; ready messages:&quot;, queueReady)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 181 -</bdi> اطبع النتيجة بعدما تحقق الشرطان: رصد التراكم ووصول التنبيه.</p></div>
+    <div class="line-block" data-line="182"><pre dir="ltr"><code>  } finally {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 182 -</bdi> سواء نجح فحص الطابور أو رمى خطأ، انتقل إلى محاولة استرجاع العمال.</p></div>
+    <div class="line-block" data-line="183"><pre dir="ltr"><code>    await docker([&quot;start&quot;, ...workerIds])</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 183 -</bdi> أعد تشغيل نفس حاويات العمال التي أوقفتها ليبدأ استهلاك الرسائل.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="204" data-last="211">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>204–211</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>    check(errors &gt;= 3 &amp;&amp; await notified(ERROR_ALERT, &quot;firing&quot;) &gt; errorFiring, &quot;HTTP error alert did not reach its receiver&quot;)
+    console.log(&quot;HTTP error alert delivered; observed 5xx:&quot;, errors)
+  } finally {
+    await docker([&quot;start&quot;, ...apiIds])
+  }
+  await until(async () =&gt; (await http(BASE + &quot;/up&quot;)).status === 200, 120, &quot;API recovery&quot;)
+  await until(async () =&gt; await notified(QUEUE_ALERT, &quot;resolved&quot;) &gt; queueResolved &amp;&amp; await notified(ERROR_ALERT, &quot;resolved&quot;) &gt; errorResolved,
+    150, &quot;Both recovery notifications did not arrive&quot;)</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="204"><pre dir="ltr"><code>    check(errors &gt;= 3 &amp;&amp; await notified(ERROR_ALERT, &quot;firing&quot;) &gt; errorFiring, &quot;HTTP error alert did not reach its receiver&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 204 -</bdi> يشترط دليلين: العميل شاهد ثلاثة أخطاء على الأقل، ومستقبل التنبيه سجّل إطلاقاً جديداً للقاعدة.</p></div>
+    <div class="line-block" data-line="205"><pre dir="ltr"><code>    console.log(&quot;HTTP error alert delivered; observed 5xx:&quot;, errors)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 205 -</bdi> اطبع عدد الأخطاء الذي شاهده العميل إلى أن رُصد الإشعار. عندك كانت النتيجة 55.</p></div>
+    <div class="line-block" data-line="206"><pre dir="ltr"><code>  } finally {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 206 -</bdi> انتقل لاسترجاع الخدمة حتى إذا انتهت المهلة أو فشل التحقق من التنبيه.</p></div>
+    <div class="line-block" data-line="207"><pre dir="ltr"><code>    await docker([&quot;start&quot;, ...apiIds])</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 207 -</bdi> أعد تشغيل نفس نسخ Laravel الثلاث.</p></div>
+    <div class="line-block" data-line="208"><pre dir="ltr"><code>  }</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 208 -</bdi> نهاية كتلة إيقاف الـAPI واسترجاعه.</p></div>
+    <div class="line-block" data-line="209"><pre dir="ltr"><code>  await until(async () =&gt; (await http(BASE + &quot;/up&quot;)).status === 200, 120, &quot;API recovery&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 209 -</bdi> انتظر حتى تنجح قراءة عبر البوابة مجدداً. هذا يثبت عودة خدمة HTTP للعميل.</p></div>
+    <div class="line-block" data-line="210"><pre dir="ltr"><code>  await until(async () =&gt; await notified(QUEUE_ALERT, &quot;resolved&quot;) &gt; queueResolved &amp;&amp; await notified(ERROR_ALERT, &quot;resolved&quot;) &gt; errorResolved,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 210 -</bdi> اشترط وصول إشعار تعافٍ جديد لكل من تنبيه الطابور وتنبيه أخطاء HTTP مقارنة ببداية الجولة.</p></div>
+    <div class="line-block" data-line="211"><pre dir="ltr"><code>    150, &quot;Both recovery notifications did not arrive&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 211 -</bdi> مهلة انتظار إشعاري التعافي 150 ثانية.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-3">
+  <h2><span class="time"><bdi>1:20–2:00</bdi></span> التقرير بعد PASS</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«PASS يعني أن شروط الجولة تحققت وحُفظ التقرير. أفتح رابط Grafana على وقت الجولة، وأطابق عدد الاستجابات والتنبيهات. أفرجي معرّف الطلب عبر السجلات وأفتح Mailpit لرسالة تأكيده.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>اعرض started_utc للتأكد من وقت الجولة. فرجي delivered_alerts وrecovered_alerts، ثم trace مع رقم الطلب. استخدم مسار التقرير الذي طبعته الطرفية في هذه الجولة.</p>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="212" data-last="218">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>212–218</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>  const path = writeEvidence(&quot;req6-evidence.json&quot;, {
+    started_utc: since, monitoring: monitored, correlation_id: correlationId, ...measured, order_id: order,
+    queue_ready: queueReady, trace, smtp_copies_for_order: 1, observed_http_5xx: errors,
+    delivered_alerts: [QUEUE_ALERT, ERROR_ALERT], recovered_alerts: [QUEUE_ALERT, ERROR_ALERT], secret_probe: &quot;absent from checked logs&quot;,
+    dashboard_url: GRAFANA + &quot;/d/req6-orders/orders?from=&quot; + started.getTime() + &quot;&amp;to=&quot; + Date.now(),
+  })
+  console.log(&quot;PASS&quot;, path, &quot;correlation_id&quot;, correlationId)</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="212"><pre dir="ltr"><code>  const path = writeEvidence(&quot;req6-evidence.json&quot;, {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 212 -</bdi> بعد نجاح الفحوص، اكتب تقرير JSON وأعد مسار الملف. المسار الافتراضي داخل مجلد docs.</p></div>
+    <div class="line-block" data-line="213"><pre dir="ltr"><code>    started_utc: since, monitoring: monitored, correlation_id: correlationId, ...measured, order_id: order,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 213 -</bdi> احفظ وقت البداية ونتيجة الجاهزية ومعرّف الرحلة ورقم الطلب. ...measured يضيف قياسات الحمل كحقول منفصلة.</p></div>
+    <div class="line-block" data-line="214"><pre dir="ltr"><code>    queue_ready: queueReady, trace, smtp_copies_for_order: 1, observed_http_5xx: errors,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 214 -</bdi> احفظ عدد الرسائل الجاهزة، ومحطات الرحلة، ونسخة التأكيد الواحدة، وعدد أخطاء HTTP التي شاهدها العميل.</p></div>
+    <div class="line-block" data-line="215"><pre dir="ltr"><code>    delivered_alerts: [QUEUE_ALERT, ERROR_ALERT], recovered_alerts: [QUEUE_ALERT, ERROR_ALERT], secret_probe: &quot;absent from checked logs&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 215 -</bdi> سجّل اسمي التنبيهين اللذين تحقّقنا من إطلاقهما وتعافيهما، ونتيجة فحص القيم الحساسة في السجلات المفحوصة.</p></div>
+    <div class="line-block" data-line="216"><pre dir="ltr"><code>    dashboard_url: GRAFANA + &quot;/d/req6-orders/orders?from=&quot; + started.getTime() + &quot;&amp;to=&quot; + Date.now(),</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 216 -</bdi> ابنِ رابط Grafana من لحظة بداية القياس إلى الوقت الحالي. عندما تفتحه لاحقاً سترى نافذة هذه الجولة.</p></div>
+    <div class="line-block" data-line="217"><pre dir="ltr"><code>  })</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 217 -</bdi> نهاية كائن التقرير واكتمال استدعاء writeEvidence.</p></div>
+    <div class="line-block" data-line="218"><pre dir="ltr"><code>  console.log(&quot;PASS&quot;, path, &quot;correlation_id&quot;, correlationId)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 218 -</bdi> اطبع PASS ومسار التقرير ومعرّف الرحلة بعد الانتهاء من كتابة الملف.</p></div>
+  </details>
+</div>
+<p class="where">PowerShell</p><pre dir="ltr" class="command"><code>Start-Process $r.dashboard_url
+$r | Format-List started_utc, queue_ready, observed_http_5xx, delivered_alerts, recovered_alerts, order_id, correlation_id, smtp_copies_for_order, secret_probe
+$r.trace | Format-Table time, service, message, correlation_id -Wrap</code></pre>
+
+  </div>
+</section>
+<section class="quiz" id="questions">
+  <h2>أسئلة الأستاذة</h2>
+  <p>جاوب بصوتك أولاً، ثم افتح السؤال وقارن جوابك.</p>
+  <details class="question"><summary>ليش شغّلت monitoring-only أولاً؟ <span class="where">· متوسط</span></summary><p>للتأكد أن واجهتي Grafana وPrometheus جاهزتان، ومصدرَي الجمع يعملان، واللوحة وقاعدتا التنبيه محمّلة قبل إحداث العطل.</p></details>
+  <details class="question"><summary>من وين تطلع مشاهد جولة قديمة بعد وقت العرض؟ <span class="where">· متوسط</span></summary><p>افتح dashboard_url من التقرير لاستخدام نفس القياس الزمني، واعرض اللقطة المحفوظة وأثر الطلب بصيغة JSON.</p></details>
+  <details class="question"><summary>أي أمر تري فيه التنبيه الحي؟ <span class="where">· متوسط</span></summary><p>docker compose عبر compose.sh logs --no-color -f --tail=0 http-metrics يعرض سطر استقبال firing وresolved فور كتابتهما.</p></details>
+  <details class="question"><summary>كيف تضمن أن التوقف يخص المعمل الصحيح؟ <span class="where">· صعب</span></summary><p>يتحقق السكربت من تسميات مشروع Compose والخدمة ومن العدد المقرر، ويطابق منفذ البوابة المحلي 8016، ويستعمل معرفات الحاويات المحددة فقط.</p></details>
+  <details class="question"><summary>ليش أخذت خط أساس بعد التسعة؟ كيف تربط إجمالي العميل مع كل نسخة؟ <span class="where">· صعب</span></summary><p>ينتظر حتى تسجل العينات ردود الإحماء الثلاثية. بعد الحمل يطرح لكل عنوان خط الأساس، ويقارن استجابة العميل المعتمدة على upstream مع زيادة عداد HTTP 200 للعنوان نفسه.</p></details>
+  <details class="question"><summary>لو ظهر في تقرير قديم PASS والجولة الجديدة فشلت. كيف تفضحها؟ <span class="where">· صعب</span></summary><p>يشترط ظهور PASS في الطرفية نفسها، ويقارن started_utc وUUID بالتجربة الحالية. السكربت يحفظ الملف فقط بعد نجاح كل الشروط.</p></details>
+  <details class="question"><summary>لماذا لا توقف Nginx مع API؟ <span class="where">· صعب</span></summary><p>حتى تبقى نقطة القياس قادرة على إنتاج 5xx من جهة العميل وترصدها. إيقاف Nginx يحوّل التجربة إلى غياب البوابة، بدلاً من عطل خلفها يظهر في عداد HTTP.</p></details>
+  <details class="question"><summary>شو الفرق بين إثبات وصول التنبيه ووجود rule؟ <span class="where">· صعب</span></summary><p>وجود القاعدة يثبت التهيئة. وصول التنبيه يتطلب زيادة عداد استقبال Webhook جديد وسطر firing، ثم زيادة resolved بعد إعادة الخدمة.</p></details>
+  <details class="question"><summary>كيف تثبت أن عامل البريد أتمّ الطلب الصحيح إذا ظهر أكثر من Order email processed؟ <span class="where">· صعب</span></summary><p>يصفّي السجل بوقت الجولة وCorrelation ID، ويشترط نفس Event ID ورقم الطلب عند الناشر والعامل، ثم يطابق موضوع الرسالة مع رقم الطلب في Mailpit.</p></details>
+  <details class="question"><summary>إذا انهارت خطوة من المتابعة أثناء توقف الخدمات، من يعيدها وكيف تتحقق؟ <span class="where">· صعب</span></summary><p>كتل finally تطلب تشغيل العمال أو API عند مغادرة كل تجربة. يختبر السكربت عودة HTTP 200، وتتحقق عملياً من الحاويات عبر Compose ps ومن إشعار resolved بعد تصريف الحمل السابق.</p></details>
+</section>
+<footer>
+  <a href="req6-interview-guide.html">الدليل الموحّد للمقابلة</a> · <a href="explanations-ar/req6-point-05-live-proof.html">الشرح التفصيلي لهذه النقطة</a>
+</footer>
+</main>
+</body>
+</html>

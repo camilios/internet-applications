@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل المقابلة · التنبيهات من شرط Grafana إلى وصول Webhook</title>
+<style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f;
+      --text: #e7ecf3; --muted: #8b9bb4; --accent: #3b82f6;
+      --green: #22c55e; --orange: #f59e0b; --red: #ef4444;
+      --code: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI","Tahoma","Arial",sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; padding: 1.5rem 1rem 4rem; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.55rem; color: #fff; margin-bottom: .35rem; }
+    header p { color: var(--muted); font-size: .95rem; }
+    .timeline { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: 1rem; }
+    .timeline span { background: var(--card); border: 1px solid var(--border); padding: .25rem .65rem; border-radius: 999px; font-size: .78rem; color: var(--muted); }
+    .timeline span.on { color: var(--accent); border-color: var(--accent); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.35rem; margin-bottom: 1.2rem; }
+    section h2 { font-size: 1.15rem; color: #fff; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .time { background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; border-radius: 6px; }
+    .say { background: rgba(34,197,94,.1); border-right: 3px solid var(--green); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .94rem; }
+    .show { background: rgba(59,130,246,.1); border-right: 3px solid var(--accent); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .ask { background: rgba(245,158,11,.1); border-right: 3px solid var(--orange); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    .warn { background: rgba(239,68,68,.1); border-right: 3px solid var(--red); padding: .75rem .9rem; border-radius: 0 8px 8px 0; margin: .7rem 0; font-size: .92rem; }
+    pre { direction: ltr; text-align: left; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; line-height: 1.5; margin: .6rem 0; }
+    .ic { font-family: monospace; background: var(--code); padding: .08rem .3rem; border-radius: 3px; font-size: .84em; direction: ltr; display: inline-block; }
+    ul, ol { padding-right: 1.25rem; margin: .5rem 0 .7rem; }
+    li { margin-bottom: .35rem; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+    .toc h3 { color: var(--orange); margin-bottom: .5rem; font-size: 1rem; }
+    .toc ol { padding-right: 1.2rem; font-size: .9rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border: 1px solid var(--border); padding: .45rem .6rem; text-align: right; }
+    th { background: rgba(255,255,255,.04); color: var(--muted); }
+    .min { color: var(--orange); font-weight: 700; }
+    .question { margin:.45rem 0; border:1px solid var(--border); border-radius:7px; padding:.45rem .75rem }
+    .question summary, .prep summary { cursor:pointer; font-weight:600; color:#f8c577 }
+    .question p { margin:.55rem 0 .15rem } .where { color:#b8c9df; font-size:.86rem; overflow-wrap:anywhere }
+    .pace { color:#b8c9df; font-size:.9rem; margin:.2rem 0 .8rem }
+    .prep { margin:1rem 0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem }
+    .wrap { overflow-wrap:anywhere } pre { direction:ltr; text-align:left; overflow:auto; unicode-bidi:isolate }
+    .wrap a { color:#8ac1ff } .quiz h3 { margin:1rem 0 .4rem } :focus-visible { outline:2px solid #f8c577 }
+    
+    .timeline a { text-decoration:none }
+    .timeline a span { display:inline-block }
+    h3 { margin:.6rem 0 .4rem }
+    .where { margin-top:.8rem }
+    .phase-link { scroll-margin-block-start:1rem }
+    .details-lines { margin:.35rem 0 .75rem }
+    .details-lines summary { cursor:pointer; color:#b8c9df; font-size:.88rem }
+    .line-block { padding:.35rem .15rem; border-bottom:1px solid var(--border) }
+    .line-block pre { margin:.2rem 0 }
+    .line-note { font-size:.86rem }
+    .line-prefix { font:600 .85rem Consolas, monospace; color:#a0dfad }
+    .link-row { margin-top:.6rem }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>التنبيهات من شرط Grafana إلى وصول Webhook</h1>
+  <p>المتطلب السادس · ٣ دقائق</p>
+  <p>اعرض متى تتحقق كل قاعدة، ثم أين يظهر دليل وصول إشعار جديد وإشعار التعافي.</p>
+  <div class="timeline">
+    <a href="#part-1"><span class="on"><bdi>0:00–0:55</bdi> · قاعدة تراكم طابور البريد</span></a>
+    <a href="#part-2"><span class="on"><bdi>0:55–1:55</bdi> · قاعدة ارتفاع أخطاء الخادم</span></a>
+    <a href="#part-3"><span class="on"><bdi>1:55–3:00</bdi> · وصول الإشعار والتعافي</span></a>
+  </div>
+</header>
+<details class="prep" open>
+  <summary>قبل المقابلة · جهّز العرض</summary>
+  <p>قبل بدء الجولة افتح قائمة قواعد Grafana وشغّل متابعة سجل المصدّر من Ubuntu. خلّي السجل بجانب اللوحة لتظهر firing وresolved مع اسم القاعدة.</p>
+  <p class="link-row"><a href="req6-demo-commands-ar.html#req6">أوامر التشغيل والعرض</a> · <a href="req6-second-laptop-ar.html">التجهيز على اللابتوب الثاني</a></p>
+  <p class="link-row"><a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a> · <a href="http://127.0.0.1:3006/alerting/list">قواعد التنبيه</a></p>
+<p class="where">Ubuntu</p><pre dir="ltr" class="command"><code>bash ops/req6/compose.sh logs -f --tail=0 http-metrics</code></pre>
+</details>
+<nav class="toc" aria-label="خريطة الدقائق">
+  <h3>خريطة الدقائق</h3>
+  <ol>
+    <li><a href="#part-1"><bdi>0:00–0:55</bdi> · قاعدة تراكم طابور البريد</a></li>
+    <li><a href="#part-2"><bdi>0:55–1:55</bdi> · قاعدة ارتفاع أخطاء الخادم</a></li>
+    <li><a href="#part-3"><bdi>1:55–3:00</bdi> · وصول الإشعار والتعافي</a></li>
+    <li><a href="#questions">أسئلة المقابلة</a></li>
+  </ol>
+</nav>
+<details class="prep" id="report"><summary>اقرأ تقرير الجولة بعد ظهور PASS</summary><p>من PowerShell بجذر المشروع اقرأ الملف الذي طبع الاختبار مساره. يستخدم هذا الأمر ACCEPTANCE_REPORT_DIR إن ضبطته، أو مسار التقرير المعتاد داخل docs.</p><p class="where">PowerShell</p><pre dir="ltr" class="command"><code>$reportPath = if ($env:ACCEPTANCE_REPORT_DIR) {
+    Join-Path $env:ACCEPTANCE_REPORT_DIR &#x27;req6-evidence.json&#x27;
+} else {
+    &#x27;.\docs\req6-evidence.json&#x27;
+}
+$r = Get-Content -Raw -LiteralPath $reportPath | ConvertFrom-Json</code></pre></details>
+<section class="phase-link" id="part-1">
+  <h2><span class="time"><bdi>0:00–0:55</bdi></span> قاعدة تراكم طابور البريد</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«أول تنبيه يقيس الرسائل الجاهزة في orders.email. الحد أكبر من أربعة، أي خمس رسائل على الأقل. الاختبار يوقف عمّال البريد الثلاثة ويبقي الشراء شغّالاً حتى تتراكم ست رسائل جاهزة على الأقل.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>افتح رسم Email messages waiting واعرض اسم OrderEmailQueueHigh. في الكود حدّد الاستعلام والحد. أشر إلى أن عتبة القاعدة خمس رسائل بينما الاختبار ينتظر ستاً على الأقل.</p>
+<div class="source-block" data-source="ops/req6/grafana/provisioning/alerting/rules.yaml" data-first="24" data-last="24">
+  <p class="where"><a href="../ops/req6/grafana/provisioning/alerting/rules.yaml"><bdi>ops/req6/grafana/provisioning/alerting/rules.yaml</bdi></a> · الأسطر <bdi>24</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>                &quot;expr&quot;: &quot;sum(rabbitmq_queue_messages_ready{queue=\&quot;orders.email\&quot;})&quot;,</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="24"><pre dir="ltr"><code>                &quot;expr&quot;: &quot;sum(rabbitmq_queue_messages_ready{queue=\&quot;orders.email\&quot;})&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 24 -</bdi> يقرأ عدد الرسائل الجاهزة لطابور orders.email ويجمع السلاسل إلى عدد واحد.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/grafana/provisioning/alerting/rules.yaml" data-first="62" data-last="66">
+  <p class="where"><a href="../ops/req6/grafana/provisioning/alerting/rules.yaml"><bdi>ops/req6/grafana/provisioning/alerting/rules.yaml</bdi></a> · الأسطر <bdi>62–66</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>                    &quot;evaluator&quot;: {
+                      &quot;type&quot;: &quot;gt&quot;,
+                      &quot;params&quot;: [
+                        4
+                      ]</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="62"><pre dir="ltr"><code>                    &quot;evaluator&quot;: {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 62 -</bdi> يختار المقارنة والقيمة الحدّية في B.</p></div>
+    <div class="line-block" data-line="63"><pre dir="ltr"><code>                      &quot;type&quot;: &quot;gt&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 63 -</bdi> يختار أكبر من بصورة صارمة. مساواة الحد لا تكفي.</p></div>
+    <div class="line-block" data-line="64"><pre dir="ltr"><code>                      &quot;params&quot;: [</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 64 -</bdi> يضع معاملات العنصر الحالي، مثل معرّف الفحص أو قيمة العتبة.</p></div>
+    <div class="line-block" data-line="65"><pre dir="ltr"><code>                        4</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 65 -</bdi> قيمة المقارنة ٤. مع gt يجب أن تكون الرسائل الجاهزة خمساً فأكثر.</p></div>
+    <div class="line-block" data-line="66"><pre dir="ltr"><code>                      ]</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 66 -</bdi> ينهي هذه الكتلة أو الوسيط عند مستوى التداخل الظاهر.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-2">
+  <h2><span class="time"><bdi>0:55–1:55</bdi></span> قاعدة ارتفاع أخطاء الخادم</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«الثاني يحسب نسبة 5xx من طلبات الدقيقة الأخيرة. نحتاج ثلاث أخطاء خادم على الأقل ونسبة تتجاوز ٥٪. التقييم يحصل كل عشر ثوانٍ، ولكل قاعدة فترة انتظار عشر ثوانٍ يستمر فيها الشرط قبل الإطلاق.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>عند إيقاف نسخ API الثلاث اعرض ارتفاع أخطاء 5xx في رسم HTTP errors per minute. بقيت Nginx عاملة لتصدر فعلياً استجابات خطأ يراها العميل. عند عودة 200 ممكن أن يبقى الشرط محقّقاً بعض الوقت بسبب نافذة الدقيقة.</p>
+<div class="source-block" data-source="ops/req6/grafana/provisioning/alerting/rules.yaml" data-first="100" data-last="100">
+  <p class="where"><a href="../ops/req6/grafana/provisioning/alerting/rules.yaml"><bdi>ops/req6/grafana/provisioning/alerting/rules.yaml</bdi></a> · الأسطر <bdi>100</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>                &quot;expr&quot;: &quot;(100 * sum(increase(order_http_requests_total{status=~\&quot;5..\&quot;}[1m])) / clamp_min(sum(increase(order_http_requests_total[1m])), 1)) and (sum(increase(order_http_requests_total{status=~\&quot;5..\&quot;}[1m])) &gt;= 3)&quot;,</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="100"><pre dir="ltr"><code>                &quot;expr&quot;: &quot;(100 * sum(increase(order_http_requests_total{status=~\&quot;5..\&quot;}[1m])) / clamp_min(sum(increase(order_http_requests_total[1m])), 1)) and (sum(increase(order_http_requests_total{status=~\&quot;5..\&quot;}[1m])) &gt;= 3)&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 100 -</bdi> يقسم زيادة 5xx على زيادة الردود في الدقيقة ويضربها بمئة، ثم يصفّي النتيجة إذا كان تقدير عدد الأخطاء دون ٣.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/grafana/provisioning/alerting/rules.yaml" data-first="138" data-last="142">
+  <p class="where"><a href="../ops/req6/grafana/provisioning/alerting/rules.yaml"><bdi>ops/req6/grafana/provisioning/alerting/rules.yaml</bdi></a> · الأسطر <bdi>138–142</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>                    &quot;evaluator&quot;: {
+                      &quot;type&quot;: &quot;gt&quot;,
+                      &quot;params&quot;: [
+                        5
+                      ]</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="138"><pre dir="ltr"><code>                    &quot;evaluator&quot;: {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 138 -</bdi> يختار المقارنة والقيمة الحدّية في B.</p></div>
+    <div class="line-block" data-line="139"><pre dir="ltr"><code>                      &quot;type&quot;: &quot;gt&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 139 -</bdi> يختار أكبر من بصورة صارمة. مساواة الحد لا تكفي.</p></div>
+    <div class="line-block" data-line="140"><pre dir="ltr"><code>                      &quot;params&quot;: [</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 140 -</bdi> يضع معاملات العنصر الحالي، مثل معرّف الفحص أو قيمة العتبة.</p></div>
+    <div class="line-block" data-line="141"><pre dir="ltr"><code>                        5</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 141 -</bdi> قيمة المقارنة ٥٪. مع gt يجب تجاوز النسبة، بعد تحقق شرط العدد في A.</p></div>
+    <div class="line-block" data-line="142"><pre dir="ltr"><code>                      ]</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 142 -</bdi> ينهي هذه الكتلة أو الوسيط عند مستوى التداخل الظاهر.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/grafana/provisioning/alerting/rules.yaml" data-first="154" data-last="154">
+  <p class="where"><a href="../ops/req6/grafana/provisioning/alerting/rules.yaml"><bdi>ops/req6/grafana/provisioning/alerting/rules.yaml</bdi></a> · الأسطر <bdi>154</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>          &quot;for&quot;: &quot;10s&quot;,</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="154"><pre dir="ltr"><code>          &quot;for&quot;: &quot;10s&quot;,</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 154 -</bdi> يؤخر الإطلاق عشر ثوانٍ من تحقق الشرط أثناء التقييم.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="phase-link" id="part-3">
+  <h2><span class="time"><bdi>1:55–3:00</bdi></span> وصول الإشعار والتعافي</h2>
+  <div class="say">
+    <strong>قل حرفياً</strong>
+    <p>«Grafana ترسل إشعارها إلى http-metrics. المستقبل يزيد عداداً حسب اسم القاعدة والحالة ويكتب سطراً في السجل. الاختبار يقارن بقيمة العداد قبل التجربة حتى يثبت وصول firing جديد. بالآخر ينتظر resolved للقاعدتين.»</p>
+  </div>
+  <div class="show">
+    <strong>فرجي الأستاذة</strong>
+    <p>ابحث عن Alert notification مع firing، ثم resolved. إذا تأخر الإشعار تابع الرسم وحالة القاعدة. التوقيت يتأثر بسحب Prometheus ودورة Grafana وسياسة تجميع الإشعارات.</p>
+<div class="source-block" data-source="ops/req6/grafana/provisioning/alerting/contact.yml" data-first="8" data-last="9">
+  <p class="where"><a href="../ops/req6/grafana/provisioning/alerting/contact.yml"><bdi>ops/req6/grafana/provisioning/alerting/contact.yml</bdi></a> · الأسطر <bdi>8–9</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>        settings: {url: &#x27;http://http-metrics:9108/notifications&#x27;, httpMethod: POST}
+        disableResolveMessage: false</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="8"><pre dir="ltr"><code>        settings: {url: &#x27;http://http-metrics:9108/notifications&#x27;, httpMethod: POST}</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 8 -</bdi> يرسل POST إلى مسار /notifications في المجمّع المتاح على شبكة Docker.</p></div>
+    <div class="line-block" data-line="9"><pre dir="ltr"><code>        disableResolveMessage: false</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 9 -</bdi> يسمح بإرسال إشعار التعافي عند زوال الحالة.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/http-metrics.mjs" data-first="68" data-last="72">
+  <p class="where"><a href="../ops/req6/http-metrics.mjs"><bdi>ops/req6/http-metrics.mjs</bdi></a> · الأسطر <bdi>68–72</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>      const name = alert.labels?.alertname
+      if (!alertNames.has(name) || ![&#x27;firing&#x27;, &#x27;resolved&#x27;].includes(alert.status)) continue
+      const labels = &#x27;alert=&quot;&#x27; + name + &#x27;&quot;,status=&quot;&#x27; + alert.status + &#x27;&quot;&#x27;
+      notifications.set(labels, (notifications.get(labels) ?? 0) + 1)
+      console.log(JSON.stringify({time: new Date().toISOString(), message: &#x27;Alert notification&#x27;, alert: name, status: alert.status}))</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="68"><pre dir="ltr"><code>      const name = alert.labels?.alertname</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 68 -</bdi> يستعمل alertname من كائن labels إذا كان موجوداً.</p></div>
+    <div class="line-block" data-line="69"><pre dir="ltr"><code>      if (!alertNames.has(name) || ![&#x27;firing&#x27;, &#x27;resolved&#x27;].includes(alert.status)) continue</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 69 -</bdi> يتجاوز اسماً خارج القائمة أو حالة خارج firing وresolved.</p></div>
+    <div class="line-block" data-line="70"><pre dir="ltr"><code>      const labels = &#x27;alert=&quot;&#x27; + name + &#x27;&quot;,status=&quot;&#x27; + alert.status + &#x27;&quot;&#x27;</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 70 -</bdi> يبني تسميتي العداد من القيم التي سبق فحصها.</p></div>
+    <div class="line-block" data-line="71"><pre dir="ltr"><code>      notifications.set(labels, (notifications.get(labels) ?? 0) + 1)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 71 -</bdi> يزيد عدد مرات الاستلام لهذا الزوج تحديداً.</p></div>
+    <div class="line-block" data-line="72"><pre dir="ltr"><code>      console.log(JSON.stringify({time: new Date().toISOString(), message: &#x27;Alert notification&#x27;, alert: name, status: alert.status}))</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 72 -</bdi> يكتب سطر JSON بالوقت والاسم والحالة بعد المعالجة، وهو الذي يظهر في Docker logs.</p></div>
+  </details>
+</div>
+<div class="source-block" data-source="ops/req6/verify.ts" data-first="179" data-last="183">
+  <p class="where"><a href="../ops/req6/verify.ts"><bdi>ops/req6/verify.ts</bdi></a> · الأسطر <bdi>179–183</bdi></p>
+  <pre dir="ltr" class="source-preview"><code>    queueReady = Number(ready.value[1])
+    await until(async () =&gt; await notified(QUEUE_ALERT, &quot;firing&quot;) &gt; queueFiring, 120, &quot;Queue alert not delivered&quot;)
+    console.log(&quot;Queue alert delivered; ready messages:&quot;, queueReady)
+  } finally {
+    await docker([&quot;start&quot;, ...workerIds])</code></pre>
+  <details class="details-lines"><summary>شرح المقطع سطراً بسطر</summary>
+    <div class="line-block" data-line="179"><pre dir="ltr"><code>    queueReady = Number(ready.value[1])</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 179 -</bdi> خزّن العدد الذي رصدناه فعلاً. في جولتك كانت القيمة 6.</p></div>
+    <div class="line-block" data-line="180"><pre dir="ltr"><code>    await until(async () =&gt; await notified(QUEUE_ALERT, &quot;firing&quot;) &gt; queueFiring, 120, &quot;Queue alert not delivered&quot;)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 180 -</bdi> انتظر زيادة عداد إشعارات الإطلاق مقارنة بالقراءة الأولى. هذه الزيادة تثبت وصول webhook جديد أثناء الجولة.</p></div>
+    <div class="line-block" data-line="181"><pre dir="ltr"><code>    console.log(&quot;Queue alert delivered; ready messages:&quot;, queueReady)</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 181 -</bdi> اطبع النتيجة بعدما تحقق الشرطان: رصد التراكم ووصول التنبيه.</p></div>
+    <div class="line-block" data-line="182"><pre dir="ltr"><code>  } finally {</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 182 -</bdi> سواء نجح فحص الطابور أو رمى خطأ، انتقل إلى محاولة استرجاع العمال.</p></div>
+    <div class="line-block" data-line="183"><pre dir="ltr"><code>    await docker([&quot;start&quot;, ...workerIds])</code></pre><p class="line-note"><bdi dir="ltr" class="line-prefix">// 183 -</bdi> أعد تشغيل نفس حاويات العمال التي أوقفتها ليبدأ استهلاك الرسائل.</p></div>
+  </details>
+</div>
+
+
+  </div>
+</section>
+<section class="quiz" id="questions">
+  <h2>أسئلة الأستاذة</h2>
+  <p>جاوب بصوتك أولاً، ثم افتح السؤال وقارن جوابك.</p>
+  <details class="question"><summary>متى يبدأ تنبيه الطابور؟ <span class="where">· متوسط</span></summary><p>عندما يتجاوز العدد الجاهز ٤، أي خمس رسائل على الأقل، ويظل الشرط محققاً خلال فترة الانتظار ١٠ ثوانٍ من التقييم.</p></details>
+  <details class="question"><summary>أين يُحدد المستقبل وكيف تبين أنه استقبل؟ <span class="where">· متوسط</span></summary><p>contact.yml يربط سياسة الإرسال بوجهة Webhook. أظهر JSON في سجل http-metrics وزيادة order_alert_notifications_total عند نفس الاسم والحالة.</p></details>
+  <details class="question"><summary>أيهما أوقف لتراكم العمل وأيهما يتوقف لظهور 5xx؟ <span class="where">· متوسط</span></summary><p>أوقف مستهلكي البريد لتراكم الرسائل مع بقاء الشراء. أوقف API وأترك البوابة والمراقبة لتظهر ردود 5xx.</p></details>
+  <details class="question"><summary>إذا عندك ٣ أخطاء من ٦٠، هل يطلع التنبيه؟ و٣ من ٥٩؟ <span class="where">· صعب</span></summary><p>٣ من ٦٠ تساوي ٥٪ بالضبط فلا تحقق gt. ٣ من ٥٩ تتجاوز ٥٪ وتحقق حد العدد إذا استمر الشرط خلال التقييم. السؤال يفترض أن قيم increase لهذه النافذة هي الأعداد المعطاة.</p></details>
+  <details class="question"><summary>ماذا تُرجع and في الاستعلام؟ ليش بتستخدم B بعد A؟ <span class="where">· صعب</span></summary><p>and يصفي السلسلة اليسرى حسب وجود نتيجة مطابقة في اليمين ويحافظ على القيمة اليسرى التي تمثل النسبة. B تقارن النسبة المتبقية بالحد الصريح.</p></details>
+  <details class="question"><summary>ظهرت Alerting لكن لا يوجد سطر firing عند المستقبل. كيف تعزل العطل؟ <span class="where">· صعب</span></summary><p>تحقق من Notification policy واسم الجهة وتوقيت التجميع، ثم استجابة POST للمسار الصحيح وسجل http-metrics. افحص المقياس بعد دورة السحب، لأن التقييم وإرسال webhook وجمع العداد مراحل مستقلة.</p></details>
+  <details class="question"><summary>ما الفرق بين 5s و10s للتقييم و10s لـfor و2s؟ <span class="where">· صعب</span></summary><p>الأولى فترة سحب Prometheus. الثانية موعد إعادة حساب القاعدة، والثالثة مدة ثبات الشرط قبل إطلاقه، والرابعة انتظار سياسة الإرسال لمجموعة جديدة.</p></details>
+  <details class="question"><summary>إذا صار RabbitMQ unreachable، هل قاعدة تراكم البريد تكفي لاكتشافه؟ <span class="where">· صعب</span></summary><p>القاعدة تختبر حجم الرسائل المتاح لها. noDataState OK تعني أن غياب العينة لا يُعامل كتجاوز للحجم، وفشل الاستعلام قد يكون Error. اكتشاف غياب المصدر يحتاج قاعدة مستقلة على up أو غياب البيانات.</p></details>
+  <details class="question"><summary>الباك عاد لـ200 لكن تنبيه الأخطاء ما اختفى فوراً. اشرح السبب. <span class="where">· صعب</span></summary><p>آخر دقيقة قد تظل تحتوي 5xx كافية لبلوغ الشرط. بعد زوال الشرط ينتقل التنبيه للحالة الطبيعية وتطبق سياسة الإشعار توقيت إرسال resolved.</p></details>
+  <details class="question"><summary>كيف تمنع اختبارك من اعتبار إشعار الأمس إثباتاً لهذه الجولة؟ <span class="where">· صعب</span></summary><p>يسجل العداد قبل الإيقاف، وينتظر أن تزيد القيمة لكل اسم وحالة. يكرر المقارنة لحالة resolved بعد التشغيل.</p></details>
+</section>
+<footer>
+  <a href="req6-interview-guide.html">الدليل الموحّد للمقابلة</a> · <a href="explanations-ar/req6-point-02-alerts.html">الشرح التفصيلي لهذه النقطة</a>
+</footer>
+</main>
+</body>
+</html>
