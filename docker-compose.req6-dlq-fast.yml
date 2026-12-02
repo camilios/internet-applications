@@ -1,0 +1,20 @@
+# Append this file after docker-compose.req6-dlq.yml on every Compose command in the fast demo.
+# Start new demo orders after switching the broker, publisher and workers together.
+x-fast-retries: &fast-retries
+  RABBITMQ_MAX_ATTEMPTS: "5"
+  RABBITMQ_RETRY_DELAYS: "5,5,10,10"
+
+services:
+  rabbitmq:
+    # Queue TTLs are set at declaration. Use a separate store for the fast queues.
+    volumes:
+      - broker_data_dlq_fast:/var/lib/rabbitmq
+  api:
+    environment: *fast-retries
+  outbox-publisher:
+    environment: *fast-retries
+  email-worker:
+    environment: *fast-retries
+
+volumes:
+  broker_data_dlq_fast: {}
