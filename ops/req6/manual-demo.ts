@@ -53,16 +53,21 @@ async function readHttp(url: string) {
 }
 
 async function readMetrics() {
-  const query = 'up{job=~"gateway|rabbitmq"} or rabbitmq_queue_messages_ready{queue="orders.email"}'
+  const query = 'up{job=~"gateway|rabbitmq"} or rabbitmq_queue_messages_ready{queue=~"orders[.]email|orders[.]email[.]dlq"}'
   const endpoint = PROMETHEUS + "/api/v1/query?" + new URLSearchParams({ query })
   try {
     const { data } = await getJson<{ data: { result: { metric: { job?: string; queue?: string }; value: [number, string] }[] } }>(endpoint, 3_000)
     const targets = Object.fromEntries(data.result.filter(({ metric }) => !metric.queue)
       .map(({ metric, value }) => [metric.job, Number(value[1])]))
-    const queue = data.result.find(({ metric }) => metric.queue === "orders.email")
-    return { prometheus: "reachable", targets, email_queue_ready: targets.rabbitmq === 1 && queue ? Number(queue.value[1]) : null }
+    const emailQueue = data.result.find(({ metric }) => metric.queue === "orders.email")
+    const dlq = data.result.find(({ metric }) => metric.queue === "orders.email.dlq")
+    return {
+      prometheus: "reachable", targets,
+      email_queue_ready: targets.rabbitmq === 1 && emailQueue ? Number(emailQueue.value[1]) : null,
+      email_dlq_ready: targets.rabbitmq === 1 && dlq ? Number(dlq.value[1]) : null,
+    }
   } catch {
-    return { prometheus: "unreachable", targets: null, email_queue_ready: null }
+    return { prometheus: "unreachable", targets: null, email_queue_ready: null, email_dlq_ready: null }
   }
 }
 

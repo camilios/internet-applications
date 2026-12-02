@@ -20,4 +20,8 @@ if [[ ${1:-} == --local-sources ]]; then
   fi
   files+=(-f ops/req6/local-sources.yml)
 fi
+if [[ ${1:-} == --dlq-demo ]]; then
+  shift
+  files+=(-f docker-compose.req6-dlq.yml)
+fi
 exec docker compose -p ecommerce-req6 "${files[@]}" "$@"

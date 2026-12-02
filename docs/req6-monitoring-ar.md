@@ -57,7 +57,7 @@ node ops/req6/manual-demo.ts
 
 عند ظهور `READY` يبدأ إرسال ٥٠٠ طلب على دفعات من عشرة، وبين الدفعات ثانيتان. اختَر لحظة التعطيل من الطرفية الثانية أثناء إرسال الدفعات. يستغرق الإرسال نحو ١٠٠ ثانية على الأقل بحسب زمن الردود. سطر مثل `OBSERVED [160/500]` يبيّن كم محاولة اكتملت عندما رصد السكربت تغيّر حالة الحاوية. بعد الـ٥٠٠ يستمر الفحص إلى أن تكتب `finish` أو تضغط Enter.
 
-يعرض الاختبار عدد الاستجابات لكل حالة، وعناوين النسخ التي ردّت بنجاح، وحالات حاويات المعمل، وقياس الرسائل الجاهزة عند توفر Prometheus وRabbitMQ. سطر `ALERT` يعرض إشعاراً قرأه من سجل مستقبل Webhook خلال الجولة. النتيجة تُحفظ في `docs/req6-manual-evidence.json`، أو في مجلد `ACCEPTANCE_REPORT_DIR` إذا حددته.
+يعرض الاختبار عدد الاستجابات لكل حالة، وعناوين النسخ التي ردّت بنجاح، وحالات حاويات المعمل. عند توفر Prometheus وRabbitMQ، يعرض `email_queue_ready` عدد الرسائل الجاهزة في الطابور الرئيسي، ويعرض `email_dlq_ready` عدد الرسائل الجاهزة في طابور الرسائل الفاشلة. سطر `ALERT` يعرض إشعاراً قرأه من سجل مستقبل Webhook خلال الجولة. النتيجة تُحفظ في `docs/req6-manual-evidence.json`، أو في مجلد `ACCEPTANCE_REPORT_DIR` إذا حددته.
 
 من طرفية Ubuntu ثانية استعرض أسماء الخدمات والحاويات. في المثال نعطّل عمّال البريد فوراً بإشارة `SIGKILL`. استبدل `email-worker` باسم الخدمة التي تختارها الأستاذة. [توثيق Docker Compose](https://docs.docker.com/reference/cli/docker/compose/kill/)
 
@@ -70,6 +70,41 @@ bash ops/req6/compose.sh kill -s SIGKILL email-worker
 
 ```bash
 bash ops/req6/compose.sh start email-worker
+```
+
+### عرض طابور الرسائل الفاشلة في Grafana
+
+١. بعد تشغيل المتطلب السادس، نفّذ في طرفية Ubuntu الأوامر التالية. استخدم `--local-sources` كما في المثال إذا كنت تقلع بالصور الجاهزة. احذف هذا الخيار إذا كنت تقلع بالصور المبنية للمتطلب السادس.
+
+```bash
+cd /mnt/e/Projects/internet-applications
+bash ops/req6/compose.sh restart grafana
+env -u REQ6_DEMO_MAIL_PASSWORD bash ops/req6/compose.sh --local-sources --dlq-demo up -d --no-deps --no-build --pull never --wait mailpit email-worker
+```
+
+٢. افتح Grafana في آخر ١٥ دقيقة بتحديث كل خمس ثوانٍ، وسجّل القيمة الحالية في **Failed emails in DLQ**. شغّل السكربت في PowerShell من جذر المشروع، وانتظر `READY`. اكتب `orders` واضغط Enter. بعد ظهور ردود `201` انتظر أن تظهر رسائل هذه الدفعة في Mailpit. هذه قراءة مرجعية بكلمة المرور المحلية الصحيحة. [لوحة Grafana](http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&to=now&refresh=5s) · [صندوق Mailpit](http://127.0.0.1:8026)
+
+```powershell
+$env:ACCEPTANCE_REPORT_DIR = Join-Path $env:TEMP ('req6-dlq-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+node ops/req6/manual-demo.ts
+```
+
+٣. اترك السكربت شغّالاً. في Ubuntu أعد إنشاء عمال البريد بكلمة مرور محلية خاطئة، ثم اكتب `orders` مرة ثانية في PowerShell بعد نجاح الأمر. تأكّد من ظهور `201` للطلبات الجديدة.
+
+```bash
+REQ6_DEMO_MAIL_PASSWORD=wrong-password bash ops/req6/compose.sh --local-sources --dlq-demo up -d --no-deps --no-build --pull never --wait email-worker
+```
+
+٤. تابع سجل العامل في Ubuntu. بإعدادات المحاولات الافتراضية، يصير الانتقال إلى DLQ عند فشل المحاولة الخامسة، بعد نحو ٧ دقائق و٣٥ ثانية من الانتظار بالإضافة إلى زمن المعالجة. راقب `destination: dead_letter` في السجل، ثم صعود **Failed emails in DLQ** و`email_dlq_ready` عند وصول عيّنة Prometheus التالية. إذا أُنشئت ستة طلبات وفشلت رسائلها كلها، تتوقّع زيادة ستة رسائل فوق قيمة البداية.
+
+```bash
+bash ops/req6/compose.sh logs --since 10m --follow email-worker
+```
+
+٥. اضغط Ctrl+C في Ubuntu لإنهاء متابعة السجل، ثم أعد تشغيل وضع البريد المعتاد بإعادة إنشاء Mailpit والعمّال. اكتب `finish` في طرفية السكربت لحفظ التقرير. رسائل الاختبار تبقى في DLQ لتقدر تعرضها.
+
+```bash
+bash ops/req6/compose.sh --local-sources up -d --no-deps --no-build --pull never --wait mailpit email-worker
 ```
 
 | اختيار الأستاذة | ما تراقبه |

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كيف أشرح سكربت التجربة اليدوية؟ | المتطلب السادس</title>
+<style>
+:root{color-scheme:light;--text:#142f34;--muted:#486268;--line:#cbd9d6;--teal:#075c54;--wash:#edf6f1;--panel:#fff;--bg:#f7f8f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1.04rem/1.82 "Segoe UI",Tahoma,Arial,sans-serif}
+main{width:min(980px,94%);margin:2rem auto 4rem}header,section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(1.05rem,3.8vw,2.1rem);margin-block:1.1rem}
+header{border-top:5px solid var(--teal)}h1,h2,h3{line-height:1.4;margin:0 0 .75rem}h1{font-size:clamp(1.65rem,4vw,2.65rem)}h2{font-size:1.5rem}h3{font-size:1.11rem}p,blockquote{margin:.5rem 0}blockquote,.callout{background:var(--wash);padding:.8rem 1rem;border-inline-start:4px solid var(--teal);border-radius:5px}
+code,.label{font-family:Consolas,"Courier New",monospace;font-size:.92em;unicode-bidi:isolate}code[dir]{display:inline-block;direction:ltr;overflow-wrap:anywhere;max-width:100%;color:#0a544b}
+pre{margin:.7rem 0;padding:1rem;background:#112c33;color:#ecf6f7;overflow:auto;text-align:left;line-height:1.62;border-radius:8px;tab-size:2}
+pre code{font-size:.87rem}pre mark{background:#ffdf8a;color:#322a0e;border-radius:3px}nav{display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;margin-block:1rem 0}a{color:var(--teal);text-underline-offset:3px}
+li{margin-block:.45rem}ol{padding-inline-start:1.55rem}dl{margin:.45rem 0}dd{margin:0}dt{font-weight:650}
+.pair,.fun,.field{border-top:1px solid var(--line);padding:.8rem 0}.pair{display:grid;grid-template-columns:minmax(160px,35%) 1fr;gap:.8rem}.fun header{border:0;padding:0;margin:0;border-radius:0;background:transparent;display:flex;align-items:baseline;gap:.65rem;flex-wrap:wrap}.fun h3{margin:0}.lineno,small{font-size:.88rem;color:var(--muted)}
+.field h3{margin:0;display:inline}.field small{margin-inline-start:.6rem}summary{cursor:pointer;color:var(--teal);font-weight:650}details{margin:.8rem 0}
+@media(max-width:620px){main{margin-top:.7rem}.pair{grid-template-columns:1fr;gap:.1rem}}
+@media print{body{background:white;font-size:10pt}main{width:100%;margin:0}header,section{border:0;border-radius:0;padding:.4rem 0}nav{display:none}.fun,.pair,.field{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre mark{border-bottom:1px solid black}a{color:inherit}}
+</style></head>
+<body><main>
+<header><h1>كيف أشرح سكربت التجربة اليدوية؟</h1>
+<p>افتح <code dir="ltr">ops/req6/manual-demo.ts</code> في المقابلة. إذا سألتك الأستاذة «ليش شغّلته؟»، فيك تقول:</p>
+<blockquote>«أنا بشغّل هالملف حتى يكون في طلبات عم توصل وقت العطل. هو بيبعت الحمل وبيجمع القياسات، وأنا من تيرمنال تانية بوقف الخدمة اللي بتختاريها. بعدين بفرجيك شو صار عند المستخدم، وشو شاف Docker، وشو ظهر بالمراقبة. وهيك فينا نعرف مثلاً إذا النسختين الباقيتين خدموا الطلبات بعد ما وقّفنا الثالثة.»</blockquote>
+<pre dir="ltr"><code>node ops/req6/manual-demo.ts</code></pre>
+<nav aria-label="أقسام الدليل"><a href="#walk">شو بفرجيها بالملف؟</a><a href="#functions">وظيفة كل دالة</a><a href="#observed">لقطة من التجربة</a><a href="#keys">كل مفاتيح OBSERVED</a><a href="#containers">أسماء الحاويات وحالاتها</a></nav></header>
+<section id="walk"><h2>إذا عندك دقيقة والملف مفتوح</h2>
+<ol>
+<li>ابدأ عند <code dir="ltr">main()</code> ثم أرِها السطر <b>247</b>. هالسطر بيشغّل عمليتين بالتوازي. الأولى بتعمل حركة على التطبيق، والثانية بتراقب أثرها:
+<pre dir="ltr"><code>await Promise.all([sendTraffic(), watchServices()])</code></pre></li>
+<li>عند <code dir="ltr">sendTraffic()</code> في السطر <b>187</b> قلها «الـ500 هني فحوص <code dir="ltr">GET /up</code>. بهمني أعرف إذا البوابة بعدها عم ترد وأي نسخة خدمت الطلب. لما بدي أجرّب المستودع أو البريد، بكتب <code dir="ltr">orders</code> ليبعت ست محاولات إنشاء طلب عبر <code dir="ltr">POST /api/orders</code>.»</li>
+<li>عند <code dir="ltr">const snapshot</code> في السطر <b>230</b> قلها «هون بجمع نتيجة كل مصدر تحت اسم واضح. لما تتغيّر اللقطة بطبع <code dir="ltr">OBSERVED</code>. إذا بدّي أثبت وصول البريد، بطلع على رقم الطلب وعدد نسخه في Mailpit.»</li>
+</ol></section>
+<section id="functions"><h2>إذا أشارت إلى دالة وسألتك شو بتعمل</h2>
+<article class="fun"><header><h3><code dir="ltr">main()</code></h3><span class="lineno">السطر 106</span></header><p>«هون ببلّش جلسة مستقلة. بعطيها معرّف خاص، بجهّز الطلبات، وبشغّل إرسال الحمل ومراقبة الخدمات بنفس الوقت. هيك إذا وقّفت خدمة من التيرمنال الثانية بقدر أشوف أثرها وهي عم تشتغل.»</p></article>
+<article class="fun"><header><h3><code dir="ltr">prepareOrders(runId)</code></h3><span class="lineno">السطر 91</span></header><p>«هون بتأكّد إن البوابة وصندوق <code dir="ltr">Mailpit</code> على منافذ التجربة، وإن عمال البريد الثلاثة مهيّئين للإرسال عليه. بعدها بجهّز زبون ومنتج ورمز دخول وبضيف 60 قطعة للتجربة.» إذا فشل التحضير، بيكمل فحص الحمل والمراقبة وبيظهر سبب تعذّر تجربة إنشاء الطلبات.</p></article>
+<article class="fun"><header><h3><code dir="ltr">sendTraffic()</code></h3><span class="lineno">السطر 187</span></header><p>«هون بتولّد الحركة اللي رح جرّب العطل خلالها. ببعت 500 طلب <code dir="ltr">GET /up</code> على دفعات من 10 طلبات متوازية، وبترك ثانيتين بين الدفعات حتى أقدر أتدخّل بإيدي.» بعد الـ500 بيضل يفحص <code dir="ltr">/up</code>، وبينتظر نصف ثانية بعد كل فحص. هالفحوص إلها عدّاد مستقل اسمه <code dir="ltr">probes</code>.</p></article>
+<article class="fun"><header><h3><code dir="ltr">readHttp(url)</code></h3><span class="lineno">السطر 46</span></header><p>«هون بجرّب عنوان واحد. بسجّل كود الرد، وإذا رجع 200 بقرأ ترويسة <code dir="ltr">X-Req5-Upstream</code> إن وُجدت حتى أعرف مين خدم الطلب. إذا تعذّر الاتصال أو انتهت المهلة بيظهر <code dir="ltr">unreachable</code>.» مهلة هذا الفحص نحو ثلاث ثوانٍ.</p></article>
+<article class="fun"><header><h3><code dir="ltr">record(totals, result)</code></h3><span class="lineno">السطر 173</span></header><p>«هون بعدّ كل محاولة اكتملت، وبزيد عدّاد كود الاستجابة. وإذا عرفت عنوان النسخة بزيد عدّادها كمان. هيك بقدر أفرجيها كم طلب نجح وكيف توزّعت الطلبات.» الدالة نفسها بتحدّث <code dir="ltr">load</code> أثناء الحمل و<code dir="ltr">probes</code> بعده.</p></article>
+<article class="fun"><header><h3><code dir="ltr">watchServices()</code></h3><span class="lineno">السطر 213</span></header><p>«هون بيتكوّن سطر <code dir="ltr">OBSERVED</code>. بجمع حالات <code dir="ltr">Docker</code> وفحوص <code dir="ltr">Grafana</code> و<code dir="ltr">Mailpit</code> ومقاييس <code dir="ltr">Prometheus</code> وعدد الإيميلات. بطبع لقطة أول مرة، وبعدها بس إذا تغيّر محتواها.» بين دورة والتانية بينتظر أربع ثوانٍ بعد انتهاء الفحوص، فالتوقيت تقريبي. تغيّر عدّاد الحمل وحده ما بيطبع لقطة.</p></article>
+<article class="fun"><header><h3><code dir="ltr">serviceStates()</code></h3><span class="lineno">السطر 34</span></header><p>«هون بسأل <code dir="ltr">Docker</code> عن كل حاويات المشروع <code dir="ltr">ecommerce-req6</code>، حتى الحاويات المتوقفة. لكل حاوية بجيب اسمها وحالتها، وبضيف نتيجة فحص الصحة أو رمز الخروج إذا موجود.» من هون بتيجي القيم تحت <code dir="ltr">services</code>.</p></article>
+<article class="fun"><header><h3><code dir="ltr">readMetrics()</code></h3><span class="lineno">السطر 55</span></header><p>«هون بسأل <code dir="ltr">Prometheus</code> عن آخر نتيجة جمع للمقاييس من <code dir="ltr">gateway</code> و<code dir="ltr">rabbitmq</code>. بنفس الاستعلام بقرأ عدد الرسائل الجاهزة في طابور البريد <code dir="ltr">orders.email</code> وطابور الرسائل الفاشلة <code dir="ltr">orders.email.dlq</code>.»</p></article>
+<article class="fun"><header><h3><code dir="ltr">deliveredAlerts(id, since)</code></h3><span class="lineno">السطر 74</span></header><p>«هون بقرأ سجلات مستقبِل إشعارات <code dir="ltr">Grafana</code> داخل <code dir="ltr">http-metrics</code> من بداية الجلسة. بطلع وقت الإشعار واسمه وحالته <code dir="ltr">firing</code> أو <code dir="ltr">resolved</code>.» دالة المراقبة بتطبع <code dir="ltr">ALERT</code> مرة لكل إشعار مختلف. قواعد <code dir="ltr">Grafana</code> هي اللي بتقرّر إمتى ينطلق التنبيه.</p></article>
+<article class="fun"><header><h3><code dir="ltr">waitForNextSample(ms)</code></h3><span class="lineno">السطر 179</span></header><p>«هون بنظّم الانتظار بين دفعات الحمل أو جولات المراقبة. إذا أنهيت الجلسة خلال الانتظار، السكربت بيفيق وبيقدر يخلّص.»</p></article>
+<article class="fun"><header><h3><code dir="ltr">finish()</code></h3><span class="lineno">السطر 127</span></header><p>«هون بسكّر إدخال التيرمنال. حدث الإغلاق بينبّه حلقتَي الحمل والمراقبة ليتوقفوا. بعدها السكربت بينتظر محاولة الطلب الجارية وبيكتب التقرير.» بتقدر تنهي الجلسة بكتابة <code dir="ltr">finish</code>، أو بسطر فاضي، أو بـ <code dir="ltr">Ctrl+C</code>.</p></article>
+<h3>أجزاء ثانية ممكن تشير إلها</h3>
+<dl><div class="pair"><dt><code dir="ltr">PROJECT / API / LOAD_SIZE</code></dt><dd>بأول الملف محدّد المشروع المعزول وعناوين الخدمات وإعدادات الحمل. منها بيجي الرقم 500 اللي بتشوفه بالتيرمنال.</dd></div>
+<div class="pair"><dt><code dir="ltr">Service / Order / Alert</code></dt><dd>هاي أشكال البيانات داخل TypeScript. الأولى بتوصف حاوية، الثانية بتحفظ رقم الطلب ومعرّف التتبّع، والثالثة بتحفظ وقت التنبيه واسمه وحالته.</dd></div>
+<div class="pair"><dt><code dir="ltr">terminal.on(&quot;line&quot;, …)</code></dt><dd>بالسطر 131 بيقرأ اللي بكتبه بالتيرمنال الأولى. عند orders بيشغّل دفعة واحدة من ست محاولات متتالية، وبيولّد correlation_id لكل محاولة. بيحفظ رقم الطلب إذا نجح. سقف الجلسة 60 محاولة بما فيها الفاشلة.</dd></div>
+<div class="pair"><dt><code dir="ltr">writeEvidence(…)</code></dt><dd>بالسطر 254 بيحفظ req6-manual-evidence.json. فيه توقيت التجربة، نتائج الحمل والفحوص اللاحقة، التنبيهات والطلبات واللقطات ورابط اللوحة لنفس الفترة. المسار الافتراضي docs ويمكن تغييره بالمتغيّر ACCEPTANCE_REPORT_DIR.</dd></div>
+<div class="pair"><dt><code dir="ltr">if (import.meta.main) run(main)</code></dt><dd>بالسطر 262، تشغيل الملف مباشرةً عبر Node بيبدأ الجلسة. run تعرض رسالة الفشل إذا انتهت الدالة بخطأ.</dd></div></dl>
+<p>إذا سألتك عن مصدر الدوال المشتركة، <a href="../ops/acceptance.ts"><code dir="ltr">ops/acceptance.ts</code></a> فيه أدوات Docker وHTTP وقراءة ترويسة النسخة وكتابة التقرير. وفي <a href="../ops/req5/interview.ts"><code dir="ltr">ops/req5/interview.ts</code></a> بتلاقي <code dir="ltr">fixture</code> لتجهيز بيانات التجربة وفحص إعداد البريد، و<code dir="ltr">prepareInventory</code> لإضافة المخزون، و<code dir="ltr">checkout</code> لإنشاء الطلب، و<code dir="ltr">inboxCounts</code> لعدّ رسائل مستلِم هذه الجلسة حسب رقم الطلب.</p></section>
+<section id="observed"><h2>اقرأ معي لقطة من تجربتك</h2>
+<p>بتجربة إيقاف عمّال البريد، أنشأت الطلبات من <b>31 إلى 36</b>. هاي اللقطة الكاملة المسجّلة عند <bdi dir="ltr">09:36:47 UTC</bdi>. وزّعنا السطر على عدة أسطر لتقرأه، وبالأصفر القيم اللي بتفسّر وين كانت الرسائل.</p>
+<pre dir="ltr"><code>OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    &quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-api-2&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-api-3&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-broadcast-worker-1&quot;: &quot;created&quot;,
+    <mark>&quot;ecommerce-req6-email-worker-1&quot;: &quot;exited (137)&quot;,</mark>
+    <mark>&quot;ecommerce-req6-email-worker-2&quot;: &quot;exited (137)&quot;,</mark>
+    <mark>&quot;ecommerce-req6-email-worker-3&quot;: &quot;exited (137)&quot;,</mark>
+    &quot;ecommerce-req6-gateway-1&quot;: &quot;running&quot;,
+    &quot;ecommerce-req6-grafana-1&quot;: &quot;running&quot;,
+    &quot;ecommerce-req6-http-metrics-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-inventory-mysql-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-inventory-service-1&quot;: &quot;running&quot;,
+    &quot;ecommerce-req6-mailpit-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-migrate-1&quot;: &quot;exited (0)&quot;,
+    &quot;ecommerce-req6-mysql-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-outbox-publisher-1&quot;: &quot;running&quot;,
+    &quot;ecommerce-req6-prometheus-1&quot;: &quot;running&quot;,
+    &quot;ecommerce-req6-rabbitmq-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-redis-1&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-reverb-1&quot;: &quot;exited (0)&quot;,
+    &quot;ecommerce-req6-scheduler-1&quot;: &quot;exited (137)&quot;
+  },
+  &quot;grafana_http&quot;: &quot;200&quot;,
+  &quot;mailpit_http&quot;: &quot;200&quot;,
+  &quot;prometheus&quot;: &quot;reachable&quot;,
+  &quot;targets&quot;: {
+    &quot;rabbitmq&quot;: 1,
+    &quot;gateway&quot;: 1
+  },
+  <mark>&quot;email_queue_ready&quot;: 6,</mark>
+  <mark>&quot;smtp_copies_by_order&quot;: {}</mark>
+}</code></pre>
+<p class="callout">«أول شي بشوف إن العمّال الثلاثة متوقفين. بعدها بشوف 6 رسائل جاهزة، يعني الطلبات وصلِت للطابور وعم تنتظر عامل. وبشوف إن Mailpit ردّ 200، بس نتيجة البحث فيه فاضية. لهون عندي دليل إن البريد بعده ناطر.»</p>
+<p>بعد إعادة تشغيل العمّال، ظهر التنبيه <code dir="ltr">OrderEmailQueueHigh resolved</code>، وعند <bdi dir="ltr">09:43:38 UTC</bdi> صارت هالقيم في اللقطة التالية الخاصة بوصول الرسائل:</p>
+<pre dir="ltr"><code>"email_queue_ready": <mark>0</mark>,
+"smtp_copies_by_order": <mark>{&quot;31&quot;:1,&quot;32&quot;:1,&quot;33&quot;:1,&quot;34&quot;:1,&quot;35&quot;:1,&quot;36&quot;:1}</mark></code></pre>
+<p>«هون بقدر أثبت النتيجة من جهتين. الطابور فضي، وبصندوق Mailpit في رسالة واحدة لكل واحد من الطلبات الستة.» <a href="req6-manual-evidence.json">افتح تقرير الجلسة الأصلي</a>.</p></section>
+<section id="keys"><h2>شو يعني كل مفتاح بسطر OBSERVED؟</h2>
+<p><strong><code dir="ltr">OBSERVED [150/500]</code></strong> يعني وقت ما طبع اللقطة كان خلص 150 فحص من أصل 500، وبيشمل الردود الناجحة والفاشلة. عند <code dir="ltr">[500/500]</code> بيبقى هالرقم ثابت وبتستمر المراقبة لحدّ ما تنهيها. عدد الردود الناجحة بتشوفه بسطر <code dir="ltr">Load:</code> تحت الكود <code dir="ltr">200</code>.</p>
+<article class="field"><h3><code dir="ltr">services</code></h3><small><code dir="ltr">Docker</code></small><p>خريطة كل حاويات مشروع التجربة. المفتاح الداخلي اسم الحاوية والقيمة حالتها، مثل <code dir="ltr">ecommerce-req6-email-worker-1</code> وexited (137). القيمة <code dir="ltr">null</code> تعني تعذّر قراءة <code dir="ltr">Docker</code>.</p></article>
+<article class="field"><h3><code dir="ltr">grafana_http</code></h3><small><code dir="ltr">Grafana</code> · /api/health</small><p>كود الرد على فحص صحة <code dir="ltr">Grafana</code>. القيمة النصية <code dir="ltr">&quot;200&quot;</code> تعني أنها ردّت بنجاح. قد تفتح <code dir="ltr">Grafana</code> فيما تكون بيانات اللوحة غير متاحة إذا تعطّل <code dir="ltr">Prometheus</code>.</p></article>
+<article class="field"><h3><code dir="ltr">mailpit_http</code></h3><small><code dir="ltr">Mailpit</code> · /</small><p>كود الرد على واجهة صندوق البريد. <code dir="ltr">&quot;200&quot;</code> يعني أن الواجهة أجابت، و&quot;<code dir="ltr">unreachable</code>&quot; يعني أن السكربت تعذّر عليه الحصول على ردّ. إثبات وصول بريد محدد موجود في <code dir="ltr">smtp_copies_by_order</code>.</p></article>
+<article class="field"><h3><code dir="ltr">prometheus</code></h3><small><code dir="ltr">Prometheus</code> · /api/v1/query</small><p><code dir="ltr">reachable</code> يعني أن استعلام المقاييس أعطى استجابة قابلة للقراءة. <code dir="ltr">unreachable</code> يعني أن السكربت لم يتمكّن من قراءتها في هذه الجولة.</p></article>
+<article class="field"><h3><code dir="ltr">targets</code></h3><small><code dir="ltr">Prometheus</code> · up</small><p>خريطة آخر نتائج جمع المقاييس من الهدفين. 1 يعني أن آخر جمع نجح و0 يعني أنه فشل. إذا تعذّر الاستعلام كله بتشوف <code dir="ltr">null</code>. وقد يغيب مفتاح هدف إذا لم تتوفر عيّنة له بعد.</p></article>
+<article class="field"><h3><code dir="ltr">targets.rabbitmq</code></h3><small><code dir="ltr">rabbitmq</code>:15692</small><p>حالة جمع مقاييس <code dir="ltr">RabbitMQ</code>. إذا توقّف الوسيط وصار آخر جمع فاشلاً بتصير القيمة 0، وبتصير قراءة حجم الطابور <code dir="ltr">null</code>.</p></article>
+<article class="field"><h3><code dir="ltr">targets.gateway</code></h3><small><code dir="ltr">http-metrics</code>:9108</small><p><code dir="ltr">gateway</code> هون اسم مهمة جمع مقاييس <code dir="ltr">HTTP</code>. عنوانها الفعلي هو حاوية <code dir="ltr">http-metrics</code>. لهذا في تجربتك لمّا وقّفت <code dir="ltr">Nginx</code> صار <code dir="ltr">/up</code> غير متاح وبقيت القيمة 1، ولمّا وقّفت <code dir="ltr">http-metrics</code> صارت 0.</p></article>
+<article class="field"><h3><code dir="ltr">email_queue_ready</code></h3><small><code dir="ltr">RabbitMQ</code> عبر <code dir="ltr">Prometheus</code></small><p>عدد رسائل <code dir="ltr">orders.email</code> الجاهزة ليستلمها عامل. 6 يعني ست رسائل تنتظر، و0 يعني ما في رسائل جاهزة لحظة العيّنة، و<code dir="ltr">null</code> يعني ما في قراءة صالحة. الرسالة قد تكون قيد المعالجة أو بانتظار إعادة المحاولة، لذلك وصول العدّاد للصفر وحده ما بيكفي لإثبات الإرسال.</p></article>
+<article class="field"><h3><code dir="ltr">email_dlq_ready</code></h3><small><code dir="ltr">RabbitMQ</code> عبر <code dir="ltr">Prometheus</code></small><p>عدد الرسائل الجاهزة داخل طابور <code dir="ltr">orders.email.dlq</code>. القيمة <code dir="ltr">0</code> تعني أن الطابور فاضي وقت القراءة. القيمة <code dir="ltr">null</code> تعني أن القياس غير متاح، مثلاً إذا انقطع الاتصال بـPrometheus أو ما قدر يجمع المقياس من RabbitMQ. إذا جرّبت طلب واحد وفشلت كل محاولات إرساله، راقب ارتفاع العدّاد بمقدار واحد بعد وصول العيّنة الجديدة. لتربط الرسالة بطلبك تحديداً، طابق <code dir="ltr">event_id</code> مع الرسالة داخل الطابور. هذا الحقل يظهر عند تشغيل السكربت المحدَّث.</p></article>
+<article class="field"><h3><code dir="ltr">smtp_copies_by_order</code></h3><small>واجهة <code dir="ltr">Mailpit</code> للبحث</small><p>عدد نسخ إيميل التأكيد التي التقطها <code dir="ltr">Mailpit</code> لكل طلب يخصّ مستلِم هذه الجلسة. <code dir="ltr">{}</code> يعني البحث نجح ولم يجد رسائل مطابقة. <code dir="ltr">null</code> تعني أن السكربت لم يسجّل أي طلب ناجح بعد أو تعذّر فحص الصندوق.</p></article>
+<article class="field"><h3><code dir="ltr">&quot;31&quot;: 1</code></h3><small>رقم الطلب ← عدد الرسائل</small><p>31 مفتاح متغيّر يمثّل رقم الطلب. القيمة 1 تعني وجود رسالة مطابقة واحدة لهذا الطلب وقت القراءة، و2 تعني نسختين. يظهر الرقم عند العثور على رسالة له. ونفس التفسير لأي رقم طلب آخر.</p></article>
+<p><strong>وين التنبيه ومعرّف التتبّع؟</strong> التنبيه إله سطر مستقل بيبدأ بـ <code dir="ltr">ALERT:</code> وفيه الوقت والاسم والحالة. ومعرّف التتبّع بيظهر بسطر <code dir="ltr">Order HTTP 201:</code> مع رقم الطلب، وبتستخدمه لربط سجلّات نفس العملية. أمّا <code dir="ltr">GET /up:</code> فبيظهر بعد انتهاء الحمل لما تتغيّر نتيجة فحص التطبيق.</p>
+</section>
+<section id="containers"><h2>شو يعني كل اسم تحت services؟</h2>
+<p>اقرأ <code dir="ltr">ecommerce-req6-api-2</code> من اليسار. <code dir="ltr">ecommerce-req6</code> اسم مشروع Compose، و<code dir="ltr">api</code> اسم الخدمة، و<code dir="ltr">2</code> رقم النسخة. بالجدول اختصرنا البادئة المشتركة حتى تلاقي الخدمة بسرعة.</p>
+<dl><div class="pair"><dt><code dir="ltr">api-1 / api-2 / api-3</code></dt><dd>ثلاث نسخ من تطبيق <code dir="ltr">Laravel</code> تستقبل طلبات <code dir="ltr">HTTP</code> عبر البوابة. كل اسم داخل <code dir="ltr">services</code> يدلّ على حاوية مستقلة.</dd></div>
+<div class="pair"><dt><code dir="ltr">gateway-1</code></dt><dd>بوابة <code dir="ltr">Nginx</code> التي تستقبل الطلب على 8016 وتختار نسخة <code dir="ltr">API</code>. عند تعطّلها قد يفشل الوصول إلى <code dir="ltr">/up</code> وتبقى نسخ <code dir="ltr">API</code> شغّالة.</dd></div>
+<div class="pair"><dt><code dir="ltr">http-metrics-1</code></dt><dd>يستقبل بيانات طلبات البوابة ويعرض مقاييس <code dir="ltr">HTTP</code> لـ<code dir="ltr">Prometheus</code>، ويستقبل إشعارات <code dir="ltr">Grafana</code> التي يقرأها السكربت.</dd></div>
+<div class="pair"><dt><code dir="ltr">prometheus-1</code></dt><dd>يجمع العينات الزمنية ويجيب عن الاستعلام الذي يشغّله <code dir="ltr">readMetrics</code>.</dd></div>
+<div class="pair"><dt><code dir="ltr">grafana-1</code></dt><dd>تستعلم من <code dir="ltr">Prometheus</code> لعرض اللوحة وتقيّم قواعد التنبيه.</dd></div>
+<div class="pair"><dt><code dir="ltr">mysql-1</code></dt><dd>قاعدة بيانات التطبيق الرئيسية، ومنها الطلبات وسجل الأحداث التي تنتظر النشر.</dd></div>
+<div class="pair"><dt><code dir="ltr">inventory-service-1</code></dt><dd>خدمة المستودع التي يطلب منها التطبيق حجز كمية المنتج عند إنشاء الطلب.</dd></div>
+<div class="pair"><dt><code dir="ltr">inventory-mysql-1</code></dt><dd>قاعدة بيانات خدمة المستودع التي تحفظ الكميات والحجوزات.</dd></div>
+<div class="pair"><dt><code dir="ltr">redis-1</code></dt><dd>مخزن مشترك تستخدمه نسخ التطبيق، ومن استخداماته الكاش والجلسات وفق إعداد المشروع.</dd></div>
+<div class="pair"><dt><code dir="ltr">outbox-publisher-1</code></dt><dd>يقرأ أحداث الطلبات المحفوظة في قاعدة التطبيق وينشرها في <code dir="ltr">RabbitMQ</code>.</dd></div>
+<div class="pair"><dt><code dir="ltr">rabbitmq-1</code></dt><dd>وسيط الرسائل الذي يحتفظ بطوابير العمل ويسلّم رسائل التأكيد لعمّال البريد.</dd></div>
+<div class="pair"><dt><code dir="ltr">email-worker-1 / email-worker-2 / email-worker-3</code></dt><dd>ثلاث حاويات تتقاسم معالجة رسائل التأكيد من الطابور نفسه، وترسل البريد عبر <code dir="ltr">SMTP</code>.</dd></div>
+<div class="pair"><dt><code dir="ltr">mailpit-1</code></dt><dd>صندوق <code dir="ltr">SMTP</code> المحلي الذي يستقبل رسائل التجربة. واجهته البرمجية تسمح بعدّ الرسائل حسب رقم الطلب.</dd></div>
+<div class="pair"><dt><code dir="ltr">migrate-1</code></dt><dd>مهمة تهيئة جداول التطبيق. بعد إتمامها بنجاح من الطبيعي أن تظهر exited (0).</dd></div>
+<div class="pair"><dt><code dir="ltr">broadcast-worker-1</code></dt><dd>ينفّذ مهام بثّ التحديثات اللحظية. ظهر <code dir="ltr">created</code> في اللقطة، أي إن الحاوية أُنشئت وكانت غير عاملة.</dd></div>
+<div class="pair"><dt><code dir="ltr">reverb-1</code></dt><dd>خادم <code dir="ltr">WebSocket</code> للتحديثات اللحظية. ظهر متوقفاً في هذه الجلسة.</dd></div>
+<div class="pair"><dt><code dir="ltr">scheduler-1</code></dt><dd>يشغّل مهام <code dir="ltr">Laravel</code> المجدولة. ظهر متوقفاً في هذه الجلسة.</dd></div></dl>
+<h3>كيف أقرأ الحالة على يمين اسم الحاوية؟</h3>
+<dl><div class="pair"><dt><code dir="ltr">running</code></dt><dd>عملية الحاوية شغّالة. ظهورها بهالشكل وحده ما بيعطيك نتيجة فحص وظيفي، مثل نجاح إنشاء طلب أو وصول بريد.</dd></div>
+<div class="pair"><dt><code dir="ltr">running (healthy)</code></dt><dd>الحاوية شغّالة وآخر فحص صحة في <code dir="ltr">Docker</code> نجح وفق الفحص المعرّف لهذه الخدمة.</dd></div>
+<div class="pair"><dt><code dir="ltr">running (health: starting)</code></dt><dd>الحاوية اشتغلت وفحص الصحة بعده بمرحلة البداية. قد تحتاج وقت قبل ما تستقبل الطلبات بنجاح.</dd></div>
+<div class="pair"><dt><code dir="ltr">running (unhealthy)</code></dt><dd>العملية شغّالة لكن فحص صحة <code dir="ltr">Docker</code> سجّل فشلاً حسب شروطه.</dd></div>
+<div class="pair"><dt><code dir="ltr">created</code></dt><dd><code dir="ltr">Docker</code> أنشأ الحاوية وهي لم تبدأ التشغيل.</dd></div>
+<div class="pair"><dt><code dir="ltr">exited (0)</code></dt><dd>العملية انتهت برمز خروج 0. تفسيرها بيعتمد على الدور، مثلاً migrate أنهت مهمتها بنجاح.</dd></div>
+<div class="pair"><dt><code dir="ltr">exited (137)</code></dt><dd>العملية خرجت برمز 137. بتجربة docker kill هذا متوقّع من إشارة <code dir="ltr">SIGKILL</code>. الرقم وحده ما بيحدّد مين أرسل الإشارة أو سببها.</dd></div></dl>
+<p><strong>إذا سألتك الأستاذة كيف بتبرّر النتيجة:</strong> اربط حالة الحاوية بالأثر اللي قسته. مثلاً لما توقّف عامل البريد، دليل انتظار العمل هو ارتفاع <code dir="ltr">email_queue_ready</code>، ودليل اكتماله هو ظهور رقم الطلب وقيمة <code dir="ltr">1</code> في <code dir="ltr">smtp_copies_by_order</code>.</p>
+</section></main></body></html>

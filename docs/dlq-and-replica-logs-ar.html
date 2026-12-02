@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>تجربة كلمة مرور البريد وسجلات النسخ الثلاث</title>
+<style>
+:root{color-scheme:light;--text:#142f38;--muted:#415963;--line:#c3d2d3;--accent:#116054;--paper:#fffefa;--ink:#112b34}
+*{box-sizing:border-box}body{margin:0;background:#f2f4ee;color:var(--text);font:1.04rem/1.82 "Segoe UI",Tahoma,Arial,sans-serif}
+main{width:min(980px,94%);margin:2rem auto 4rem}.hero,.chapter,article{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(1rem,3vw,1.8rem);margin-block:1rem}
+.hero{border-block-start:5px solid var(--accent)}.chapter{margin-top:2rem;background:#e6f1e9}#replica-title{background:#e8eef5}.term{color:var(--muted);font-size:.87rem;font-weight:650}h1,h2,h3{line-height:1.42;margin:0 0 .45rem}h1{font-size:clamp(1.7rem,4vw,2.6rem)}h2{font-size:1.65rem}h3{font-size:1.23rem}p,ol{margin:.65rem 0}li{margin-block:.35rem}nav{display:flex;flex-wrap:wrap;gap:.45rem 1.3rem}a,summary{color:var(--accent)}a{text-underline-offset:.2rem}code,bdi[dir=ltr]{font: .95em Consolas,"Courier New",monospace;unicode-bidi:isolate}code[dir=ltr]{display:inline-block;color:#07584f;max-width:100%;overflow-wrap:anywhere}
+.cmd{direction:ltr;position:relative;background:var(--ink);border-radius:8px;margin:.7rem 0;overflow:hidden}.copy{display:block;margin:.5rem .65rem .15rem auto;background:#224652;color:#fff;border:1px solid #718a91;padding:.35rem .7rem;border-radius:5px;cursor:pointer;font:inherit;font-size:.83rem}.copy:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d88a26;outline-offset:2px}
+pre{margin:0;overflow:auto;text-align:left;line-height:1.6}.cmd pre{color:#f2f8f6;padding:.15rem .9rem 1rem}.cmd pre code{font-size:.9rem}.read{border-inline-start:3px solid #b78a30;padding:.25rem .75rem}.outcome{margin:.9rem 0;padding:.85rem 1rem;background:#edf5ed;border-inline-start:4px solid var(--accent)}.ref{font-size:.92rem}.path{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3f1;padding:.55rem .85rem}.path, .path bdi{font:.86rem/1.6 Consolas,monospace}summary{cursor:pointer;font-weight:600}details{margin-top:.65rem}mark{background:#ffe5a0;color:inherit;padding:.05em .22em}
+@media print{body{background:white;font-size:10pt}main{width:100%;margin:0}nav,button{display:none!important}.hero,.chapter,article{border:0;padding:.2rem 0;margin:.6rem 0}.cmd{background:#f1f3f2}.cmd pre{color:#111;white-space:pre-wrap;overflow-wrap:anywhere}.read{border-color:#666}h3{break-after:avoid}}
+</style></head><body><main>
+<div class="hero"><h1>كيف أثبت وصول البريد إلى DLQ؟ ووين سجلّ كل نسخة؟</h1>
+<p>ابدأ بتجربة البريد على الرابع. وأنت ناطر إعادة المحاولات، فيك تفتح نافذة ثانية وتعرض سجلات الخامس. خلّي نافذة البريد مفتوحة لأن فيها رقم الطلب ومعرّف الحدث وعدد رسائل الطابور قبل التجربة.</p>
+<nav aria-label="اختصارات العرض"><a href="#setup">تهيئة التيرمنال</a><a href="#dlq-title">تجربة البريد</a><a href="#peek">عرض الرسالة في DLQ</a><a href="#restore">استعادة العامل</a><a href="#paths">مكان السجلات</a><a href="#shared">إثبات المشاركة والعزل</a></nav></div>
+<article id="setup"><header><span class="term">PowerShell</span><h3>اختَر مجلد المشروع وعرّف أمر Docker</h3></header><p>افتح PowerShell في جذر المشروع. المسار على جهازك هو <code dir="ltr">E:\Projects\internet-applications</code>، وعلى اللابتوب الثاني <code dir="ltr">C:\Users\NEW MSI\Desktop\see</code>. نفّذ الكتلة مرة في كل نافذة ستستخدمها. الأمر المختصر <code dir="ltr">dk</code> يستدعي Docker مباشرةً على Windows إذا كان متاحاً، أو Docker داخل Ubuntu على جهازك.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>if (Test-Path 'E:\Projects\internet-applications\docker-compose.yml') {
+    Set-Location 'E:\Projects\internet-applications'
+} else {
+    Set-Location 'C:\Users\NEW MSI\Desktop\see'
+}
+if (Get-Command docker.exe -ErrorAction SilentlyContinue) {
+    $dockerCommand = 'docker.exe'
+    $dockerPrefix = @()
+} else {
+    $dockerCommand = 'wsl.exe'
+    $dockerPrefix = @('-d', 'Ubuntu', '--exec', 'env', '-u', 'MAIL_PASSWORD', 'docker')
+}
+function dk { &amp; $dockerCommand @dockerPrefix @args }
+dk info --format '{{.OSType}}'</code></pre></div><p class="read">المتوقع <code dir="ltr">linux</code>. اشتغل على نفس محرّك Docker الذي جهّزت عليه حاويات العرض. إذا كان جهازك يستخدم Docker داخل Ubuntu مع وجود docker.exe أيضاً، اختَر فرع Ubuntu يدوياً.</p></article>
+<section aria-labelledby="dlq-title"><header class="chapter"><h2 id="dlq-title">المتطلب الرابع · بريد يفشل حتى يصل إلى DLQ</h2>
+<p>الدليل اللي بدك تفرجيه هو <mark>نفس معرّف الحدث</mark> في قاعدة الطلبات، وفي سجل آخر محاولة، وداخل رسالة فعلية في <code dir="ltr">orders.email.dlq</code>. نسخة العرض تستخدم SMTP الخارجي للرابع. إعداد المقابلة للخامس يستخدم Mailpit المحلي ويقبل بريد العرض من دون فحص كلمة مرور Resend.</p></header>
+<article id="prepare"><header><span class="term">Terminal 1 · PowerShell</span><h3>١. تحقّق من ملف التدريب، وأنشئه عند الحاجة</h3></header><p>الكود يقرأ <code dir="ltr">.env</code> محلياً ويقارن النصّين بعد استثناء قيمة <code dir="ltr">MAIL_PASSWORD</code>. إذا كانت النسخة المناسبة موجودة يحتفظ بها. وإذا كانت ناقصة أو قديمة، يحدّث <code dir="ltr">.proof.env</code> وحده من الملف الأساسي ويضع قيمة تجريبية غير فارغة. اعرض سطرَي النتيجة فقط. شغّل من جذر المشروع.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$root = (Get-Location).Path
+$basePath = Join-Path $root '.env'
+$proofPath = Join-Path $root '.proof.env'
+$baseText = [IO.File]::ReadAllText($basePath)
+$key = [regex]'(?m)^MAIL_PASSWORD=([^\r\n]*)'
+if ($key.Matches($baseText).Count -ne 1 -or !$key.Match($baseText).Groups[1].Value.Trim()) {
+    throw 'Set one working SMTP password in the main .env first.'
+}
+$proofText = if (Test-Path -LiteralPath $proofPath) { [IO.File]::ReadAllText($proofPath) } else { '' }
+$mainLine = $key.Match($baseText).Value
+function Test-ProofText([string]$candidate) {
+    $line = $key.Match($candidate)
+    return ($key.Matches($candidate).Count -eq 1 -and $line.Value -cne $mainLine -and
+        $line.Groups[1].Value -match '(?i)invalid|wrong|incorrect|fake|dlq' -and
+        $key.Replace($baseText, 'MASK') -ceq $key.Replace($candidate, 'MASK'))
+}
+if (!(Test-ProofText $proofText)) {
+    $proofText = $key.Replace($baseText, 'MAIL_PASSWORD=deliberately-invalid-for-dlq-demo')
+    if (!(Test-ProofText $proofText)) { throw 'Check the main SMTP settings.' }
+    [IO.File]::WriteAllText($proofPath, $proofText, [Text.UTF8Encoding]::new($false))
+}
+&quot;Only MAIL_PASSWORD differs: $(Test-ProofText ([IO.File]::ReadAllText($proofPath)))&quot;
+git check-ignore -- .env .proof.env</code></pre></div><p class="read">لازم تشوف <code dir="ltr">Only MAIL_PASSWORD differs: True</code> وبعدها الاسمين <code dir="ltr">.env</code> و<code dir="ltr">.proof.env</code> من Git. على اللابتوب الثاني لازم ملفه الأساسي يكون مهيّأ لبريد SMTP شغّال. فيه أسرار ثانية بالملفّين، لذلك خليهُن محلّياً.</p></article>
+<article id="baseline"><header><span class="term">Terminal 1 · PowerShell</span><h3>٢. شغّل الرابع بالإعداد السليم وسجّل عدد رسائل DLQ قبل التجربة</h3></header><p>نستخدم مشروع المتطلب الرابع على المنفذ <code dir="ltr">8000</code> مع مزوّد SMTP يتحقّق من كلمة المرور. أزل قيمة التيرمنال إن وُجدت حتى يختار Compose القيمة من الملف. الكتلة تفترض أن صور المشروع مبنية ومجهّزة على اللابتوب.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>Remove-Item Env:\MAIL_PASSWORD -ErrorAction SilentlyContinue
+dk compose --env-file .env up -d --no-build --wait mysql mysql-replica inventory-mysql redis inventory-service rabbitmq backend outbox-publisher email-worker
+if ($LASTEXITCODE -ne 0) { throw 'Check: dk compose ps -a' }
+curl.exe --noproxy 127.0.0.1 -fsS -o NUL -w 'HTTP %{http_code}\n' http://127.0.0.1:8000/up
+dk compose exec -T email-worker php artisan tinker &quot;--execute=dump(config('mail.default'), config('mail.mailers.smtp.host'), config('rabbitmq.max_attempts'), config('rabbitmq.retry_delays'));&quot;</code></pre></div><p class="read">توقّع <code dir="ltr">HTTP 200</code> ثم <code dir="ltr">smtp</code> و<code dir="ltr">smtp.resend.com</code> وإعدادات المحاولات. إذا ظهر <code dir="ltr">log</code> أو <code dir="ltr">array</code> أو مضيف <code dir="ltr">mailpit</code>، صحّح إعداد SMTP للرابع أولاً. ولعزل أثر كلمة المرور في المقابلة، استخدم طلباً تجريبياً وصل تأكيده بالإعداد السليم كمرجع، أو أنشئ طلباً مرجعياً بنفس حساب الاختبار قبل التبديل.</p></article>
+<article id="count"><header><span class="term">Terminal 1 · نفس النافذة</span><h3>خذ خط البداية من RabbitMQ</h3></header><p>نأخذ اسم الـvhost الفعلي من بيئة الوسيط ونبحث في قائمة الطوابير عن <code dir="ltr">orders.email.dlq</code>. نحتفظ بالعدد حتى لو كان الطابور يحتوي رسائل من تجربة سابقة.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$vhostName = (dk compose exec -T rabbitmq printenv RABBITMQ_DEFAULT_VHOST).Trim()
+function Get-DlqCount {
+    $rows = dk compose exec -T rabbitmq rabbitmqctl -q list_queues -p $vhostName name messages_ready
+    $row = $rows | Where-Object { $_ -match '^orders\.email\.dlq\s+(\d+)\s*$' } | Select-Object -First 1
+    if (!$row) { throw 'DLQ unavailable. Check rabbitmq and email-worker.' }
+    return [int](($row -split '\s+')[1])
+}
+$before = Get-DlqCount
+&quot;DLQ before = $before&quot;</code></pre></div><p class="read">مثلاً إذا كان العدد <code dir="ltr">2</code>، فالمتوقع مع طلب فاشل واحد ومن دون حركة أخرى أن يصبح <code dir="ltr">3</code>. الرقم الفعلي يخصّ جهازك.</p></article>
+<article id="switch"><header><span class="term">Terminal 1 · نفس النافذة</span><h3>٣. طبّق كلمة المرور الخاطئة على عامل البريد وحده</h3></header><p>العامل يأخذ متغيّرات البيئة عند إنشاء الحاوية. <code dir="ltr">--force-recreate</code> ينشئ حاوية العامل من جديد، و<code dir="ltr">--no-deps</code> يحصر التغيير فيه. قاعدة البيانات وناشر الأحداث والوسيط لازم يضلّوا شغّالين. خلال الاختبار كل رسالة يستهلكها هذا العامل ستستخدم إعداد العرض، فاختر وقتاً فيه طلبك التجريبي وحده.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$since = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
+dk compose --env-file .proof.env up -d --no-deps --no-build --force-recreate --wait email-worker
+if ($LASTEXITCODE -ne 0) { throw 'The demo worker did not start.' }
+dk compose ps backend outbox-publisher rabbitmq email-worker
+$badValue = $key.Match([IO.File]::ReadAllText($proofPath)).Groups[1].Value.Trim().Trim('&quot;').Trim(&quot;'&quot;)
+$sha = [Security.Cryptography.SHA256]::Create()
+try { $digest = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($badValue)) } finally { $sha.Dispose() }
+$badHash = [BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant()
+dk compose exec -T -e &quot;DEMO_BAD_HASH=$badHash&quot; email-worker php artisan tinker &quot;--execute=dump(hash_equals(getenv('DEMO_BAD_HASH'),hash('sha256',(string)config('mail.mailers.smtp.password'))));&quot;</code></pre></div><p class="read">توقّع <code dir="ltr">true</code> من آخر أمر. هذا يثبت أن إعداد Laravel داخل العامل يحمل القيمة التجريبية فعلاً، والمقارنة تُظهر نتيجة منطقية فقط. فحص صحة الحاوية يثبت جاهزية العملية، أمّا مصادقة SMTP فبتصير لما يحاول إرسال الرسالة. <code dir="ltr">restart</code> وحده يعيد تشغيل الحاوية ببيئتها القديمة.</p></article>
+<article id="order"><header><span class="term">Postman</span><h3>٤. أنشئ عملية شراء واحدة وخذ رقمها</h3></header><p>استورد <code dir="ltr">postman/E-Commerce.postman_collection.json</code> واختَر بيئة العميل التجريبي المسموح له باستقبال بريد Resend، مع <code dir="ltr">base_url</code> على <code dir="ltr">http://127.0.0.1:8000/api</code>. نفّذ بالترتيب التالي.</p><ol><li>من <bdi dir="ltr">01 Authentication</bdi> شغّل <code dir="ltr">Login customer</code>.</li><li>من <bdi dir="ltr">02 Catalog</bdi> شغّل <code dir="ltr">Products</code>. اختَر منتجاً متوفّراً واضبط <code dir="ltr">product_id</code> و<code dir="ltr">quantity = 1</code>.</li><li>من <bdi dir="ltr">03 Req 4</bdi> شغّل <code dir="ltr">Prepare next order key</code> لمرة واحدة لعملية الشراء الجديدة.</li><li>شغّل <code dir="ltr">Create order</code> مرةً واحدة.</li></ol><p class="read">يجب أن يرجع إنشاء الطلب <code dir="ltr">201 Created</code>. انسخ <code dir="ltr">data.id</code> من جسم الرد. قُل «الـAPI حفظ الطلب وردّ على الزبون. إرسال التأكيد مسؤولية العامل، لذلك ممكن ينجح الشراء بينما البريد يفشل».</p></article>
+<article id="event"><header><span class="term">Terminal 1 · نفس النافذة</span><h3>٥. اربط الطلب بمحاولات العامل</h3></header><p>أدخل <code dir="ltr">data.id</code>. نقرأ حدث <code dir="ltr">OrderCreated</code> من قاعدة الكتابة حتى نتابع رسالة بعينها بين السجل والطابور.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$orderId = Read-Host 'Order ID from Postman'
+if ($orderId -notmatch '^[1-9]\d*$') { throw 'Expected a numeric order ID.' }
+$query = &quot;echo app('db')-&gt;table('outbox_events')-&gt;useWritePdo()-&gt;where('order_id',(int)getenv('DEMO_ORDER_ID'))-&gt;where('event_type','OrderCreated')-&gt;value('event_id');&quot;
+$eventId = (dk compose exec -T -e &quot;DEMO_ORDER_ID=$orderId&quot; backend php artisan tinker &quot;--execute=$query&quot; | Out-String).Trim()
+$eventGuid = [guid]::Empty
+if (![guid]::TryParse($eventId, [ref]$eventGuid)) { throw 'No event ID for this order. Check data.id and base_url.' }
+&quot;Order = $orderId   Event = $eventId&quot;</code></pre></div><p class="read">احتفظ بنفس النافذة لأن الخطوات التالية تستخدم <code dir="ltr">$eventId</code> و<code dir="ltr">$before</code>.</p></article>
+<article id="logs"><header><span class="term">Terminal 1 · كرّر الكتلة</span><h3>تابع المحاولات إلى أن يظهر dead_letter</h3></header><p>الأمر الأول يقرأ سجل Laravel في عامل الرابع إذا كانت القناة تكتب في ملف. الثاني يفحص مخرجات الحاوية إذا كانت القناة تكتب على stderr. كلاهما يصفّي حسب معرّف الحدث. الأمر الأخير يعرض عدّادات الطوابير.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>dk compose exec -T email-worker grep -F $eventId /var/www/html/storage/logs/laravel.log 2&gt;$null | Select-String 'Order email deferred'
+dk compose logs --since $since --no-color email-worker | Select-String -SimpleMatch $eventId | Select-String 'Order email deferred'
+dk compose exec -T rabbitmq rabbitmqctl -q list_queues -p $vhostName name messages_ready messages_unacknowledged</code></pre></div><p class="read">ركّز على <code dir="ltr">attempt</code> ثم <code dir="ltr">destination</code>. بالإعداد الافتراضي المحاولات 1–4 تذهب إلى <code dir="ltr">retry</code>، وبعد فشل المحاولة الخامسة يظهر <code dir="ltr">dead_letter</code>. الفواصل 5 ثم 30 ثم 120 ثم 300 ثانية، أي 7 دقائق و35 ثانية من الانتظار، يضاف إليها زمن الاتصال والمعالجة. في أثناء الانتظار تقدر تعرض جزء سجلات النسخ بنافذة ثانية.</p></article>
+<article id="peek"><header><span class="term">Terminal 1 · بعد ظهور dead_letter</span><h3>٦. فرجيها الرسالة نفسها داخل DLQ</h3></header><p>نبدأ من آخر موضع ونبحث عن <code dir="ltr">event_id</code> الذي نسخته من قاعدة البيانات. الأمر <code dir="ltr">peek</code> يعرض رسالة من طابور quorum من دون استهلاكها. هذا يميّز طلبك حتى لو سبقته أو تبعته رسائل أخرى.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$after = Get-DlqCount
+&quot;DLQ before = $before   after = $after&quot;
+$found = $false
+for ($pos = $after; $pos -ge 1; $pos--) {
+    $peek = dk compose exec -T rabbitmq rabbitmq-queues peek --vhost $vhostName orders.email.dlq $pos
+    if ($LASTEXITCODE -ne 0) { throw 'RabbitMQ peek failed. Check the vhost and queue.' }
+    if (($peek -join ' ') -match [regex]::Escape($eventId)) {
+        &quot;Found in orders.email.dlq at position $pos&quot;
+        $peek | Select-String -SimpleMatch $eventId
+        $found = $true
+        break
+    }
+}
+if (!$found) { 'Event not found yet. Check the worker log and repeat after dead_letter.' }
+&quot;DLQ after peek = $(Get-DlqCount)&quot;</code></pre></div><p class="read">أشِر إلى <code dir="ltr">orders.email.dlq</code> وإلى UUID نفسه في نتيجة <code dir="ltr">peek</code>. إذا كان طلبك الوحيد، سترى زيادة واحد، وبعد العرض يظلّ العدد على قيمته. أثناء فترات الانتظار قد تكون الرسالة داخل طابور <code dir="ltr">orders.email.retry.N</code>. انخفاض عدّاد الطابور الرئيسي وحده ما بيثبت وصولها للـDLQ.</p></article>
+<article id="restore"><header><span class="term">Terminal 1 · عند نهاية العرض أو إذا قاطعته</span><h3>٧. رجّع كلمة المرور الصحيحة</h3></header><p>أعد إنشاء نفس العامل بملف <code dir="ltr">.env</code> السليم. الرسالة المعزولة تبقى متاحة داخل DLQ حتى تقرّر إعادة معالجتها بشكل منفصل.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>dk compose --env-file .env up -d --no-deps --no-build --force-recreate --wait email-worker
+dk compose ps email-worker
+Get-DlqCount</code></pre></div><p class="read">إذا أرادت الأستاذة إثبات عودة الإرسال، أنشئ عملية شراء جديدة من Postman بمفتاح جديد وتحقّق من وصول تأكيد يحمل رقم الطلب الجديد. نفّذ خطوة الاستعادة حتى لو قطعت التجربة قبل استنفاد المحاولات.</p><div class="outcome"><b>شو بقلها؟</b> «هذا الطلب رجع 201. ومع نفس معرّف الحدث شفت العامل يعيد المحاولة، وبآخر محاولة سجّل <code dir="ltr">dead_letter</code>. وهون فتحت الرسالة من RabbitMQ بنفس المعرّف. هيك عرفت وين انتهت.»</div>
+<p class="ref">إعدادات التوقيت في <a href="../backend/my-project/config/rabbitmq.php"><bdi dir="ltr">config/rabbitmq.php</bdi></a>. قرار إعادة المحاولة أو نقل الرسالة في <a href="../backend/my-project/app/Services/Messaging/EmailMessageProcessor.php"><bdi dir="ltr">EmailMessageProcessor.php</bdi></a>. تعريف الطابور الدائم وتأكيد النشر في <a href="../backend/my-project/app/Services/Messaging/RabbitMqBroker.php"><bdi dir="ltr">RabbitMqBroker.php</bdi></a>.</p></article>
+</section><section aria-labelledby="replica-title"><header class="chapter" id="replica-title"><h2>المتطلب الخامس · ما الذي تشاركه النسخ وأين السجل؟</h2>
+<p><strong>السجل العادي لكل نسخة:</strong> تكتب Laravel إلى <code dir="ltr">stderr</code>، ويخزّن Docker المخرجات بمسار خاص بالحاوية. <strong>ملف اختبار العزل:</strong> اختار الاختبار قناة <code dir="ltr">single</code> عمداً، فكتب علامة في <code dir="ltr">/var/www/html/storage/logs/laravel.log</code> داخل النسخة الأولى. تحتها رح تفرجي المكانين عملياً.</p></header>
+<article id="replicas"><header><span class="term">Terminal 2 · PowerShell</span><h3>١. افتح نسخ المتطلب الخامس</h3></header><p>افتح نافذة ثانية ونفّذ كتلة تهيئة <code dir="ltr">dk</code> من أول الدليل. الخامس له مشروع Docker مستقل اسمه <code dir="ltr">ecommerce-req5</code>، وبوابته على <code dir="ltr">8015</code>. هذه أوامر العرض على لابتوب سبق أن جرى فيه إعداد الخامس.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$req5 = @('-p','ecommerce-req5','-f','docker-compose.req5.yml','-f','docker-compose.req5-interview.yml')
+dk compose @req5 ps -a api gateway</code></pre></div><p class="read">إذا كانت الحاويات موجودة ومتوقفة، شغّل خدمات العرض بالأمر أدناه، وانتظر ظهور ثلاث نسخ API بحالة <code dir="ltr">healthy</code>. إذا لم تظهر حاويات، يحتاج الجهاز أولاً إعداد مشروع الخامس وصوره.</p></article>
+<article id="start5"><header><span class="term">Terminal 2 · إذا كانت متوقفة</span><h3>تشغيل حاويات الخامس الموجودة عند الحاجة</h3></header><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>dk compose @req5 start mysql inventory-mysql redis rabbitmq inventory-service api gateway
+dk compose @req5 ps api gateway</code></pre></div></article>
+<article id="paths"><header><span class="term">Terminal 2 · PowerShell</span><h3>٢. افتح سجل نسخة محدّدة واطبع مكان تخزينه</h3></header><p>في <code dir="ltr">docker-compose.req5.yml</code> نسخ Laravel تستخدم <code dir="ltr">LOG_CHANNEL: stderr</code>. يكتب كل تطبيق مخرجاته إلى حاويته، ثم يتولى Docker تخزينها حسب برنامج التسجيل. الأمر الأول يعرض اسم كل نسخة ونوع تخزينها ومسارها الفعلي. الأمر الثاني يعرض آخر أسطر النسخة الأولى مع التوقيت.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$replicas = 1..3 | ForEach-Object { &quot;ecommerce-req5-api-$_&quot; }
+foreach ($replica in $replicas) {
+    dk inspect --type container --format '{{.Name}} {{.HostConfig.LogConfig.Type}} {{.LogPath}}' $replica
+}
+dk logs --timestamps --tail 20 ecommerce-req5-api-1</code></pre></div><p class="read">على جهازك أظهر الفحص <code dir="ltr">json-file</code> وثلاثة مسارات مختلفة داخل نظام Linux الذي يشغّل Docker. مع Docker Desktop المسار يعود لبيئة Docker الداخلية. اعرض المحتوى من PowerShell عبر <code dir="ltr">docker logs</code>، والمسار الحالي عبر <code dir="ltr">inspect</code>. إذا تغيّر معرّف الحاوية بعد إعادة إنشائها يتغيّر المسار، وقد يختلف الشكل عند اختيار برنامج تسجيل آخر.</p><details><summary>المسارات الثلاثة التي رجّعها Docker على جهازك وقت إعداد الدليل</summary><p><bdi dir="ltr">ecommerce-req5-api-1 · json-file</bdi></p><pre class="path" dir="ltr">/var/lib/docker/containers/518d125c5e3254033aac8a1bab1bf3202519072ce5cac793f1abe859519a958b/518d125c5e3254033aac8a1bab1bf3202519072ce5cac793f1abe859519a958b-json.log</pre><p><bdi dir="ltr">ecommerce-req5-api-2 · json-file</bdi></p><pre class="path" dir="ltr">/var/lib/docker/containers/d52a3d3ec76f56db44d135c96cd1567a72284e0e645b8620b7343af02e5d50ce/d52a3d3ec76f56db44d135c96cd1567a72284e0e645b8620b7343af02e5d50ce-json.log</pre><p><bdi dir="ltr">ecommerce-req5-api-3 · json-file</bdi></p><pre class="path" dir="ltr">/var/lib/docker/containers/a2a39367a1dc30acb6aeebc58f14b663615eb6758850111bff13bc27ef48de12/a2a39367a1dc30acb6aeebc58f14b663615eb6758850111bff13bc27ef48de12-json.log</pre></details></article>
+<article id="during"><header><span class="term">Terminal 2 · نفس النافذة</span><h3>٣. فرجيها النسخة التي خدمت الطلب أثناء التوزيع</h3></header><p>أرسل تسعة طلبات على البوابة، واعرض ترويسة <code dir="ltr">X-Req5-Upstream</code> التي يضيفها Nginx إلى الرد. بعدها اعرض السجلات مجمّعة مع اسم حاوية المصدر في بداية كل سطر.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>1..9 | ForEach-Object {
+    curl.exe --noproxy 127.0.0.1 -sS -D - -o NUL http://127.0.0.1:8015/up |
+        Select-String '^(HTTP/|X-Req5-Upstream:)'
+}
+dk compose @req5 logs --since 2m --tail 12 api</code></pre></div><p class="read">الترويسة تبيّن عنوان النسخة التي وصلت إليها البوابة. قد تشمل سجلات API أيضاً فحوص الصحة الدورية. إذا أردت مراقبة نسخة واحدة مباشرةً شغّل <code dir="ltr">dk logs -f --tail 0 ecommerce-req5-api-1</code> في تيرمنال أخرى مهيّأة. <code dir="ltr">Ctrl+C</code> ينهي متابعة السجل.</p></article>
+<article id="shared"><header><span class="term">Terminal 2 · نفس النافذة</span><h3>٤. أثبت المشاركة والعزل بعلامة واحدة</h3></header><p>المشروع فيه تجربة محددة في <code dir="ltr">ops/req5/probe.php</code>. تكتب من <code dir="ltr">api-1</code> علامة عشوائية في ثلاثة أماكن: ملف Laravel المحلي، ومجلد الرفع المشترك، وكاش Redis. ثم تسأل كل نسخة إذا بتشوف نفس العلامة. هنا نستدعي فقط إجراءات الكتابة والقراءة وتنظيف العلامة المشتركة.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>$probe = Get-Content -Raw -Encoding UTF8 .\ops\req5\probe.php
+$runId = [guid]::NewGuid().ToString()
+function Invoke-ReplicaProbe([string]$container, [string]$action) {
+    $out = $probe | &amp; $dockerCommand @dockerPrefix exec -i -e &quot;REQ5_RUN=$runId&quot; -e &quot;REQ5_ACTION=$action&quot; $container php
+    if ($LASTEXITCODE -ne 0) { throw &quot;Probe failed on $container ($action).&quot; }
+    $out | ConvertFrom-Json
+}
+Invoke-ReplicaProbe $replicas[0] 'write' | Out-Null
+try {
+    foreach ($replica in $replicas) {
+        $seen = Invoke-ReplicaProbe $replica 'read'
+        [pscustomobject]@{
+            Replica = $replica
+            LocalLog = $seen.local_log
+            PublicFile = $seen.public_file
+            RedisCache = $seen.redis
+        }
+    }
+} finally {
+    Invoke-ReplicaProbe $replicas[0] 'remove-markers' | Out-Null
+}</code></pre></div><p class="read">المتوقع في عمود <code dir="ltr">LocalLog</code> هو <code dir="ltr">True</code> على الأولى و<code dir="ltr">False</code> على الثانية والثالثة. العمودان <code dir="ltr">PublicFile</code> و<code dir="ltr">RedisCache</code> يعطيان <code dir="ltr">True</code> على الثلاث. التنظيف يحذف ملف الرفع التجريبي ومفتاح الكاش، ويبقى سطر المقارنة داخل سجل النسخة الأولى. التجربة تستخدم إعداد الـAPI المعزول للخامس، وفيه mailer من نوع array حتى عند استخدام Mailpit في خدمة عامل البريد.</p></article>
+<article id="localfile"><header><span class="term">Terminal 2 · نفس النافذة</span><h3>٥. اعرض من وين قرأ الاختبار ملف Laravel المحلي</h3></header><p>التجربة استدعت صراحة <code dir="ltr">Log::channel('single')</code> في النسخة الأولى. حتى لو فيه ملف بنفس الاسم على نسخة ثانية، المهم هو أين تظهر علامة جولتك الجديدة. الأمر يبحث عن العلامة على النسخ الثلاث ويعرض نتيجة سهلة للقراءة.</p><div class="cmd"><button type="button" class="copy" aria-label="نسخ الأوامر التالية">نسخ الأوامر</button><pre dir="ltr"><code>foreach ($replica in $replicas) {
+    $line = dk exec $replica grep -F &quot;req5-proof-$runId&quot; /var/www/html/storage/logs/laravel.log 2&gt;$null
+    if ($line) { &quot;$replica FOUND&quot;; $line } else { &quot;$replica NO MATCH&quot; }
+}</code></pre></div><p class="read">المسار داخل الحاوية هو <code dir="ltr">/var/www/html/storage/logs/laravel.log</code>. ما في volume مشترك مركّب على <code dir="ltr">storage/logs</code> في إعداد الخامس. ملف الرفع المشترك يُركّب على <code dir="ltr">/var/www/html/storage/app/public</code>، لذلك تظهر صورته على النسخ الثلاث. التقرير المحفوظ من تجربة المشروع يعرض النتائج في <code dir="ltr">state_visibility</code>.</p><div class="outcome"><b>شو بقلها؟</b> «لما انتقل طلب العميل من نسخة للتانية، الثلاثة بيقدروا يوصلوا لنفس بيانات MySQL ونفس Redis ولنفس ملفات الرفع. كل نسخة مع ذلك إلها عملياتها وذاكرتها ونظام ملفاتها المحلي. هون كتبت علامة من النسخة الأولى، فشفتها بالـRedis وبمجلد الرفع من الثلاث، وبملف اللوج المحلي من الأولى بس. سجلات التشغيل العادية بفتحها باسم كل حاوية من Docker.»</div>
+<p class="ref">ملفات تقدر تفتحها بالمقابلة: <a href="../docker-compose.req5.yml"><bdi dir="ltr">docker-compose.req5.yml</bdi></a>، <a href="../backend/my-project/config/logging.php"><bdi dir="ltr">config/logging.php</bdi></a>، <a href="../ops/req5/probe.php"><bdi dir="ltr">probe.php</bdi></a>، <a href="req5-evidence.json"><bdi dir="ltr">req5-evidence.json</bdi></a>.</p></article>
+</section></main>
+<script>
+document.addEventListener('click',async function(event){
+ const button=event.target.closest('button.copy');
+ if(!button)return;
+ const code=button.parentElement.querySelector('pre');
+ try{await navigator.clipboard.writeText(code.textContent);button.textContent='تم النسخ';}
+ catch{const range=document.createRange();range.selectNodeContents(code);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);button.textContent='تحدّد النص · Ctrl+C';}
+ setTimeout(()=>{button.textContent='نسخ الأوامر'},1800);
+});
+</script></body></html>

@@ -1,0 +1,10 @@
+# Local Req6 demonstration. SMTP is reachable only from the Compose network.
+services:
+  mailpit:
+    environment:
+      MP_SMTP_AUTH: 'req6-demo:local-demo-password'
+      MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
+  email-worker:
+    environment:
+      MAIL_USERNAME: req6-demo
+      MAIL_PASSWORD: ${REQ6_DEMO_MAIL_PASSWORD:-local-demo-password}

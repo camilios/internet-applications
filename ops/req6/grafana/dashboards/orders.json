@@ -213,6 +213,44 @@
           }
         }
       ]
+    },
+    {
+      "id": 7,
+      "title": "Failed emails in DLQ",
+      "description": "Ready messages currently held in orders.email.dlq after a permanent failure or exhausted delivery attempts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "req6-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_queue_messages_ready{job=\"rabbitmq\",queue=\"orders.email.dlq\"} and on(job, instance) (up{job=\"rabbitmq\"} == 1)",
+          "legendFormat": "{{queue}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "req6-prom"
+          }
+        }
+      ]
     }
   ]
 }

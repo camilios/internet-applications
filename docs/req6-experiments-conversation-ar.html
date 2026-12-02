@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>سجل محادثة تجارب المتطلب السادس</title>
+  <title>دليل عرض تجارب المتطلب السادس</title>
   <style>
 :root{color-scheme:light;--text:#172d32;--muted:#42595c;--line:#cbd9d9;--white:#fff;--surface:#f2f7f6;--console:#122127;--console-text:#f2f9f8;--accent:#086957;--focus:#ffe4a0;--change:#cfeedb;--link:#075e74}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);background:var(--surface);font:1rem/1.82 "Segoe UI",Tahoma,sans-serif}
@@ -27,17 +27,30 @@ mark,.focus{background:var(--focus);color:#322400}mark code,.marked code{backgro
 .attachment{border:1px dashed #91aaa8;padding:.5rem .65rem;border-radius:.5rem}
 @media (max-width:640px){.contents ol{columns:1}main{padding:.65rem}.fields{min-width:31rem}}
 @media print{body{background:#fff}.hero,.contents,.legend,.experiment{padding:.7rem}.message{background:#fff!important}pre{background:#f0f3f3;color:#122127;white-space:pre-wrap;max-height:none!important}h2,h3,h4{break-after:avoid}}
+
+.terminal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;align-items:start}
+.terminal,.evidence,.grafana-check{border:1px solid var(--line);border-radius:.7rem;padding:.7rem .9rem;min-width:0}
+.terminal h3,.evidence h3,.grafana-check h3{margin-block-start:0}
+.terminal{background:#f4f8f8}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere}.terminal pre code{white-space:inherit}
+.command-item+.command-item{margin-block-start:.85rem}.command-label,.minor{font-size:.91rem;color:var(--muted)}
+.evidence,.grafana-check{margin-block-start:.9rem}.obs-sample+.obs-sample{margin-block-start:.8rem}
+.obs-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.45rem}.obs-heading a{font-size:.9rem}
+.observed-excerpt mark{border-radius:.2em;padding:.1em;box-decoration-break:clone}
+.justification{background:#eef8f3;border-inline-start:3px solid var(--accent);padding:.55rem .72rem;margin-block-start:.75rem}
+.grafana-check{border-inline-start:4px solid var(--accent)}.panel-list{margin:.45rem 0}.panel-list p{margin-block-start:.15rem}
+.transcript-archive{margin-block-start:1rem;padding:.65rem .75rem;border:1px dashed #91aaa8;border-radius:.6rem}
+@media (max-width:760px){.terminal-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
   <header class="hero">
-    <h1>سجل محادثة تجارب المتطلب السادس</h1>
-    <p>من طلب «طيب بدي جرب وقف كل شي ممكن يتوقف» إلى نتيجة Mailpit وطلب تجهيز هذا الملف. المحادثة مرتبة بحسب تسلسلها، مع الأوامر والنتائج والمرفقات الأصلية.</p>
+    <h1>دليل عرض تجارب المتطلب السادس</h1>
+    <p>لكل تجربة أوامر الترمينالين، والحقول المتغيّرة من اللقطة الأصلية، ومكان التحقق في Grafana. المحادثة والأوامر والنتائج والمرفقات الكاملة موجودة تحت كل تجربة.</p>
   </header>
   <nav class="contents" aria-label="انتقل إلى تجربة">
     <h2>انتقل إلى تجربة</h2>
-    <ol><li><a href="#experiment-1">خطة تجربة الخدمات</a></li><li><a href="#experiment-2">عمّال البريد وتنبيه الطابور</a></li><li><a href="#experiment-4">نسخ API وتنبيه أخطاء HTTP</a></li><li><a href="#experiment-6">ناشر Outbox وتجديد جلسة الشراء</a></li><li><a href="#experiment-10">RabbitMQ وعودة قياس الطابور</a></li><li><a href="#experiment-12">خدمة المخزون</a></li><li><a href="#experiment-14">قاعدة بيانات المخزون</a></li><li><a href="#experiment-16">قاعدة بيانات التطبيق الرئيسية</a></li><li><a href="#experiment-18">Redis</a></li><li><a href="#experiment-20">بوابة Nginx</a></li><li><a href="#experiment-22">مجمّع قياسات HTTP</a></li><li><a href="#experiment-25">Prometheus</a></li><li><a href="#experiment-27">واجهة Grafana</a></li><li><a href="#experiment-30">Mailpit وتشخيص تأخّر النشر</a></li><li><a href="#experiment-35">تعطيل Mailpit وإعادة المحاولة</a></li><li><a href="#experiment-39">طلب إعداد هذا الملف</a></li></ol>
+    <ol><li><a href="#experiment-1">تشغيل المعمل وتجهيز العرض</a></li><li><a href="#experiment-api-one">تعطيل نسخة API واحدة أثناء الـ٥٠٠</a></li><li><a href="#experiment-2">عمّال البريد وتنبيه الطابور</a></li><li><a href="#experiment-4">نسخ API وتنبيه أخطاء HTTP</a></li><li><a href="#experiment-6">ناشر Outbox وتجديد جلسة الشراء</a></li><li><a href="#experiment-10">RabbitMQ وعودة قياس الطابور</a></li><li><a href="#experiment-12">خدمة المخزون</a></li><li><a href="#experiment-14">قاعدة بيانات المخزون</a></li><li><a href="#experiment-16">قاعدة بيانات التطبيق الرئيسية</a></li><li><a href="#experiment-18">Redis</a></li><li><a href="#experiment-20">بوابة Nginx</a></li><li><a href="#experiment-22">مجمّع قياسات HTTP</a></li><li><a href="#experiment-25">Prometheus</a></li><li><a href="#experiment-27">واجهة Grafana</a></li><li><a href="#experiment-30">Mailpit وتشخيص تأخّر النشر</a></li><li><a href="#experiment-35">تعطيل Mailpit وإعادة المحاولة</a></li><li><a href="#experiment-39">طلب إعداد هذا الملف</a></li><li><a href="#experiment-dlq-password">كلمة مرور SMTP خاطئة وارتفاع عدّاد DLQ</a></li></ol>
   </nav>
   
 <section class="legend" id="how">
@@ -47,12 +60,39 @@ mark,.focus{background:var(--focus);color:#322400}mark code,.marked code{backgro
     <li><code>[500/500]</code> يعني اكتمال محاولات الدفعة الأصلية. الفحوص تستمر بعدها، ومؤشر الدفعة يبقى عند ٥٠٠.</li>
     <li><code>services</code> حالة حاويات Docker. <code>targets</code> نتيجة آخر سحب للمقاييس. <code>grafana_http</code> و<code>mailpit_http</code> نتيجتا فحص HTTP للواجهتين.</li>
     <li><code>email_queue_ready: 0</code> عينة فيها صفر رسالة جاهزة. <code>email_queue_ready: null</code> ما في قراءة صالحة في هذه اللحظة.</li>
+    <li><code>email_dlq_ready</code> عدد الرسائل الجاهزة في <code>orders.email.dlq</code>. القيمة <code>0</code> تعني أن الطابور فاضي وقت القياس. <code>null</code> تعني أن القياس غير متاح. بتشوف الحقل في لقطات تجربة كلمة المرور الخاطئة.</li>
     <li><code>smtp_copies_by_order: {}</code> تمت قراءة صندوق الجولة وكان فارغاً. <code>null</code> يعني ما في نتيجة للعد. القيمة <code>1</code> بجانب رقم طلب تعني وجود رسالة تأكيد واحدة له في الصندوق.</li>
     <li><code>ALERT</code> سطر مستقل عن JSON يظهر لما يُرصد إشعار <code>firing</code> أو <code>resolved</code> من سجل مستقبل التنبيه.</li>
   </ul>
 </section>
 
-  <section class="experiment" id="experiment-1"><h2>خطة تجربة الخدمات</h2><article class="message user" id="message-1-0"><h3>إنت</h3><div class="message-body"><p>طيب بدي جرب وقف كل شي ممكن يتوقف يعني عدة تجارب
+  <section class="experiment" id="experiment-1"><h2>خطة تجربة الخدمات</h2>
+<div class="demo-card setup-card">
+  <p>إذا المعمل مطفّى ابدأ بـTerminal 2 حتى تشغّل الخدمات، وبعدين انتقل لـTerminal 1 لفحصها وبدء التست.</p>
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <div class="command-item"><p class="command-label">من مجلّد المشروع على جهاز العرض</p><pre dir="ltr"><code>Set-Location &#x27;E:\Projects\internet-applications&#x27;</code></pre></div>
+      <div class="command-item"><p class="command-label">تحقّق من Grafana وPrometheus</p><pre dir="ltr"><code>node .\ops\req6\verify.ts --monitoring-only</code></pre></div>
+      <div class="command-item"><p class="command-label">شغّل التست اليدوي واتركه شغّالاً</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+      <p>عند <code>READY</code> يبدأ الحمل. إذا بدك تعطّل خدمة أثناء الـ٥٠٠، نفّذ أمر Terminal 2 قبل <code>500/500</code>. بعدها يكمّل التست بفحوص <code>/up</code> وبيضل مناسب لباقي تجارب التعطيل.</p>
+      <p>اكتب <code>finish</code> لتسجيل تقرير الجولة بعد التأكد من التعافي.</p>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">من PowerShell ادخل Ubuntu على جهاز العرض</p><pre dir="ltr"><code>wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications</code></pre></div>
+      <div class="command-item"><p class="command-label">شغّل المعمل إذا ما كان شغّالاً</p><pre dir="ltr"><code>bash ops/req6/compose.sh --local-sources up -d --no-build --pull never --wait</code></pre></div>
+      <div class="command-item"><p class="command-label">تأكد من الحاويات والأسماء</p><pre dir="ltr"><code>bash ops/req6/compose.sh ps -a</code></pre></div>
+      <p>نفّذ أوامر التعطيل والاستعادة من هنا، تجربة واحدة بكل مرة. على اللابتوب الثاني استخدم مجلد المشروع الصحيح وخطوات تشغيله. <a href="req6-second-laptop-ar.html">دليل اللابتوب الثاني</a></p>
+    </article>
+  </div>
+  <div class="grafana-check">
+    <h3>اضبط Grafana قبل التجارب</h3>
+    <p>افتح لوحة Orders على آخر ١٥ دقيقة والتحديث كل ٥ ثوانٍ. سجّل وقت أمر التعطيل على المحور الأفقي حتى تقارن الرسم مع Terminal 1. إذا كنت تستعرض جولة محفوظة استعمل <code>dashboard_url</code> منها. <a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a></p>
+    <p>توثق قراءة <code>OBSERVED</code> حالة Docker والقياس وقت الرصد. قارنها مع رمز HTTP أو إشعار <code>ALERT</code> عند الحاجة. <a href="../ops/req6/manual-demo.ts">مصدر التست</a> · <a href="../ops/req6/grafana/dashboards/orders.json">استعلامات اللوحة</a> · <a href="../ops/req6/grafana/provisioning/alerting/rules.yaml">تعريف قواعد التنبيه</a></p>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-1-0"><h3>إنت</h3><div class="message-body"><p>طيب بدي جرب وقف كل شي ممكن يتوقف يعني عدة تجارب
 بس لازم نقلي بالواجهة تبع grafana شو لازم يصير و اتاكد انه تمام</p>
 </div></article><article class="message commentary" id="message-1-1"><h3>تحديث أثناء المتابعة</h3><div class="message-body"><p>عم أراجع استعلامات Grafana حتى نعرف شو المفروض يتغيّر بكل تجربة، وأي نتيجة لازم نتحقق منها بالطرفية. منمشي خدمة خدمة ومنرجّع كل خدمة قبل ما ننتقل للي بعدها.</p>
 </div></article><article class="message assistant" id="message-1-2"><h3>المساعد</h3><div class="message-body"><p>إيه، منجرّب <strong>خدمة واحدة بكل مرة</strong> ونرجّعها قبل التجربة التالية. خلّي <code>manual-demo.ts</code> شغّال وGrafana على <strong>Last 15 minutes</strong> مع تحديث كل <strong>5s</strong>. تجربة نسخة <code>api</code> واحدة أعطت <strong>٥٠٠ رد <code>200</code></strong>. التجارب الجاية رح تبيّن كيف بتتغيّر النتيجة حسب الخدمة اللي تعطلت.</p>
@@ -133,7 +173,110 @@ mark,.focus{background:var(--focus);color:#322400}mark code,.marked code{backgro
 </code></pre>
 <p>في <strong>PowerShell اللي فيه التست</strong> اكتب <code>orders</code> واضغط Enter. في Grafana ركّز على <strong>Email messages waiting</strong>، وفي الطرفية راقب <code>Order HTTP 201</code> ثم <code><mark>email_queue_ready</mark></code> ثم <code><mark>ALERT ... OrderEmailQueueHigh firing</mark></code>. قاعدة التنبيه تحتاج <strong>٥ رسائل جاهزة على الأقل</strong> مع استمرار الشرط خلال <strong>١٠ ثوانٍ</strong> من تقييم Grafana.</p>
 <p>ابعتلي <strong>سطر <code>OBSERVED</code> اللي فيه قيمة <code><mark>email_queue_ready</mark></code></strong> وسطر <code>ALERT</code> إذا ظهر، وقلّي شو ظهر بالرسم. وقتها منتأكد من التراكم والتسليم، وبعطيك أمر إعادة العمّال ومنراقب التعافي سوا.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">email_queue_ready</code></mark> <mark><code dir="ltr">OrderEmailQueueHigh</code></mark> <mark><code dir="ltr">firing</code></mark></div><p>راقب تراكم الرسائل الجاهزة بعد طلبات الشراء، ثم وصول إشعار الطابور إلى الـwebhook.</p></aside></div></article></section><section class="experiment" id="experiment-2"><h2>عمّال البريد وتنبيه الطابور</h2><article class="message user" id="message-2-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">GET /up: unreachable
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">email_queue_ready</code></mark> <mark><code dir="ltr">OrderEmailQueueHigh</code></mark> <mark><code dir="ltr">firing</code></mark></div><p>راقب تراكم الرسائل الجاهزة بعد طلبات الشراء، ثم وصول إشعار الطابور إلى الـwebhook.</p></aside></div></article></details>
+</section>
+<section class="experiment" id="experiment-api-one"><h2>تعطيل نسخة API واحدة أثناء الـ٥٠٠ طلب</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>شغّل السكربت قبل أمر التعطيل. راقب <code>Load</code> وانتظر ما يكون لسه في طلبات قبل <code>500/500</code>. بعد التعطيل تحقق من عدد <code>200</code> ومن عدّادات عناوين النسخ.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">عطّل نسخة واحدة أثناء الحمل</p><pre dir="ltr"><code>docker kill --signal=SIGKILL ecommerce-req6-api-1</code></pre></div><div class="command-item"><p class="command-label">رجّع النسخة نفسها بعد مراقبة الأثر</p><pre dir="ltr"><code>docker start ecommerce-req6-api-1</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="20" data-origin="report">
+  <div class="obs-heading"><strong>قبل تعطيل النسخة</strong><a href="req6-manual-evidence.json">افتح تقرير الجولة</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [20/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-2&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-3&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="97" data-origin="report">
+  <div class="obs-heading"><strong>لقطة التعطّل أثناء الحمل</strong><a href="req6-manual-evidence.json">افتح تقرير الجولة</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [97/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;exited (137)&quot;</mark>,
+    &quot;ecommerce-req6-api-2&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-api-3&quot;: &quot;running (healthy)&quot;
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="500" data-origin="report">
+  <div class="obs-heading"><strong>رجوع النسخة بعد انتهاء الحمل</strong><a href="req6-manual-evidence.json">افتح تقرير الجولة</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;</mark>,
+    &quot;ecommerce-req6-api-2&quot;: &quot;running (healthy)&quot;,
+    &quot;ecommerce-req6-api-3&quot;: &quot;running (healthy)&quot;
+  }
+}</pre>
+</div>
+    <pre dir="ltr">Load: 500/500 {"200": 500}
+{&quot;172.30.65.4:8000&quot;: 239, &quot;172.30.65.3:8000&quot;: 238, &quot;172.30.65.5:8000&quot;: 23}</pre>
+    <p class="justification">اللقطة سجّلت خروج الحاوية الأولى بعد اكتمال ٩٧ محاولة، مع استمرار إرسال باقي الطلبات. عند انتهاء الدفعة رجعت كل الطلبات الـ٥٠٠ بـ200، وعنوان النسخة المعطّلة بقي عند ٢٣ ردّاً في ملخص الدفعة.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Requests by API replica</strong><p>افتح وسيلة الإيضاح عند وقت التعطيل. أشر إلى خط IP النسخة المعطّلة وهو يسطّح بينما خطّا النسختين الباقيتين يستمرّان بالصعود. Nginx ظل يوزّع على النسخ المتاحة.</p></li>
+<li><strong>HTTP errors per minute</strong><p>فرجي أن نتيجة العميل كانت 500 رد ناجح في هذه الجولة. إذا بقي رسم الأخطاء منخفضاً فهالشي يتوافق مع استمرار الردود الناجحة من باقي النسخ.</p></li></ul>
+  </div>
+</div></section><section class="experiment" id="experiment-2"><h2>عمّال البريد وتنبيه الطابور</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>بعد أمر التعطيل في Terminal 2، اكتب <code>orders</code> لإرسال ست محاولات شراء. خليك على السكربت لحد ما يظهر <code>firing</code>، وبعد إعادة العمّال راقب <code>resolved</code>.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL email-worker</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start email-worker</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="3" data-origin="conversation">
+  <div class="obs-heading"><strong>وقت التعطّل</strong><a href="#observed-3">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-email-worker-1&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-email-worker-2&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-email-worker-3&quot;: &quot;exited (137)&quot;</mark>
+  },
+  <mark>&quot;email_queue_ready&quot;: 6</mark>,
+  <mark>&quot;smtp_copies_by_order&quot;: {}</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="8" data-origin="conversation">
+  <div class="obs-heading"><strong>بعد التعافي</strong><a href="#observed-8">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-email-worker-1&quot;: &quot;running&quot;</mark>
+  },
+  <mark>&quot;email_queue_ready&quot;: 0</mark>,
+  <mark>&quot;smtp_copies_by_order&quot;: {&quot;31&quot;: 1, &quot;32&quot;: 1, &quot;33&quot;: 1, &quot;34&quot;: 1, &quot;35&quot;: 1, &quot;36&quot;: 1}</mark>
+}</pre>
+</div>
+    <p class="justification">كل العمّال خرجوا بـ137. ارتفع الجاهز من 0 إلى 6 بينما نجحت عمليات الشراء 31–36. بعد رجوع العمّال نزل الجاهز إلى 0 ووصلت نسخة بريد واحدة لكل طلب. رصد الـwebhook حالتي firing وresolved.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Email messages waiting</strong><p>أشر لارتفاع الخط من 0 إلى 6 ثم هبوطه إلى 0 بعد تشغيل العمال. الخط يقيس رسائل orders.email الجاهزة للسحب، وتتراكم لأن العمال الثلاثة توقّفوا.</p></li>
+<li><strong>Alert rules → OrderEmailQueueHigh</strong><p>راقب انتقال القاعدة إلى Pending ثم حالة التنبيه إذا بقيت الرسائل الجاهزة خمساً على الأقل لمدة 10 ثوانٍ عبر التقييمات. طابق firing وresolved مع سجل Terminal 1.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-2-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">GET /up: unreachable
 GET /up: 200</pre><div class="snapshot" id="observed-1">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
@@ -518,7 +661,56 @@ Order HTTP 201: 36 correlation_id: 276a9d1d-841c-44f3-b2a1-8045d91ab4ec</pre><di
 </code></pre>
 <p>راقب في Grafana رسم <strong>HTTP errors per minute</strong>. المتوقع يطلع خط <code>502</code> أو رمز <code><mark>5xx</mark></code> آخر لأن Nginx بعده شغّال والنسخ خلفه تعطّلت. إذا استمر شرط التنبيه، رح يظهر <code><mark>HttpErrorsHigh firing</mark></code>.</p>
 <p>ابعتلي سطر <code><mark>GET /up:</mark></code> وسطر <code>ALERT</code> إذا ظهر، وقلّي أي رمز شفت بالرسم. خلّي النسخ متوقفة لحدّ ما نشوف الإشعار، وبعدها منرجّعها ومنتأكد من <code>200</code> والتعافي.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">GET /up:</code></mark> <mark><code dir="ltr">5xx</code></mark> <mark><code dir="ltr">HttpErrorsHigh</code></mark> <mark><code dir="ltr">firing</code></mark></div><p>راقب ردّ البوابة وسجل وصول إشعار الأخطاء. استمرار 5xx بعد تعطّل النسخ يحرّك شرط التنبيه.</p></aside></div></article></section><section class="experiment" id="experiment-4"><h2>نسخ API وتنبيه أخطاء HTTP</h2><article class="message user" id="message-4-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">GET /up: 502
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">GET /up:</code></mark> <mark><code dir="ltr">5xx</code></mark> <mark><code dir="ltr">HttpErrorsHigh</code></mark> <mark><code dir="ltr">firing</code></mark></div><p>راقب ردّ البوابة وسجل وصول إشعار الأخطاء. استمرار 5xx بعد تعطّل النسخ يحرّك شرط التنبيه.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-4"><h2>نسخ API وتنبيه أخطاء HTTP</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>خلّي <code>manual-demo.ts</code> شغّال. هو يولّد طلبات <code>GET /up</code> من تلقاء نفسه. راقب <code>502</code> و<code>504</code> ثم <code>HttpErrorsHigh firing</code>. بعد الإعادة ننتظر <code>200</code> ثم <code>resolved</code>.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL api</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start api</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="9" data-origin="conversation">
+  <div class="obs-heading"><strong>النسخ الثلاث متوقفة</strong><a href="#observed-9">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-2&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-3&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-gateway-1&quot;: &quot;running&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    <mark>&quot;gateway&quot;: 1</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="11" data-origin="conversation">
+  <div class="obs-heading"><strong>النسخ الثلاث عادت جاهزة</strong><a href="#observed-11">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-2&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-3&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+    <p class="justification">Nginx بقي شغّالاً وقت تعطّل نسخ Laravel الثلاث. لهذا استلم العميل ردود 5xx من البوابة. بعد إعادة النسخ ظهر 200 ثم وصل إشعار resolved.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>HTTP errors per minute</strong><p>أشر في مفتاح الرسم إلى منحنيَي 502 و504 عند وقت التعطيل. الرسم يجمع أخطاء 4xx و5xx حسب رمز الحالة ضمن آخر دقيقة. طبيعي يضل الرقم مرتفعاً قليلاً بعد عودة الخدمة.</p></li>
+<li><strong>Alert rules → HttpErrorsHigh</strong><p>راقب Pending ثم التنبيه إذا وصلت زيادة 5xx إلى ثلاثة على الأقل ونسبتها تجاوزت 5% ضمن دقيقة واستمر الشرط 10 ثوانٍ عبر التقييمات. إرسال فحوص مستمرة مع API متوقفة يرفع العدد والنسبة.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-4-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">GET /up: 502
 GET /up: 504
 GET /up: 502</pre><div class="snapshot" id="observed-9">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
@@ -687,7 +879,52 @@ GET /up: 502</pre><div class="snapshot" id="observed-9">
 </code></pre>
 <p>بعدها اكتب <code>orders</code> في PowerShell اللي فيه التست. المتوقع إن الطلبات الجديدة ترجع <code><mark>201</mark></code>، ويظل رسم <strong>Email messages waiting</strong> عند الصفر لأن أحداث الطلبات بعدا بانتظار النشر إلى RabbitMQ. وبـ<code><mark>smtp_copies_by_order</mark></code> بتضل ظاهرة رسائل الطلبات السابقة فقط.</p>
 <p>ابعتلي أرقام الطلبات الجديدة وسطر <code>OBSERVED</code> بعد إنشائها. بعدها منرجّع الناشر ومنتأكد إن رسائل هالطلبات وصلت.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">201</code></mark> <mark><code dir="ltr">outbox-publisher</code></mark> <mark><code dir="ltr">email_queue_ready</code></mark> <mark><code dir="ltr">smtp_copies_by_order</code></mark></div><p>شوف إن الطلبات الجديدة رجعت 201، وتحقق من حالة الناشر وعدّ الطابور ورسائل الصندوق.</p></aside></div></article></section><section class="experiment" id="experiment-6"><h2>ناشر Outbox وتجديد جلسة الشراء</h2><article class="message user" id="message-6-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">&gt; orders
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">201</code></mark> <mark><code dir="ltr">outbox-publisher</code></mark> <mark><code dir="ltr">email_queue_ready</code></mark> <mark><code dir="ltr">smtp_copies_by_order</code></mark></div><p>شوف إن الطلبات الجديدة رجعت 201، وتحقق من حالة الناشر وعدّ الطابور ورسائل الصندوق.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-6"><h2>ناشر Outbox وتجديد جلسة الشراء</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>بعد تعطيل الناشر، اكتب <code>orders</code>. راقب نجاح الشراء بـ<code>201</code> وغياب رسائل الدفعة من الصندوق. بالكلام الأصلي ظهر <code>401</code> في الجولة القديمة. سجّل النتيجة ثم استخدم جولة جديدة بالتوكن الجديد إذا تكرر.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL outbox-publisher</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start outbox-publisher</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="13" data-origin="conversation">
+  <div class="obs-heading"><strong>ناشر متوقف بعد شراء الطلبات ٣٧–٤٢</strong><a href="#observed-13">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-outbox-publisher-1&quot;: &quot;exited (137)&quot;</mark>
+  },
+  <mark>&quot;email_queue_ready&quot;: 0</mark>,
+  <mark>&quot;smtp_copies_by_order&quot;: {}</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="17" data-origin="conversation">
+  <div class="obs-heading"><strong>التسليم بعد عودة الناشر</strong><a href="#observed-17">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-outbox-publisher-1&quot;: &quot;running&quot;</mark>
+  },
+  &quot;email_queue_ready&quot;: 0,
+  <mark>&quot;smtp_copies_by_order&quot;: {&quot;37&quot;: 1, &quot;38&quot;: 1, &quot;39&quot;: 1, &quot;40&quot;: 1, &quot;41&quot;: 1, &quot;42&quot;: 1}</mark>
+}</pre>
+</div>
+    <p class="justification">Checkout حفظ الطلبات وأحداث Outbox. مع توقف الناشر بقيت أحداثها بانتظار النشر، فلا رسائل جديدة لهذه الدفعة في RabbitMQ أو Mailpit. بعد رجوعه وصلت رسالة واحدة لكل طلب ٣٧–٤٢.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Email messages waiting</strong><p>عند تعطيل الناشر ابحث عن بقاء خط الجاهز منخفضاً مع استمرار الطلبات في Terminal 1. بعد رجوعه ممكن يصعد لفترة قصيرة أو يظل صفراً في العينات إذا العمال سحبوا الرسائل بين سحبتين.</p></li>
+<li><strong>Mailpit وTerminal 1</strong><p>إذا الرسم ظل صفراً، فرجي الأستاذة القيمة 1 بجانب الطلبات ٣٧–٤٢. هذا يثبت الاستلام للطلبات نفسها، والرسم يقيس فقط الرسائل المتاحة للسحب لحظة القياس.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-6-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">&gt; orders
 Order attempt failed: Checkout HTTP 401
 Order attempt failed: Checkout HTTP 401
 Order attempt failed: Checkout HTTP 401
@@ -1005,7 +1242,57 @@ Order HTTP 201: 42 correlation_id: e2e46dd2-6069-4ad0-8bde-0540539f46f6</pre><di
 </code></pre>
 <p>في Grafana راقب <strong>Email queue depth</strong> و<strong>Email messages waiting</strong>. بعد دورة السحب ممكن يظهر <strong>No data</strong> لأن Prometheus فقد مصدر قياس الطابور. بنفس الوقت، رسوم HTTP بتقدر تضل تتحدّث لأن البوابة ومصدر قياسها شغّالين.</p>
 <p>ابعتلي سطر <code>OBSERVED</code> اللي فيه <strong><code><mark>&quot;rabbitmq&quot;:0</mark></code></strong> و**<code><mark>&quot;email_queue_ready&quot;:null</mark></code>**، وقلّي شو ظهر برسوم الطابور. بعدها منرجّع RabbitMQ ومنتأكد من عودة القياس.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">rabbitmq</code></mark> <mark><code dir="ltr">gateway</code></mark> <mark><code dir="ltr">email_queue_ready</code></mark> <mark><code dir="ltr">No data</code></mark></div><p>هدف RabbitMQ يصير 0، وعدد الجاهز يصير null لأن قراءة القياس فقدت مصدرها. هدف HTTP يبقى قابلاً للسحب.</p></aside></div></article></section><section class="experiment" id="experiment-10"><h2>RabbitMQ وعودة قياس الطابور</h2><article class="message user" id="message-10-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-18">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">rabbitmq</code></mark> <mark><code dir="ltr">gateway</code></mark> <mark><code dir="ltr">email_queue_ready</code></mark> <mark><code dir="ltr">No data</code></mark></div><p>هدف RabbitMQ يصير 0، وعدد الجاهز يصير null لأن قراءة القياس فقدت مصدرها. هدف HTTP يبقى قابلاً للسحب.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-10"><h2>RabbitMQ وعودة قياس الطابور</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>خلّي السكربت شغّالاً وراقب <code>targets.rabbitmq</code> و<code>email_queue_ready</code>. القراءة المطلوبة وقت العطل <code>0</code> للهدف و<code>null</code> لعدد الرسائل.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL rabbitmq</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start rabbitmq</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="18" data-origin="conversation">
+  <div class="obs-heading"><strong>فقد مصدر قياس الطابور</strong><a href="#observed-18">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-rabbitmq-1&quot;: &quot;exited (137)&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    <mark>&quot;rabbitmq&quot;: 0</mark>,
+    <mark>&quot;gateway&quot;: 1</mark>
+  },
+  <mark>&quot;email_queue_ready&quot;: null</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="19" data-origin="conversation">
+  <div class="obs-heading"><strong>عودة قياس الطابور</strong><a href="#observed-19">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-rabbitmq-1&quot;: &quot;running (healthy)&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    <mark>&quot;rabbitmq&quot;: 1</mark>
+  },
+  <mark>&quot;email_queue_ready&quot;: 0</mark>
+}</pre>
+</div>
+    <p class="justification">توقّف RabbitMQ، ففشل سحب قياس الطابور. رجوع null يعني غياب عينة صالحة. بعد الاستعادة عاد السحب وظهرت قيمة 0 رقمية للطابور.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Email queue depth وEmail messages waiting</strong><p>أشر إلى طرف الرسم عند وقت الإيقاف. بعد دورة سحب فاشلة ينقطع ورود النقاط الجديدة وقد يظهر No data عند اختيار فترة كلها أثناء العطل. ممكن تضل النقاط القديمة ضمن آخر 15 دقيقة.</p></li>
+<li><strong>Requests per second</strong><p>راقب وصول نقاط HTTP من المصدر الآخر. بقاء targets.gateway بقيمة 1 يبيّن إن مجمّع HTTP لسه يرد على Prometheus.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-10-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-18">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> توقف RabbitMQ قطع مصدر القياس الخاص بالطابور. القراءة null تعكس فقدان عينة، وhttp-metrics ظل مصدراً صالحاً لقياس HTTP.</p>
@@ -1124,7 +1411,51 @@ Order HTTP 201: 42 correlation_id: e2e46dd2-6069-4ad0-8bde-0540539f46f6</pre><di
 <li>محاولة الشراء تحتاج تحجز مخزون. إذا رجعت برد <code>4xx</code> أو <code>5xx</code>، المفروض يظهر أثرها في <strong>HTTP errors per minute</strong> بعد دورة التحديث.</li>
 </ul>
 <p>ابعتلي أول سطر <code><mark>Order attempt failed</mark></code> مع رمز HTTP، وسطر <code>OBSERVED</code> اللي فيه حالة <code><mark>inventory-service</mark></code>. بعدها منرجّع الخدمة ومنتأكد إن الشراء رجع ينجح.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">inventory-service</code></mark> <mark><code dir="ltr">Order attempt failed</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>راقب حالة خدمة المخزون ورمز رد عملية الشراء، وفصّلها عن فحص /up العام.</p></aside></div></article></section><section class="experiment" id="experiment-12"><h2>خدمة المخزون</h2><article class="message user" id="message-12-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-20">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">inventory-service</code></mark> <mark><code dir="ltr">Order attempt failed</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>راقب حالة خدمة المخزون ورمز رد عملية الشراء، وفصّلها عن فحص /up العام.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-12"><h2>خدمة المخزون</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>بعد ما تشوف خدمة المخزون <code>exited</code> اكتب <code>orders</code>. كرّر دفعة بعد ما ترجع الخدمة وتصبح جاهزة لاستقبال gRPC.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL inventory-service</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start inventory-service</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="20" data-origin="conversation">
+  <div class="obs-heading"><strong>تعطّل خدمة المخزون</strong><a href="#observed-20">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-inventory-service-1&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-inventory-mysql-1&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="21" data-origin="conversation">
+  <div class="obs-heading"><strong>رجوع عملية المخزون</strong><a href="#observed-21">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-inventory-service-1&quot;: &quot;running&quot;</mark>,
+    &quot;ecommerce-req6-inventory-mysql-1&quot;: &quot;running (healthy)&quot;
+  }
+}</pre>
+</div>
+    <p class="justification">فشلت عمليات Checkout الست بـ503 وقت توقف خدمة الحجز. أول دفعة بعد إعادة الخدمة كانت مختلطة، وبعد اكتمال الجاهزية رجعت الدفعة التالية كلها 201 للطلبات ٤٦–٥١. دليل استعادة الشراء هو 201.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>HTTP errors per minute</strong><p>حدد وقت تنفيذ orders وراقب خط 503. انتهاء أخطاء الشراء بعد استعادة خدمة gRPC يدل على رجوع مسار الحجز.</p></li>
+<li><strong>Requests per second</strong><p>ممكن تضل ترى حركة فحوص /up لأن API ترسل استجابة صحة محلية. لشرح أثر تعطل المخزون اعرض رمز Checkout بالتزامن مع الرسم.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-12-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-20">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> حاوية المخزون تعطلت، بينما بقيت حاويات API سليمة بفحصها المحلي. تجربة الشراء أظهرت الأثر عبر 503.</p>
@@ -1312,7 +1643,50 @@ Order HTTP 201: 51 correlation_id: cd9bc5da-5c5a-4317-8b30-60fdeead2fac</pre></d
 </code></pre>
 <p>هون منستخدم <code>stop</code> حتى تنهي MySQL عملياتها بشكل منظّم. لما تظهر القاعدة <code>exited</code> في <code>OBSERVED</code>، اكتب <code>orders</code> في PowerShell. المتوقع تظل خدمة <code>inventory-service</code> بحالة <code>running</code>، وتفشل محاولة الشراء لأن حجز المخزون بحاجة للقاعدة.</p>
 <p>في Grafana راقب <strong>HTTP errors per minute</strong>. ابعتلي أول سطر <code><mark>Order attempt failed</mark></code> مع رمز HTTP، وقلّي إذا ظهر نفس الرمز بالرسم.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">inventory-mysql</code></mark> <mark><code dir="ltr">Order attempt failed</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>حاوية قاعدة المخزون هي التي تتوقف بينما عملية خدمة المخزون تبقى موجودة. رمز خطأ الشراء يبيّن أثر فقدان القاعدة.</p></aside></div></article></section><section class="experiment" id="experiment-14"><h2>قاعدة بيانات المخزون</h2><article class="message user" id="message-14-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-23">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">inventory-mysql</code></mark> <mark><code dir="ltr">Order attempt failed</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>حاوية قاعدة المخزون هي التي تتوقف بينما عملية خدمة المخزون تبقى موجودة. رمز خطأ الشراء يبيّن أثر فقدان القاعدة.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-14"><h2>قاعدة بيانات المخزون</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>أرسل <code>orders</code> بعد خروج <code>inventory-mysql</code>. بعد الإعادة انتظر <code>running (healthy)</code> للقاعدة ثم أعد أمر الشراء.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh stop inventory-mysql</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start inventory-mysql</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="23" data-origin="conversation">
+  <div class="obs-heading"><strong>قاعدة المخزون متوقفة</strong><a href="#observed-23">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-inventory-mysql-1&quot;: &quot;exited (0)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-inventory-service-1&quot;: &quot;running&quot;</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="24" data-origin="conversation">
+  <div class="obs-heading"><strong>قاعدة المخزون عادت سليمة</strong><a href="#observed-24">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-inventory-mysql-1&quot;: &quot;running (healthy)&quot;</mark>,
+    &quot;ecommerce-req6-inventory-service-1&quot;: &quot;running&quot;
+  }
+}</pre>
+</div>
+    <p class="justification">خرجت قاعدة المخزون برمز 0 بعد إيقاف منظّم. بقيت عملية خدمة المخزون running، لكن الحجز فقد الوصول لبياناته، فكانت نتيجة الشراء 503. بعد رجوع القاعدة نجحت الطلبات ٥٢–٥٧ بـ201.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>HTTP errors per minute</strong><p>أشر لمنحنى 503 عند تنفيذ orders. يمكن أن يرتفع الخط مع بقاء عملية المخزون running، لأن gRPC تحتاج قاعدة البيانات للحجز. بعد دفعة 201 ينخفض الأثر حسب نافذة الدقيقة.</p></li>
+<li><strong>Alert rules → HttpErrorsHigh</strong><p>في هذه الجولة ظهر إشعار resolved بعد عودة القاعدة. عند إعادة التجربة وجود firing يتبع نسبة وعدد 5xx ومدة استمرار الشرط.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-14-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-23">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> قاعدة المخزون أوقفت بشكل منظّم، فسجّل Docker الخروج 0. عملية الخدمة بقيت شغالة، وفشل الشراء وقت حجز المخزون.</p>
@@ -1458,7 +1832,50 @@ Order HTTP 201: 57 correlation_id: e0be118a-a2b9-4776-badb-bfce7442df2c</pre></d
 </code></pre>
 <p>لما تشوف <code><mark>ecommerce-req6-mysql-1</mark></code> بحالة <code>exited</code>، اكتب <code>orders</code> في PowerShell. المتوقع يفشل مسار الشراء لأن التطبيق بحاجة لقاعدة البيانات لقراءة المستخدم وحفظ الطلب. ممكن يضل <code>/up</code> يرجع <code>200</code> لأنه فحص منفصل. في Grafana، راقب <strong>HTTP errors per minute</strong> وسجّل رمز الخطأ اللي ظهر فعلياً.</p>
 <p>ابعتلي سطر <code>OBSERVED</code> وأول سطر <code><mark>Order attempt failed</mark></code>. بعدها منرجّع <code>mysql</code> ومنجرّب الشراء مرة ثانية.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">ecommerce-req6-mysql-1</code></mark> <mark><code dir="ltr">Order attempt failed</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>راقب حالة mysql الرئيسية والخطأ في مسار الشراء. الرسم يُظهر الرمز الذي استلمه العميل فعلياً.</p></aside></div></article></section><section class="experiment" id="experiment-16"><h2>قاعدة بيانات التطبيق الرئيسية</h2><article class="message user" id="message-16-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-25">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">ecommerce-req6-mysql-1</code></mark> <mark><code dir="ltr">Order attempt failed</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>راقب حالة mysql الرئيسية والخطأ في مسار الشراء. الرسم يُظهر الرمز الذي استلمه العميل فعلياً.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-16"><h2>قاعدة بيانات التطبيق الرئيسية</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>بعد خروج <code>mysql</code> اكتب <code>orders</code> وراقب ردود الشراء، ثم كرّرها بعد ظهور <code>running (healthy)</code>.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh stop mysql</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start mysql</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="25" data-origin="conversation">
+  <div class="obs-heading"><strong>قاعدة التطبيق خارج الخدمة</strong><a href="#observed-25">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-mysql-1&quot;: &quot;exited (0)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-inventory-mysql-1&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="26" data-origin="conversation">
+  <div class="obs-heading"><strong>قاعدة التطبيق تعافت</strong><a href="#observed-26">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-mysql-1&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+    <p class="justification">أثناء توقف قاعدة التطبيق عادت ست محاولات بـ500. وبعد رجوعها نجحت الطلبات ٥٨–٦٣. فحوص /up تستمر، وطلبات الشراء تحتاج قاعدة التطبيق لقراءة المستخدم وحفظ الطلب.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>HTTP errors per minute</strong><p>اختر خط 500 قرب وقت orders. الرسم يبين عدد الأخطاء ضمن الدقيقة، لذلك ممكن ترتفع القراءة بدون انتقال القاعدة لحالة التنبيه.</p></li>
+<li><strong>Alert rules → HttpErrorsHigh</strong><p>القاعدة تشترط ثلاثة أخطاء 5xx على الأقل ونسبة أعلى من 5% خلال دقيقة، واستمرار الشرط 10 ثوانٍ عبر التقييم. كمثال، ٦ أخطاء مع ١٢٠ نجاحاً تعني نحو ٤٫٨٪. هذه النسبة مثال للشرح وممكن تختلف عن الجولة الحية.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-16-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-25">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> خرجت MySQL الرئيسية بشكل منظّم. التطبيق ما زال يرصد نسخ API حية، ومحاولات الشراء الست أعادت 500.</p>
@@ -1622,7 +2039,49 @@ Order HTTP 201: 63 correlation_id: d6484f8b-cdc1-4404-a804-d4cb4096d525</pre></d
 </code></pre>
 <p>لما يظهر <code><mark>ecommerce-req6-redis-1</mark></code> بحالة <code>exited</code>، اكتب <code><mark>orders</mark></code> في PowerShell. هالطلبات بتمرّ عبر تحديد معدل الطلبات، والتطبيق يستخدم Redis للكاش. راقب رمز الرد الفعلي في الطرفية، وإذا ظهر <code>4xx</code> أو <code>5xx</code> دور عليه في <strong>HTTP errors per minute</strong> في Grafana. ممكن يضل <code>/up</code> يرجع <code>200</code> بهالوقت.</p>
 <p>ابعتلي سطر <code>OBSERVED</code> اللي فيه حالة Redis وأول نتيجة من <code><mark>orders</mark></code>. بعدها منرجّع Redis ومنتأكد من التعافي.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">ecommerce-req6-redis-1</code></mark> <mark><code dir="ltr">orders</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>انتظر خروج Redis ثم جرّب checkout. الكاش وتحديد معدل الطلبات يكشّفان الاعتماد على Redis.</p></aside></div></article></section><section class="experiment" id="experiment-18"><h2>Redis</h2><article class="message user" id="message-18-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-27">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">ecommerce-req6-redis-1</code></mark> <mark><code dir="ltr">orders</code></mark> <mark><code dir="ltr">HTTP errors per minute</code></mark></div><p>انتظر خروج Redis ثم جرّب checkout. الكاش وتحديد معدل الطلبات يكشّفان الاعتماد على Redis.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-18"><h2>Redis</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>بعد ظهور Redis بحالة <code>exited</code> اكتب <code>orders</code>. أعد نفس الإجراء بعد عودتها إلى <code>healthy</code>.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL redis</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start redis</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="27" data-origin="conversation">
+  <div class="obs-heading"><strong>Redis متوقف</strong><a href="#observed-27">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-redis-1&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-mysql-1&quot;: &quot;running (healthy)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-api-1&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="28" data-origin="conversation">
+  <div class="obs-heading"><strong>Redis عاد سليماً</strong><a href="#observed-28">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-redis-1&quot;: &quot;running (healthy)&quot;</mark>
+  }
+}</pre>
+</div>
+    <p class="justification">مسار الشراء يستخدم Redis للكاش وتحديد معدل الطلبات. عند تعطيله عادت المحاولات الست بـ500، وبعد تعافيه رجعت الطلبات ٦٤–٦٩ بـ201.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>HTTP errors per minute</strong><p>حدد وقت دفعة orders وراقب خط 500، ثم شوفه ينخفض بعد رجوع الطلبات الناجحة. اللوحة بتقيس الأثر على طلبات HTTP، وحالة Redis نفسها موجودة في OBSERVED.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-18-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-27">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> تعطلت Redis أثناء الجولة. أخطاء 500 ظهرت عند طلب الشراء الذي يمر بمسار يستخدم Redis.</p>
@@ -1780,7 +2239,55 @@ Order HTTP 201: 69 correlation_id: 5caee609-a5e0-4bac-8ff8-3a74413ee3dc</pre></d
 <p>خلّي التست يرسل فحوص <code>/up</code>. المتوقع تشوف <strong><code><mark>GET /up: unreachable</mark></code></strong>. في Grafana، راقب <strong>Requests per second</strong>. المفروض ينزل تدريجياً مع خروج الطلبات القديمة من نافذة الدقيقة.</p>
 <p>ممكن تضل قيمة <code><mark>targets.gateway: 1</mark></code>، لأن هذا الهدف بفحص مجمّع القياسات <code>http-metrics</code>، وحاوية Nginx هي <code><mark>ecommerce-req6-gateway-1</mark></code>.</p>
 <p>ابعتلي سطر <code>GET /up:</code> وسطر <code>OBSERVED</code> اللي فيه حالة حاوية البوابة. بعدها منرجّعها ومنتأكد من عودة <code>200</code> ومعدل الطلبات.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">GET /up: unreachable</code></mark> <mark><code dir="ltr">targets.gateway: 1</code></mark> <mark><code dir="ltr">ecommerce-req6-gateway-1</code></mark> <mark><code dir="ltr">Requests per second</code></mark></div><p>راقب unreachable من فحص البوابة وحالة حاوية Nginx. targets.gateway يقيس المجمّع، والذي ممكن يظل عند 1.</p></aside></div></article></section><section class="experiment" id="experiment-20"><h2>بوابة Nginx</h2><article class="message user" id="message-20-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">GET /up: unreachable</pre><div class="snapshot" id="observed-29">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">GET /up: unreachable</code></mark> <mark><code dir="ltr">targets.gateway: 1</code></mark> <mark><code dir="ltr">ecommerce-req6-gateway-1</code></mark> <mark><code dir="ltr">Requests per second</code></mark></div><p>راقب unreachable من فحص البوابة وحالة حاوية Nginx. targets.gateway يقيس المجمّع، والذي ممكن يظل عند 1.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-20"><h2>بوابة Nginx</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>خلّي فحوص <code>/up</code> تشتغل تلقائياً، وراقب <code>GET /up: unreachable</code> ثم <code>GET /up: 200</code> عند استعادة البوابة.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL gateway</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start gateway</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="29" data-origin="conversation">
+  <div class="obs-heading"><strong>بوابة Nginx متوقفة</strong><a href="#observed-29">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-gateway-1&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-http-metrics-1&quot;: &quot;running (healthy)&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    <mark>&quot;gateway&quot;: 1</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="30" data-origin="conversation">
+  <div class="obs-heading"><strong>البوابة عادت</strong><a href="#observed-30">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-gateway-1&quot;: &quot;running&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    &quot;gateway&quot;: 1
+  }
+}</pre>
+</div>
+    <p class="justification">العميل فقد الاتصال لما توقفت Nginx. بقي targets.gateway عند 1 لأن هدف السحب بهذا الاسم هو مجمّع القياسات http-metrics. لما رجعت البوابة، عاد /up إلى 200.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Requests per second</strong><p>راقب الخطوط وهي تقترب من الصفر بعد ما تطلع الطلبات القديمة من نافذة الدقيقة. وقت التعطيل طلبات العميل ما وصلت لبوابة تسجّلها.</p></li>
+<li><strong>Requests by API replica</strong><p>العدادات المتراكمة ممكن تظل ظاهرة ويميل الخط للتسطح لأن المجمّع شغال بدون عينات طلب جديدة. بعد رجوع البوابة راقب عودة الزيادة.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-20-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">GET /up: unreachable</pre><div class="snapshot" id="observed-29">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> توقفت Nginx نفسها وصار فحص /up غير قابل للوصول. هدف Prometheus المسمى gateway ظل 1 لأنه يجمع من http-metrics.</p>
@@ -1925,7 +2432,68 @@ Order HTTP 201: 69 correlation_id: 5caee609-a5e0-4bac-8ff8-3a74413ee3dc</pre></d
 </code></pre>
 <p>راقب في Grafana <strong>Requests per second</strong> و<strong>Requests by API replica</strong>. بعد دورة سحب Prometheus، رح ينقطع تحديث رسوم HTTP عند طرف الرسم. <strong>رسوم الطابور</strong> ممكن تضل تتحدّث لأن مصدرها RabbitMQ.</p>
 <p>ابعتلي سطر <code>OBSERVED</code> اللي فيه <strong><code><mark>&quot;gateway&quot;:0</mark></code></strong> و**<code><mark>&quot;rabbitmq&quot;:1</mark></code>**، وقلّي إذا توقّف تحديث رسوم HTTP. بعدها منرجّع مجمّع القياسات.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">gateway</code></mark> <mark><code dir="ltr">rabbitmq</code></mark> <mark><code dir="ltr">Requests per second</code></mark> <mark><code dir="ltr">Requests by API replica</code></mark></div><p>ركّز على gateway: 0 مع rabbitmq: 1. صار مصدر بيانات HTTP غير متاح بينما مصدر بيانات الطابور لسه شغّال.</p></aside></div></article></section><section class="experiment" id="experiment-22"><h2>مجمّع قياسات HTTP</h2><article class="message user" id="message-22-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-31">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">gateway</code></mark> <mark><code dir="ltr">rabbitmq</code></mark> <mark><code dir="ltr">Requests per second</code></mark> <mark><code dir="ltr">Requests by API replica</code></mark></div><p>ركّز على gateway: 0 مع rabbitmq: 1. صار مصدر بيانات HTTP غير متاح بينما مصدر بيانات الطابور لسه شغّال.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-22"><h2>مجمّع قياسات HTTP</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>السكربت يواصل فحص البوابة. ركّز على <code>targets.gateway</code> وهي تنزل لـ0، ثم تأكد من <code>running (healthy)</code> وعودة القيمة إلى 1.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL http-metrics</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start http-metrics</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="31" data-origin="conversation">
+  <div class="obs-heading"><strong>هدف مقاييس HTTP متوقف</strong><a href="#observed-31">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-http-metrics-1&quot;: &quot;exited (137)&quot;</mark>,
+    <mark>&quot;ecommerce-req6-gateway-1&quot;: &quot;running&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    <mark>&quot;gateway&quot;: 0</mark>,
+    <mark>&quot;rabbitmq&quot;: 1</mark>
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="32" data-origin="conversation">
+  <div class="obs-heading"><strong>العملية قيد الإقلاع</strong><a href="#observed-32">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-http-metrics-1&quot;: &quot;running (health: starting)&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    &quot;gateway&quot;: 0
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="33" data-origin="conversation">
+  <div class="obs-heading"><strong>هدف السحب تعافى</strong><a href="#observed-33">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-http-metrics-1&quot;: &quot;running (healthy)&quot;</mark>
+  },
+  &quot;targets&quot;: {
+    <mark>&quot;gateway&quot;: 1</mark>,
+    &quot;rabbitmq&quot;: 1
+  }
+}</pre>
+</div>
+    <p class="justification">غياب المجمّع يخلي Prometheus يفقد هدف HTTP مع بقاء بوابة HTTP وRabbitMQ شغّالين. تشغيل العملية يظهر أولاً starting ثم healthy، ثم يؤكد gateway: 1 نجاح السحب.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Requests by API replica وRequests per second</strong><p>أشر إلى فجوة آخر الرسم أثناء العطل مع بقاء البوابة حية. بعد الاستعادة تبدأ عدّادات المجمّع من جديد، ورسم المعدّل يحتاج عينات جديدة ليحسب الفرق.</p></li>
+<li><strong>Email messages waiting</strong><p>راقب استمرار نقاط الطابور أثناء غياب عينات HTTP. الطلبات مصدرها http-metrics والطابور مصدره RabbitMQ.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-22-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-31">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> خرج مجمّع HTTP فجأة. قراءة gateway صارت 0 بينما RabbitMQ ما زال يوفر قياس الطابور.</p>
@@ -2139,7 +2707,53 @@ Order HTTP 201: 69 correlation_id: 5caee609-a5e0-4bac-8ff8-3a74413ee3dc</pre></d
 </code></pre>
 <p>في Grafana، اللوحة نفسها بتضل مفتوحة. عند التحديث التالي، توقّع خطأ بمصدر البيانات على رسوم <strong>HTTP</strong> و<strong>طابور البريد</strong> لأن الاثنين بيقرؤوا من Prometheus.</p>
 <p>ابعتلي سطر <code><mark>OBSERVED</mark></code> اللي فيه <strong><code><mark>&quot;prometheus&quot;:&quot;unreachable&quot;</mark></code></strong> وقلّي شو ظهر على الرسوم. بعدها منرجّع Prometheus ومنتأكد إن البيانات عادت.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">prometheus</code></mark> <mark><code dir="ltr">unreachable</code></mark> <mark><code dir="ltr">OBSERVED</code></mark></div><p>فرق بين وصول Grafana نفسها وفقد Prometheus كمصدر للرسوم.</p></aside></div></article></section><section class="experiment" id="experiment-25"><h2>Prometheus</h2><article class="message user" id="message-25-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-34">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">prometheus</code></mark> <mark><code dir="ltr">unreachable</code></mark> <mark><code dir="ltr">OBSERVED</code></mark></div><p>فرق بين وصول Grafana نفسها وفقد Prometheus كمصدر للرسوم.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-25"><h2>Prometheus</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>خلّي السكربت شغّالاً وراقب <code>prometheus: unreachable</code> و<code>targets: null</code>. تابع رجوعهما بعد إعادة التشغيل.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL prometheus</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start prometheus</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="34" data-origin="conversation">
+  <div class="obs-heading"><strong>مصدر بيانات Grafana غير متاح</strong><a href="#observed-34">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-prometheus-1&quot;: &quot;exited (137)&quot;</mark>
+  },
+  <mark>&quot;prometheus&quot;: &quot;unreachable&quot;</mark>,
+  <mark>&quot;targets&quot;: null</mark>,
+  <mark>&quot;email_queue_ready&quot;: null</mark>,
+  <mark>&quot;grafana_http&quot;: &quot;200&quot;</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="35" data-origin="conversation">
+  <div class="obs-heading"><strong>استعادة السحب</strong><a href="#observed-35">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  <mark>&quot;prometheus&quot;: &quot;reachable&quot;</mark>,
+  <mark>&quot;targets&quot;: {&quot;rabbitmq&quot;: 1, &quot;gateway&quot;: 1}</mark>,
+  <mark>&quot;email_queue_ready&quot;: 0</mark>,
+  &quot;grafana_http&quot;: &quot;200&quot;
+}</pre>
+</div>
+    <p class="justification">واجهتا HTTP للتطبيق وGrafana ممكن تظل متاحة. التست عجز عن استعلام Prometheus نفسه، لذلك ما قدر يجيب حالة الأهداف أو عدد الرسائل. بعد الاستعادة رجعت القيم.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>لوحة Orders · Monitoring &amp; Observability</strong><p>حدّث اللوحة وراقب خطأ الاتصال بمصدر البيانات عند طرف رسوم HTTP والطابور أو رمز الخطأ على اللوحات. الاثنان يعتمدوا على Prometheus. افتح تفاصيل رسالة اللوحة إذا بدك تتأكد من المصدر.</p></li>
+<li><strong>Requests per second وEmail messages waiting</strong><p>بعد تشغيل Prometheus، تحقق من رجوع نقاط جديدة للرسمين وظهور الهدفين عند 1. محتوى الصفحة كان متاحاً لأن عملية Grafana ظلت تعمل.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-25-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-34">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> انقطع Prometheus نفسه، فتوقفت قراءة أهداف القياس والطابور. بقي فحص HTTP لواجهة Grafana عند 200.</p>
@@ -2281,7 +2895,71 @@ Order HTTP 201: 69 correlation_id: 5caee609-a5e0-4bac-8ff8-3a74413ee3dc</pre></d
 </code></pre>
 <p>اعمِل Refresh لصفحة Grafana. المتوقع إن المتصفح يفقد الاتصال بالواجهة، بينما يضل Prometheus شغّال وهدفاه عند <code>1</code>.</p>
 <p>ابعتلي سطر <code>OBSERVED</code> اللي فيه <strong><code><mark>&quot;grafana_http&quot;:&quot;unreachable&quot;</mark></code></strong> وقلّي شو ظهر بالمتصفح. بعدها منرجّع Grafana ومنتأكد إن الرسوم رجعت تعرض البيانات.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">grafana_http</code></mark> <mark><code dir="ltr">unreachable</code></mark> <mark><code dir="ltr">reachable</code></mark></div><p>اختبر واجهة Grafana في المتصفح وحقل الصحة في الطرفية. جمع Prometheus ممكن يكمل أثناء عطل الواجهة.</p></aside></div></article></section><section class="experiment" id="experiment-27"><h2>واجهة Grafana</h2><article class="message user" id="message-27-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-36">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">grafana_http</code></mark> <mark><code dir="ltr">unreachable</code></mark> <mark><code dir="ltr">reachable</code></mark></div><p>اختبر واجهة Grafana في المتصفح وحقل الصحة في الطرفية. جمع Prometheus ممكن يكمل أثناء عطل الواجهة.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-27"><h2>واجهة Grafana</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>اترك التست شغّالاً، وراقب <code>grafana_http</code> وهي تنتقل من <code>200</code> إلى <code>unreachable</code>. بعد التشغيل ننتظر 200 وحدّث المتصفح.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL grafana</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start grafana</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="36" data-origin="conversation">
+  <div class="obs-heading"><strong>القراءة قبل التعطيل</strong><a href="#observed-36">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-grafana-1&quot;: &quot;running&quot;</mark>
+  },
+  <mark>&quot;grafana_http&quot;: &quot;200&quot;</mark>,
+  <mark>&quot;prometheus&quot;: &quot;reachable&quot;</mark>,
+  <mark>&quot;targets&quot;: {&quot;rabbitmq&quot;: 1, &quot;gateway&quot;: 1}</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="37" data-origin="conversation">
+  <div class="obs-heading"><strong>انقطاع واجهة Grafana</strong><a href="#observed-37">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-grafana-1&quot;: &quot;exited (137)&quot;</mark>
+  },
+  <mark>&quot;grafana_http&quot;: &quot;unreachable&quot;</mark>,
+  &quot;prometheus&quot;: &quot;reachable&quot;,
+  &quot;targets&quot;: {
+    &quot;rabbitmq&quot;: 1,
+    &quot;gateway&quot;: 1
+  }
+}</pre>
+</div>
+<div class="obs-sample" data-source="38" data-origin="conversation">
+  <div class="obs-heading"><strong>Grafana تعمل في الجولة التالية</strong><a href="#observed-38">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [150/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-grafana-1&quot;: &quot;running&quot;</mark>
+  },
+  <mark>&quot;grafana_http&quot;: &quot;200&quot;</mark>,
+  &quot;prometheus&quot;: &quot;reachable&quot;,
+  &quot;targets&quot;: {
+    &quot;rabbitmq&quot;: 1,
+    &quot;gateway&quot;: 1
+  }
+}</pre>
+</div>
+    <p class="justification">عند إيقاف Grafana تعذّر فحص HTTP الخاص بها، بينما Prometheus ظل reachable والهدفان بقيا عند 1. جمع المقاييس استمر رغم فقدان واجهة العرض.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>صفحة Grafana على 3006</strong><p>اعمِل تحديث كامل ولاحظ أن المتصفح يفقد الاتصال بالواجهة. عند رجوع الخدمة افتح نفس اللوحة وتأكد إن آخر نقاط المقاييس تظهر. وجود الصفحة بعد الرجوع يبرهن تشغيل واجهة العرض.</p></li>
+<li><strong>Prometheus Targets على 9096</strong><p>أثناء توقف الواجهة ممكن تتأكد مباشرة من بقاء هدفي gateway وrabbitmq بحالة UP. هذا يوضح أن التخزين والسحب منفصلان عن عرض الرسوم.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-27-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-36">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> هذه القراءة سُجلت وGrafana ما زالت قادرة على الرد بـ200. نحتاج قراءة مؤرخة بعد التعطيل لإثبات الأثر.</p>
@@ -2431,7 +3109,55 @@ Order HTTP 201: 69 correlation_id: 5caee609-a5e0-4bac-8ff8-3a74413ee3dc</pre></d
 <pre><code class="language-text">finish
 </code></pre>
 <p>ابعتلي سطر <code><mark>Manual observation saved:</mark></code>. بعدها منشغّل جولة جديدة بتقرير منفصل، ومنتأكد أول شي إن طلبات جديدة عم توصل إلى Mailpit قبل ما نعطّله.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">Manual observation saved:</code></mark></div><p>احفظ مسار التقرير الحالي. الجولة الجديدة لها حساب تجريبي وعداد بريد خاص بها.</p></aside></div></article></section><section class="experiment" id="experiment-30"><h2>Mailpit وتشخيص تأخّر النشر</h2><article class="message user" id="message-30-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">Manual observation saved: C:\Users\Lenovo\AppData\Local\Temp\req6-outbox-20261201-125304\req6-manual-evidence.json</pre></div></article><article class="message assistant" id="message-30-1"><h3>المساعد</h3><div class="message-body"><p>انحفظ التقرير. <strong>خلّي Mailpit شغّال</strong> وافتح جولة جديدة من نفس نافذة PowerShell:</p>
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">Manual observation saved:</code></mark></div><p>احفظ مسار التقرير الحالي. الجولة الجديدة لها حساب تجريبي وعداد بريد خاص بها.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-30"><h2>Mailpit وتشخيص تأخّر النشر</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>شغّل جولة جديدة إذا خلصت الحد ٦٠ محاولة أو حفظت الجولة السابقة. بعد <code>READY</code> اكتب <code>orders</code> لتكوين خط أساس لبريد Mailpit.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <p>خلّي Mailpit شغّالاً. إذا نجح الشراء وظل صندوق الجولة فارغاً، افحص سجل الناشر والعامل لنفس correlation_id. في هذه الجولة ظهرت حلقة recovering واضطررنا نعيد تشغيل الناشر وحده.</p>
+      <div class="command-item"><p class="command-label">افحص سجل الطلب التجريبي ٧٠</p><pre dir="ltr"><code>bash ops/req6/compose.sh logs --since 15m --tail 300 outbox-publisher email-worker 2&gt;&amp;1 | grep -E &#x27;1d8555be-a83c-4b57-8b42-7159019173b0|Outbox publisher recovering|Order email worker recovering&#x27;</code></pre></div><div class="command-item"><p class="command-label">إذا ثبتت حلقة recovering في هذه الجولة</p><pre dir="ltr"><code>docker restart ecommerce-req6-outbox-publisher-1</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="38" data-origin="conversation">
+  <div class="obs-heading"><strong>الطلبات محفوظة والصندوق فارغ لهذه الجولة</strong><a href="#observed-38">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [150/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-outbox-publisher-1&quot;: &quot;running&quot;</mark>
+  },
+  <mark>&quot;mailpit_http&quot;: &quot;200&quot;</mark>,
+  <mark>&quot;email_queue_ready&quot;: 0</mark>,
+  <mark>&quot;smtp_copies_by_order&quot;: {}</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="39" data-origin="conversation">
+  <div class="obs-heading"><strong>الناشر سلّم بعد إعادة تشغيله</strong><a href="#observed-39">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    &quot;ecommerce-req6-outbox-publisher-1&quot;: &quot;running&quot;
+  },
+  &quot;mailpit_http&quot;: &quot;200&quot;,
+  &quot;email_queue_ready&quot;: 0,
+  <mark>&quot;smtp_copies_by_order&quot;: {&quot;70&quot;: 1, &quot;71&quot;: 1, &quot;72&quot;: 1, &quot;73&quot;: 1, &quot;74&quot;: 1, &quot;75&quot;: 1}</mark>
+}</pre>
+</div>
+    <p class="justification">الناشر كان running في Docker لكنه ظل يسجّل recovering. بعد إعادة تشغيله ظهر تأكيد النشر، وعالج عامل البريد الطلب ٧٠. ثم رصد الصندوق نسخة واحدة لكل طلب من ٧٠ إلى ٧٥. السجل المرسل يثبت التعافي بعد إعادة التشغيل، وسبب تعثّر الناشر الدقيق ما زال بحاجة لتشخيص.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Email messages waiting</strong><p>قد يظل الرسم عند الصفر عندما لا يصل حدث جديد إلى الطابور، أو عندما يسحبه العامل بسرعة بعد استئناف النشر. اعرض الفرق بين نتيجتي OBSERVED لتبيّن أي حالة صارت.</p></li>
+<li><strong>Mailpit وTerminal 2</strong><p>افتح Mailpit على 8026 وبيّن وصول ٧٠–٧٥. سطور Outbox publication confirmed وOrder email processed لنفس correlation_id تشرح أين كان التأخير وكيف اكتمل التسليم.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-30-0"><h3>إنت</h3><div class="message-body"><pre class="console" dir="ltr">Manual observation saved: C:\Users\Lenovo\AppData\Local\Temp\req6-outbox-20261201-125304\req6-manual-evidence.json</pre></div></article><article class="message assistant" id="message-30-1"><h3>المساعد</h3><div class="message-body"><p>انحفظ التقرير. <strong>خلّي Mailpit شغّال</strong> وافتح جولة جديدة من نفس نافذة PowerShell:</p>
 <pre><code class="language-powershell">$env:ACCEPTANCE_REPORT_DIR = Join-Path $env:TEMP (&quot;req6-mailpit-&quot; + (Get-Date -Format &quot;yyyyMMdd-HHmmss&quot;))
 node &quot;E:\Projects\internet-applications\ops\req6\manual-demo.ts&quot;
 </code></pre>
@@ -2961,7 +3687,62 @@ outbox-publisher-1  | {&quot;time&quot;:&quot;2026-12-01T10:57:07.994274+00:00&q
 </code></pre>
 <p>لما يطلع <strong><code><mark>mailpit_http: unreachable</mark></code></strong>، اكتب <code>orders</code> في PowerShell. المتوقع الطلبات الجديدة ترجع <code><mark>201</mark></code>، ويتأخّر وصول بريدها. في Grafana ممكن يظل <strong>Email messages waiting</strong> عند الصفر لأن عامل البريد يسحب الرسالة، وإذا فشل الإرسال بيرسلها لطابور إعادة المحاولة.</p>
 <p>ابعتلي سطر <code>OBSERVED</code> اللي فيه <code><mark>mailpit_http</mark></code> ونتائج الطلبات الجديدة. بعدها منرجّع Mailpit ومنتأكد من وصول رسائلها.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">mailpit_http</code></mark> <mark><code dir="ltr">unreachable</code></mark> <mark><code dir="ltr">201</code></mark> <mark><code dir="ltr">Email messages waiting</code></mark></div><p>تأكد أن Mailpit غير قابل للوصول وأن الطلبات الجديدة انعملت. قياس طابور orders.email يعرض الجاهز فقط.</p></aside></div></article></section><section class="experiment" id="experiment-35"><h2>تعطيل Mailpit وإعادة المحاولة</h2><article class="message user" id="message-35-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-40">
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">mailpit_http</code></mark> <mark><code dir="ltr">unreachable</code></mark> <mark><code dir="ltr">201</code></mark> <mark><code dir="ltr">Email messages waiting</code></mark></div><p>تأكد أن Mailpit غير قابل للوصول وأن الطلبات الجديدة انعملت. قياس طابور orders.email يعرض الجاهز فقط.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-35"><h2>تعطيل Mailpit وإعادة المحاولة</h2>
+<div class="demo-card">
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <p>بعد ظهور <code>mailpit_http: unreachable</code> اكتب <code>orders</code>. بعد رجوع Mailpit انتظر محاولة الإرسال التالية لنفس الطلبات. رقم <code>1</code> لكل طلب يؤكد التسليم.</p>
+      <div class="command-item"><p class="command-label">إذا عم تبدأ جولة جديدة</p><pre dir="ltr"><code>node .\ops\req6\manual-demo.ts</code></pre></div><div class="command-item"><p class="command-label">اكتب داخل التست عند المرحلة المذكورة</p><pre dir="ltr"><code>orders</code></pre></div>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">التعطيل</p><pre dir="ltr"><code>bash ops/req6/compose.sh kill -s SIGKILL mailpit</code></pre></div><div class="command-item"><p class="command-label">بعد ما تراقب الأثر، رجّع الخدمة</p><pre dir="ltr"><code>bash ops/req6/compose.sh start mailpit</code></pre></div><div class="command-item"><p class="command-label">افحص ترتيب محاولات الطلب ٧٦ بعد الإعادة</p><pre dir="ltr"><code>bash ops/req6/compose.sh logs --since 20m --tail 300 email-worker 2&gt;&amp;1 | grep -F &#x27;4e821a74-b682-40a8-ab01-2cf45c51ad57&#x27;</code></pre></div>
+    </article>
+  </div>
+  <div class="evidence">
+    <h3>OBSERVED · شو تغير وليش</h3>
+    <p class="minor">مقتطفات من نتائج جولتك. الأصفر يحدد القيم المهمة في اللقطة الأولى، ثم القيم اللي تغيّرت في اللقطات بعدها.</p>
+    <div class="obs-sample" data-source="42" data-origin="conversation">
+  <div class="obs-heading"><strong>Mailpit متوقف والجاهز وصل إلى ٣</strong><a href="#observed-42">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-mailpit-1&quot;: &quot;exited (137)&quot;</mark>
+  },
+  <mark>&quot;mailpit_http&quot;: &quot;unreachable&quot;</mark>,
+  <mark>&quot;email_queue_ready&quot;: 3</mark>,
+  <mark>&quot;smtp_copies_by_order&quot;: null</mark>
+}</pre>
+</div>
+<div class="obs-sample" data-source="43" data-origin="conversation">
+  <div class="obs-heading"><strong>الجاهز عاد إلى صفر قبل رجوع Mailpit</strong><a href="#observed-43">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;mailpit_http&quot;: &quot;unreachable&quot;,
+  <mark>&quot;email_queue_ready&quot;: 0</mark>,
+  &quot;smtp_copies_by_order&quot;: null
+}</pre>
+</div>
+<div class="obs-sample" data-source="45" data-origin="conversation">
+  <div class="obs-heading"><strong>كل رسائل التعطّل وصلت بعد الإعادة</strong><a href="#observed-45">افتح اللقطة الكاملة وشرح حقولها</a></div>
+  <pre class="console observed-excerpt" dir="ltr">OBSERVED [500/500]: {
+  &quot;services&quot;: {
+    <mark>&quot;ecommerce-req6-mailpit-1&quot;: &quot;running (healthy)&quot;</mark>
+  },
+  <mark>&quot;mailpit_http&quot;: &quot;200&quot;</mark>,
+  &quot;email_queue_ready&quot;: 0,
+  <mark>&quot;smtp_copies_by_order&quot;: {&quot;70&quot;: 1, &quot;71&quot;: 1, &quot;72&quot;: 1, &quot;73&quot;: 1, &quot;74&quot;: 1, &quot;75&quot;: 1, &quot;76&quot;: 1, &quot;77&quot;: 1, &quot;78&quot;: 1, &quot;79&quot;: 1, &quot;80&quot;: 1, &quot;81&quot;: 1}</mark>
+}</pre>
+</div>
+    <p class="justification">الطلبات ٧٦–٨١ رجعت 201 أثناء توقف Mailpit. العمال ظلّوا يسحبوا الرسائل، وللطلب ٧٦ فشلت المحاولات الثلاث الأولى وانتقلت إلى retry ثم نجحت الرابعة بعد رجوع Mailpit. لقطة الصندوق الأخيرة أكدت رسالة واحدة لكل طلب.</p>
+  </div>
+  <div class="grafana-check">
+    <h3>Grafana · وين تدقّق وشو تبرّر</h3>
+    <ul class="panel-list"><li><strong>Email messages waiting</strong><p>من الرسم اللي وصفته أثناء التجربة ظهر صعود إلى 3 ثم رجوع إلى 0. الخط يعدّ الجاهز في orders.email وقت السحب. الانتقال إلى retry بعد فشل SMTP يخفض هذا العدد حتى لو تسليم البريد بعده مؤجلاً.</p></li>
+<li><strong>Mailpit على 8026</strong><p>بعد ما يرجع فحصه إلى 200 افتح الصندوق وراقب الطلبات الجديدة. الصفر في رسم الجاهز يُقرأ جنب smtp_copies_by_order وسجل العامل لتأكيد التسليم.</p></li></ul>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة وشرح حقول OBSERVED لهذه التجربة</summary><article class="message user" id="message-35-0"><h3>إنت</h3><div class="message-body"><div class="snapshot" id="observed-40">
       <header class="snapshot-head"><h4>لقطة <bdi>OBSERVED [500/500]</bdi></h4>
         <p>اكتملت 500 محاولة من 500، وتشمل المحاولات الناجحة والفاشلة. خلصت محاولات الدفعة المحددة، والتست بعده عم يرسل فحوص مباشرة.</p>
         <p class="why"><strong>ليش تركّز هون؟</strong> Mailpit صار غير قابل للوصول والشراء نجح. تفاوت الجاهز بين 0 و1 و3 عندما وصلت الرسائل وسحبها العمال. سجل العامل في الرسالة اللاحقة يثبت انتقال طلب ٧٦ لإعادة المحاولة.</p>
@@ -3311,10 +4092,426 @@ email-worker-2  | {&quot;time&quot;:&quot;2026-12-01T11:00:57.968009+00:00&quot;
 <pre><code class="language-text">finish
 </code></pre>
 <p>ابعتلي سطر <code><mark>Manual observation saved:</mark></code>. هيك بتكون خلّصت تجارب الخدمات الشغّالة. بالمقابلة، اذكر إن <strong>ناشر الـOutbox احتاج إعادة تشغيل يدوية بعد ما علق بحلقة <code>recovering</code></strong>، وبعدها نشر الأحداث المعلّقة ووصل بريدها. معياريّ التعافي هون مختلفان، Mailpit استعاد التسليم عبر إعادة المحاولة، والناشر احتاج تدخّلك.</p>
-<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">Manual observation saved:</code></mark> <mark><code dir="ltr">finish</code></mark></div><p>آخر خطوة كتابة التقرير. خذ مساره من الطرفية نفسها لتربط الإثبات بالجولة.</p></aside></div></article></section><section class="experiment" id="experiment-39"><h2>طلب إعداد هذا الملف</h2><article class="message user" id="message-39-0"><h3>إنت</h3><div class="message-body"><p>جهز ملف html بيتضمن المحادثة من وقت قلتلك نجرب تجارب لهلق
+<aside class="request-focus"><h4>ركّز لما تبعت النتيجة</h4><div class="focus-tags"><mark><code dir="ltr">Manual observation saved:</code></mark> <mark><code dir="ltr">finish</code></mark></div><p>آخر خطوة كتابة التقرير. خذ مساره من الطرفية نفسها لتربط الإثبات بالجولة.</p></aside></div></article></details>
+</section><section class="experiment" id="experiment-39"><h2>طلب إعداد هذا الملف</h2><article class="message user" id="message-39-0"><h3>إنت</h3><div class="message-body"><p>جهز ملف html بيتضمن المحادثة من وقت قلتلك نجرب تجارب لهلق
 بدي تحط كل شي
 و وقتما كنت تقلي ابعث observed قلي ركز على هي الكلمة او اعملها highlight انه ليش تغيرت و اشرحلي كل كلمة من object observed</p>
 </div></article></section>
+
+<section class="experiment" id="experiment-dlq-password">
+<h2>كلمة مرور SMTP خاطئة وارتفاع عدّاد DLQ</h2>
+<div class="demo-card">
+  <p>بتجربة ٢ كانون الأول ٢٠٢٦، وصلت تأكيدات الطلبات <strong>94–99</strong> بكلمة المرور المحلية الصحيحة. بعد تبديلها، انتهت رسائل الطلبات <strong>100–105</strong> في <code dir="ltr">orders.email.dlq</code> وارتفع عدّاده من <strong>0 إلى 6</strong>.</p>
+  <div class="terminal-grid">
+    <article class="terminal">
+      <h3>Terminal 1 · PowerShell</h3>
+      <div class="command-item"><p class="command-label">٢. بعد جاهزية الحاويات، افحص اللوحة ثم شغّل السكربت من جذر المشروع</p><pre dir="ltr"><code>Set-Location 'E:\Projects\internet-applications'
+node .\ops\req6\verify.ts --monitoring-only
+$env:ACCEPTANCE_REPORT_DIR = Join-Path $env:TEMP ('req6-dlq-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+node .\ops\req6\manual-demo.ts</code></pre></div>
+      <p>المتوقّع من فحص اللوحة <code dir="ltr">panels: 7</code>. افتح Grafana وسجّل قيمة البداية في <strong>Failed emails in DLQ</strong>.</p>
+      <div class="command-item"><p class="command-label">٣. بعد <code>READY</code> أرسل دفعة بالإعداد الصحيح</p><pre dir="ltr"><code>orders</code></pre></div>
+      <p>تأكد إن الدفعة رجعت <code dir="ltr">201</code> وإن <code dir="ltr">smtp_copies_by_order</code> أعطى <code>1</code> لكل طلب. بجولتنا كانت الأرقام <code dir="ltr">94–99</code>.</p>
+      <div class="command-item"><p class="command-label">٥. بعد نجاح أمر تبديل كلمة المرور في Terminal 2، أنشئ دفعة ثانية</p><pre dir="ltr"><code>orders</code></pre></div>
+      <p>احفظ أرقام الدفعة الثانية. خلّي السكربت شغّال بعد <code dir="ltr">500/500</code> حتى يرصد الـDLQ. بعد إثبات الزيادة واستعادة البريد في الخطوة ٧، أرسل دفعة جديدة بـ<code>orders</code> للتحقق من رجوع الإرسال، ثم اكتب <code>finish</code> لحفظ تقريرك.</p>
+    </article>
+    <article class="terminal">
+      <h3>Terminal 2 · Ubuntu</h3>
+      <div class="command-item"><p class="command-label">١. من PowerShell افتح Ubuntu واترك النافذة مفتوحة</p><pre dir="ltr"><code>wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications</code></pre></div>
+      <div class="command-item"><p class="command-label">١. داخل Ubuntu شغّل السادس مع مصادقة Mailpit وكلمة المرور الصحيحة</p><pre dir="ltr"><code>env -u REQ6_DEMO_MAIL_PASSWORD bash ops/req6/compose.sh --local-sources --dlq-demo up -d --no-build --pull never --wait</code></pre></div>
+      <p>إذا كان السادس شغّالاً من قبل والتجربة بحاجة لتحديث اللوحة، نفّذ <code dir="ltr">bash ops/req6/compose.sh restart grafana</code>. الأوامر بتستخدم الصور الجاهزة على جهاز العرض.</p>
+      <div class="command-item"><p class="command-label">٤. بعد إثبات وصول إيميلات الدفعة الأولى، بدّل كلمة مرور العمّال</p><pre dir="ltr"><code>REQ6_DEMO_MAIL_PASSWORD=wrong-password bash ops/req6/compose.sh --local-sources --dlq-demo up -d --no-deps --no-build --pull never --wait email-worker</code></pre></div>
+      <p>الأمر يعيد إنشاء عمال البريد بالإعداد الخاطئ، وMailpit بيضل على إعداد المصادقة الصحيح. استنّى نجاحه قبل إنشاء دفعة الخطوة ٥.</p>
+      <div class="command-item"><p class="command-label">٦. بعد إرسال الدفعة الثانية تابع أسطر فشل المحاولات</p><pre dir="ltr"><code>bash ops/req6/compose.sh logs --since 20m --follow --no-color email-worker | grep --line-buffered 'Order email deferred'</code></pre></div>
+      <p>اربط <code dir="ltr">order_id</code> و<code dir="ltr">event_id</code> بالمحاولات اللاحقة. بالإعداد الافتراضي ينتظر العامل ٥، ثم ٣٠، ثم ١٢٠، ثم ٣٠٠ ثانية بين المحاولات. النتيجة الأخيرة بتظهر بعد نحو ٧ دقائق و٣٥ ثانية من الانتظار، يضاف إليها زمن المعالجة.</p>
+      <div class="command-item"><p class="command-label">٧. بعد ظهور القفزة، أوقف متابعة السجل بـ Ctrl+C ورجّع وضع البريد المعتاد</p><pre dir="ltr"><code>bash ops/req6/compose.sh --local-sources up -d --no-deps --no-build --pull never --wait mailpit email-worker</code></pre></div>
+    </article>
+  </div>
+  <div class="grafana-check">
+    <h3>شو تراقب في Grafana؟</h3>
+    <p>خلّي نطاق الوقت يشمل رقم البداية والدقيقة اللي خلصت فيها آخر محاولة. بهالجولة كان <strong>Last 15 minutes</strong> مناسباً. شغّل التحديث كل ٥ ثوانٍ وراقب <strong>Failed emails in DLQ</strong> بآخر اللوحة. بعد وصول عيّنة Prometheus الجديدة، القفزة <mark class="focus change" dir="ltr">0 → 6</mark> بتطابق <code dir="ltr">email_dlq_ready</code> في الترمينال. <a href="http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s">لوحة Grafana</a></p>
+    <p><strong>Email messages waiting</strong> بيعرض الرسائل الجاهزة في <code dir="ltr">orders.email</code>. ممكن يرجع للصفر بينما الرسائل عم تنتظر في طوابير <code>retry</code>. دليل وصولها للـDLQ هو ارتفاع الرسم الخاص فيه.</p>
+    <p class="justification">قُل للأستاذة «رجع الطلب بنجاح، وبعد ما فشلت كل محاولات الإرسال، دخلت رسالته للـDLQ. بعد تصحيح إعداد البريد، الطلبات الجديدة بتقدر توصل، والرسائل المعزولة بتضل محفوظة حتى نقرّر شو نعمل فيها».</p>
+    <details><summary>إذا تعذّر فتح Grafana من Windows</summary>
+      <p>خلي نافذة Ubuntu مفتوحة. بهالجولة فحصنا <code dir="ltr">/api/health</code> داخل الحاوية، ثم من Ubuntu، وبعدها رجع فحص Windows بنتيجة <code dir="ltr">200 OK</code>.</p>
+      <div class="command-item"><p class="command-label">من PowerShell افحص المنفذ في Ubuntu</p><pre dir="ltr"><code>wsl -d Ubuntu --exec curl --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health</code></pre></div>
+      <div class="command-item"><p class="command-label">من PowerShell افحص نفس المنفذ عبر Windows</p><pre dir="ltr"><code>curl.exe --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health</code></pre></div>
+    </details>
+  </div>
+  <div class="evidence">
+    <h3>لقطات <code dir="ltr">OBSERVED</code> من الجولة</h3>
+    <div class="obs-sample">
+  <h4>قبل إنشاء الطلبات</h4>
+  <pre class="observed-excerpt" dir="ltr"><code>OBSERVED [26/500] · الحقول المتعلقة بالتجربة
+{
+  &quot;email_queue_ready&quot;: 0,
+  <mark class="focus">&quot;email_dlq_ready&quot;: 0</mark>,
+  <mark class="focus">&quot;smtp_copies_by_order&quot;: null</mark>
+}</code></pre>
+  <p>الـDLQ والطابور الرئيسي عند 0. القيمة null لصندوق البريد لأننا لسا ما أنشأنا طلبات في هالجولة.</p>
+  <details class="raw-line"><summary>افتح سطر OBSERVED الكامل</summary><pre class="console" dir="ltr">OBSERVED [26/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:null}</pre></details>
+ </div>
+<div class="obs-sample">
+  <h4>أول تأكيد من الدفعة السليمة</h4>
+  <pre class="observed-excerpt" dir="ltr"><code>OBSERVED [290/500] · الحقول المتعلقة بالتجربة
+{
+  &quot;email_queue_ready&quot;: 0,
+  &quot;email_dlq_ready&quot;: 0,
+  <mark class="focus change">&quot;smtp_copies_by_order&quot;: {&quot;94&quot;:1}</mark>
+}</code></pre>
+  <p>الطلب 94 ظهر أولاً بقيمة 1. انتظر وصول باقي التأكيدات قبل تبديل كلمة المرور.</p>
+  <details class="raw-line"><summary>افتح سطر OBSERVED الكامل</summary><pre class="console" dir="ltr">OBSERVED [290/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1}}</pre></details>
+ </div>
+<div class="obs-sample">
+  <h4>اكتمال الدفعة السليمة</h4>
+  <pre class="observed-excerpt" dir="ltr"><code>OBSERVED [330/500] · الحقول المتعلقة بالتجربة
+{
+  &quot;email_queue_ready&quot;: 0,
+  &quot;email_dlq_ready&quot;: 0,
+  <mark class="focus change">&quot;smtp_copies_by_order&quot;: {&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}</mark>
+}</code></pre>
+  <p>الطلبات 94–99 إلها تأكيد واحد لكل طلب. الـDLQ بقي عند 0.</p>
+  <details class="raw-line"><summary>افتح سطر OBSERVED الكامل</summary><pre class="console" dir="ltr">OBSERVED [330/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</pre></details>
+ </div>
+<div class="obs-sample">
+  <h4>بعد تبديل كلمة المرور وإرسال الدفعة الثانية</h4>
+  <pre class="observed-excerpt" dir="ltr"><code>OBSERVED [500/500] · الحقول المتعلقة بالتجربة
+{
+  <mark class="focus change">&quot;email_queue_ready&quot;: 1</mark>,
+  <mark class="focus">&quot;email_dlq_ready&quot;: 0</mark>,
+  &quot;smtp_copies_by_order&quot;: {&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}
+}</code></pre>
+  <p>في رسالة جاهزة لحظة العيّنة بالطابور الرئيسي. لسا ما في رسائل بالـDLQ.</p>
+  <details class="raw-line"><summary>افتح سطر OBSERVED الكامل</summary><pre class="console" dir="ltr">OBSERVED [500/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:1,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</pre></details>
+ </div>
+<div class="obs-sample">
+  <h4>أثناء انتظار إعادة المحاولات</h4>
+  <pre class="observed-excerpt" dir="ltr"><code>OBSERVED [500/500] · الحقول المتعلقة بالتجربة
+{
+  <mark class="focus change">&quot;email_queue_ready&quot;: 0</mark>,
+  <mark class="focus">&quot;email_dlq_ready&quot;: 0</mark>,
+  &quot;smtp_copies_by_order&quot;: {&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}
+}</code></pre>
+  <p>الطابور الرئيسي رجع إلى 0، والـDLQ بقي 0. سجل العامل أكد أن رسائل الدفعة الجديدة انتقلت إلى طوابير retry.</p>
+  <details class="raw-line"><summary>افتح سطر OBSERVED الكامل</summary><pre class="console" dir="ltr">OBSERVED [500/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</pre></details>
+ </div>
+<div class="obs-sample">
+  <h4>بعد استنفاد المحاولات</h4>
+  <pre class="observed-excerpt" dir="ltr"><code>OBSERVED [500/500] · الحقول المتعلقة بالتجربة
+{
+  &quot;email_queue_ready&quot;: 0,
+  <mark class="focus change">&quot;email_dlq_ready&quot;: 6</mark>,
+  <mark class="focus">&quot;smtp_copies_by_order&quot;: {&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}</mark>
+}</code></pre>
+  <p>الـDLQ ارتفع إلى 6. صندوق Mailpit بقي يعرض فقط تأكيدات الدفعة الأولى.</p>
+  <details class="raw-line"><summary>افتح سطر OBSERVED الكامل</summary><pre class="console" dir="ltr">OBSERVED [500/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:6,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</pre></details>
+ </div>
+    <details class="explain"><summary>قراءة باقي حقول اللقطة</summary><div class="table-wrap"><table class="fields">
+    <thead><tr><th>الحقل</th><th>شو يعني بهالتجربة؟</th></tr></thead><tbody>
+    <tr><th scope="row"><code dir="ltr">services</code></th><td>حالة الحاويات. عمّال البريد الثلاثة ظاهرين <code dir="ltr">running</code> حتى مع فشل مصادقة SMTP أثناء المعالجة.</td></tr>
+    <tr><th scope="row"><code dir="ltr">grafana_http</code> و<code dir="ltr">mailpit_http</code></th><td>الواجهتان رجّعوا <code dir="ltr">200</code>. واجهة Mailpit بتضل متاحة أثناء فشل مصادقة SMTP.</td></tr>
+    <tr><th scope="row"><code dir="ltr">prometheus</code> و<code dir="ltr">targets</code></th><td>Prometheus عم يردّ، والقيمة <code dir="ltr">1</code> بتقول إن جمع القياسات من RabbitMQ ومن مجمّع HTTP نجح.</td></tr>
+    <tr><th scope="row"><code dir="ltr">email_queue_ready</code></th><td>رسائل جاهزة بالطابور الرئيسي. استلام العامل للرسالة أو نقلها لإعادة المحاولة يخلي الرقم ينزل.</td></tr>
+    <tr><th scope="row"><code dir="ltr">email_dlq_ready</code></th><td>رسائل جاهزة حالياً في <code dir="ltr">orders.email.dlq</code>. بالقيمة <code dir="ltr">6</code> بتشوف الست رسائل اللي خلصت محاولاتها في الجولة.</td></tr>
+    <tr><th scope="row"><code dir="ltr">smtp_copies_by_order</code></th><td>عدد تأكيدات كل طلب ظهر في Mailpit لهذه الجولة. القيمة <code dir="ltr">1</code> تثبت نسخة واحدة، وبقاء أرقام الدفعة الثانية خارج الخريطة يعني ما ظهر أي تأكيد مطابق إلها وقت الرصد.</td></tr>
+    </tbody></table></div></details>
+    <p>بعد استعادة البريد، بقاء عدّاد الـDLQ عند <code dir="ltr">6</code> طبيعي لأن العامل بيستهلك من الطابور الرئيسي. اختبار التعافي هو ظهور تأكيدات <strong>دفعة جديدة</strong> في Mailpit. اللقطات المسجّلة هون بتوصل إلى إثبات الزيادة في الـDLQ.</p>
+  </div>
+</div>
+<details class="transcript-archive"><summary>افتح المحادثة الكاملة لجولة DLQ من التشغيل حتى شرح الاستعادة</summary>
+<article class="message user" id="dlq-message-1"><h3>إنت</h3><div class="message-body"><p>خلينا نعيد التجربة بس خطوة حتى قلي كيف نشغل grafana ولا تعطيني الامر التالي غير لما ابعثلك تم او نتيجة الامر</p>
+</div></article>
+<article class="message assistant" id="dlq-message-2"><h3>المساعد</h3><div class="message-body"><p><strong>الخطوة الأولى — شغّل Grafana وخدمات المتطلب السادس.</strong> افتح PowerShell ونفّذ هالأمر فقط:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications --exec env -u REQ6_DEMO_MAIL_PASSWORD bash ops/req6/compose.sh --local-sources --dlq-demo up -d --no-build --pull never --wait
+</code></pre>
+<p>لما يخلص، ابعثلي <strong>تم</strong> إذا نجح، أو ابعث نتيجة الأمر إذا ظهر خطأ.</p>
+</div></article>
+<article class="message user" id="dlq-message-3"><h3>إنت</h3><div class="message-body"><p>تم</p>
+</div></article>
+<article class="message assistant" id="dlq-message-4"><h3>المساعد</h3><div class="message-body"><p><strong>الخطوة الثانية — تأكّد إن Grafana حمّلت اللوحة الجديدة.</strong> نفّذ هالأمر في PowerShell:</p>
+<pre><code class="language-powershell">node 'E:\Projects\internet-applications\ops\req6\verify.ts' --monitoring-only
+</code></pre>
+<p>المفروض تشوف <code>&quot;panels&quot;: 7</code>. ابعثلي نتيجة الأمر.</p>
+</div></article>
+<article class="message user" id="dlq-message-5"><h3>إنت</h3><div class="message-body"><p>تم</p>
+</div></article>
+<article class="message assistant" id="dlq-message-6"><h3>المساعد</h3><div class="message-body"><p><strong>الخطوة الثالثة — افتح Grafana.</strong> نفّذ هالأمر في PowerShell:</p>
+<pre><code class="language-powershell">Start-Process 'http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s'
+</code></pre>
+<p>انزل لآخر اللوحة عند <strong>Failed emails in DLQ</strong> وابعثلي الرقم اللي شايفه، أو قلّي إذا ظهر <strong>No data</strong>.</p>
+</div></article>
+<article class="message user" id="dlq-message-7"><h3>إنت</h3><div class="message-body"><h1>This site can’t be reached</h1>
+<p><strong>127.0.0.1</strong> refused to connect.</p>
+<p>Try:</p>
+<ul>
+<li>Checking the connection</li>
+<li>Checking the proxy and the firewall</li>
+</ul>
+<p>ERR_CONNECTION_REFUSED</p>
+</div></article>
+<article class="message assistant" id="dlq-message-8"><h3>المساعد</h3><div class="message-body"><p>خلّينا نتأكد إن حاوية Grafana شغّالة وإن المنفذ <code>3006</code> ظاهر. نفّذ هالأمر في PowerShell:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --exec bash -c 'docker ps -a --filter name=ecommerce-req6-grafana-1; exec bash -i'
+</code></pre>
+<p>خلي النافذة مفتوحة وابعثلي الناتج، خصوصاً عمودَي <strong><code>STATUS</code></strong> و**<code>PORTS</code>**.</p>
+</div></article>
+<article class="message user" id="dlq-message-9"><h3>إنت</h3><div class="message-body"><p>CONTAINER ID   IMAGE          COMMAND     CREATED      STATUS              PORTS                      NAMES<br />
+d7b2976cf777   0615ec4fbd40   &quot;/run.sh&quot;   5 days ago   Up About a minute   127.0.0.1:3006-&gt;3000/tcp   ecommerce-req6-grafana-1</p>
+</div></article>
+<article class="message assistant" id="dlq-message-10"><h3>المساعد</h3><div class="message-body"><p>الحاوية شغّالة والمنفذ <code>3006</code> مربوط. خلّي نافذة Ubuntu مفتوحة، ومن <strong>نافذة PowerShell ثانية</strong> افحص إذا Windows صار يقدر يوصل لـGrafana:</p>
+<pre><code class="language-powershell">curl.exe --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health
+</code></pre>
+<p>ابعثلي الناتج. المتوقع <code>HTTP/1.1 200 OK</code> و<code>&quot;database&quot;: &quot;ok&quot;</code>.</p>
+</div></article>
+<article class="message user" id="dlq-message-11"><h3>إنت</h3><div class="message-body"><p>PS C:\Users\Lenovo&gt; curl.exe --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health<br />
+curl: (56) Recv failure: Connection was reset</p>
+</div></article>
+<article class="message assistant" id="dlq-message-12"><h3>المساعد</h3><div class="message-body"><p>خلّينا نفحص Grafana من داخل حاويتها. نفّذ هالأمر في <strong>نافذة Ubuntu المفتوحة</strong>:</p>
+<pre><code class="language-bash">docker exec ecommerce-req6-grafana-1 wget -S -O- -T 10 http://127.0.0.1:3000/api/health
+</code></pre>
+<p>ابعثلي الناتج. إذا رجع <code>200 OK</code>، بتكون Grafana عم تردّ داخل الحاوية ومنركّز على الوصول من Windows.</p>
+</div></article>
+<article class="message user" id="dlq-message-13"><h3>إنت</h3><div class="message-body"><p>api/health<br />
+{<br />
+  &quot;database&quot;: &quot;ok&quot;,<br />
+  &quot;version&quot;: &quot;13.3.1&quot;,<br />
+  &quot;commit&quot;: &quot;da3aa3ff574e7dbbf808c66b6daa744defed0441&quot;<br />
+}Connecting to 127.0.0.1:3000 (127.0.0.1:3000)<br />
+  HTTP/1.1 200 OK<br />
+  Cache-Control: no-store<br />
+  Content-Type: application/json; charset=UTF-8<br />
+  X-Content-Type-Options: nosniff<br />
+  X-Frame-Options: deny<br />
+  X-Xss-Protection: 1; mode=block<br />
+  Date: Wed, 02 Dec 2026 13:32:42 GMT<br />
+  Content-Length: 101<br />
+  Connection: close<br />
+<br />
+writing to stdout<br />
+-                    100% |********************************|   101  0:00:00 ETA<br />
+written to stdout</p>
+</div></article>
+<article class="message assistant" id="dlq-message-14"><h3>المساعد</h3><div class="message-body"><p>Grafana ردّت <code>200 OK</code> داخل الحاوية وقاعدة بياناتها سليمة. هلّق افحص المنفذ المنشور <strong>من Ubuntu خارج الحاوية</strong>:</p>
+<pre><code class="language-bash">curl --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health
+</code></pre>
+<p>ابعثلي الناتج. إذا رجع <code>200 OK</code> هون كمان، منعرف إن منفذ Docker شغّال داخل Ubuntu ومنركّز على الربط مع Windows.</p>
+</div></article>
+<article class="message user" id="dlq-message-15"><h3>إنت</h3><div class="message-body"><p>Invoke-WebRequest : A positional parameter cannot be found that accepts argument '127.0.0.1'.<br />
+At line:1 char:1<br />
++ curl --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/h ...<br />
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~<br />
+    + CategoryInfo          : InvalidArgument: (:) [Invoke-WebRequest], ParameterBindingException<br />
+    + FullyQualifiedErrorId : PositionalParameterNotFound,Microsoft.PowerShell.Commands.InvokeWebRequestCommand</p>
+</div></article>
+<article class="message assistant" id="dlq-message-16"><h3>المساعد</h3><div class="message-body"><p>الأمر اشتغل في PowerShell، و<code>curl</code> هناك اسم بديل لـ<code>Invoke-WebRequest</code>. نفّذ هالأمر من <strong>نفس نافذة PowerShell</strong> حتى يعمل الفحص داخل Ubuntu مباشرةً:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --exec curl --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health
+</code></pre>
+<p>ابعثلي الناتج.</p>
+</div></article>
+<article class="message user" id="dlq-message-17"><h3>إنت</h3><div class="message-body"><p>HTTP/1.1 200 OK<br />
+Cache-Control: no-store<br />
+Content-Type: application/json; charset=UTF-8<br />
+X-Content-Type-Options: nosniff<br />
+X-Frame-Options: deny<br />
+X-Xss-Protection: 1; mode=block<br />
+Date: Wed, 02 Dec 2026 13:33:47 GMT<br />
+Content-Length: 101<br />
+<br />
+{<br />
+  &quot;database&quot;: &quot;ok&quot;,<br />
+  &quot;version&quot;: &quot;13.3.1&quot;,<br />
+  &quot;commit&quot;: &quot;da3aa3ff574e7dbbf808c66b6daa744defed0441&quot;<br />
+}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-18"><h3>المساعد</h3><div class="message-body"><p>Grafana والمنفذ <code>3006</code> عم يردّوا داخل Ubuntu. خلّي نافذة Ubuntu مفتوحة، وجرّب من <strong>PowerShell</strong> إذا صار الاتصال من Windows يشتغل:</p>
+<pre><code class="language-powershell">curl.exe --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health
+</code></pre>
+<p>ابعثلي الناتج.</p>
+</div></article>
+<article class="message user" id="dlq-message-19"><h3>إنت</h3><div class="message-body"><p>HTTP/1.1 200 OK<br />
+Cache-Control: no-store<br />
+Content-Type: application/json; charset=UTF-8<br />
+X-Content-Type-Options: nosniff<br />
+X-Frame-Options: deny<br />
+X-Xss-Protection: 1; mode=block<br />
+Date: Wed, 02 Dec 2026 13:33:47 GMT<br />
+Content-Length: 101<br />
+<br />
+{<br />
+  &quot;database&quot;: &quot;ok&quot;,<br />
+  &quot;version&quot;: &quot;13.3.1&quot;,<br />
+  &quot;commit&quot;: &quot;da3aa3ff574e7dbbf808c66b6daa744defed0441&quot;<br />
+}<br />
+PS C:\Users\Lenovo&gt; curl.exe --noproxy 127.0.0.1 --max-time 10 -i http://127.0.0.1:3006/api/health<br />
+HTTP/1.1 200 OK<br />
+Cache-Control: no-store<br />
+Content-Type: application/json; charset=UTF-8<br />
+X-Content-Type-Options: nosniff<br />
+X-Frame-Options: deny<br />
+X-Xss-Protection: 1; mode=block<br />
+Date: Wed, 02 Dec 2026 13:34:10 GMT<br />
+Content-Length: 101<br />
+<br />
+{<br />
+  &quot;database&quot;: &quot;ok&quot;,<br />
+  &quot;version&quot;: &quot;13.3.1&quot;,<br />
+  &quot;commit&quot;: &quot;da3aa3ff574e7dbbf808c66b6daa744defed0441&quot;<br />
+}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-20"><h3>المساعد</h3><div class="message-body"><p>تمام، Grafana صارت عم تردّ من Windows بـ<code>200 OK</code>. خلّي نافذة Ubuntu مفتوحة، ونفّذ هالأمر في PowerShell:</p>
+<pre><code class="language-powershell">Start-Process 'http://127.0.0.1:3006/d/req6-orders/orders?from=now-15m&amp;to=now&amp;refresh=5s'
+</code></pre>
+<p>انزل لآخر اللوحة عند <strong>Failed emails in DLQ</strong> وابعثلي الرقم اللي ظاهر، أو قلّي إذا مكتوب <strong>No data</strong>.</p>
+</div></article>
+<article class="message user" id="dlq-message-21"><h3>إنت</h3><div class="message-body"><p>تم</p>
+</div></article>
+<article class="message assistant" id="dlq-message-22"><h3>المساعد</h3><div class="message-body"><p>خلّي Grafana ونافذة Ubuntu مفتوحتين. شغّل سكربت التجربة من <strong>PowerShell</strong>:</p>
+<pre><code class="language-powershell">node 'E:\Projects\internet-applications\ops\req6\manual-demo.ts'
+</code></pre>
+<p>ابعثلي سطر <strong><code>READY</code></strong> لما يظهر، أو رسالة الخطأ إذا توقّف السكربت قبله.</p>
+</div></article>
+<article class="message user" id="dlq-message-23"><h3>إنت</h3><div class="message-body"><p>READY | The 500-request load is active. Inject a failure at any point in terminal 2.<br />
+Terminal 1: orders sends six demo orders. finish, Enter or Ctrl+C saves the report.<br />
+Load: 10/500 { '200': 10 } { '172.30.65.4:8000': 3, '172.30.65.3:8000': 4, '172.30.65.5:8000': 3 }<br />
+OBSERVED [26/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:null}<br />
+Load: 50/500 { '200': 50 } {<br />
+  '172.30.65.4:8000': 17,<br />
+  '172.30.65.3:8000': 17,<br />
+  '172.30.65.5:8000': 16<br />
+}<br />
+Load: 100/500 { '200': 100 } {<br />
+  '172.30.65.4:8000': 33,<br />
+  '172.30.65.3:8000': 34,<br />
+  '172.30.65.5:8000': 33<br />
+}<br />
+Load: 150/500 { '200': 150 } {<br />
+  '172.30.65.4:8000': 50,<br />
+  '172.30.65.3:8000': 50,<br />
+  '172.30.65.5:8000': 50<br />
+}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-24"><h3>المساعد</h3><div class="message-body"><p>السكريبت جاهز، و<code>email_dlq_ready: 0</code> هو رقم البداية. هلّق جرّب الإرسال <strong>بكلمة المرور الصحيحة</strong>. اكتب بداخل نافذة السكربت:</p>
+<pre><code class="language-text">orders
+</code></pre>
+<p>ابعثلي أسطر <code>Order HTTP 201</code> وأول سطر <code>OBSERVED</code> بيظهر فيه <code>smtp_copies_by_order</code> مع أرقام الطلبات.</p>
+</div></article>
+<article class="message user" id="dlq-message-25"><h3>إنت</h3><div class="message-body"><p>Order HTTP 201: 94 correlation_id: 35a9d2ca-064f-443e-89a4-dcb88662de86<br />
+Order HTTP 201: 95 correlation_id: 9a1d71b1-b653-4a96-a6bb-71d8db9a166b<br />
+Order HTTP 201: 96 correlation_id: 6055d2bc-c50d-42b3-8ed6-eebe90cfe671<br />
+Order HTTP 201: 97 correlation_id: b3a84da5-1875-4b58-88e8-15296926905d<br />
+Order HTTP 201: 98 correlation_id: ced78855-afcf-4dbc-9400-51a1e4732a1a<br />
+Order HTTP 201: 99 correlation_id: 9b2f7e79-61a6-4169-aafb-b524f3065b84<br />
+OBSERVED [290/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1}}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-26"><h3>المساعد</h3><div class="message-body"><p>الطلبات الستة انحفظت، وMailpit استلم تأكيد الطلب <code>94</code>. هاي أول لقطة بس. خلّي السكربت شغّال وابعثلي اللقطة اللي بيظهر فيها <code>smtp_copies_by_order</code> للطلبات <strong>94 إلى 99</strong>، وكل واحد قيمته <code>1</code>. هيك منثبّت نجاح الدفعة الأولى قبل تبديل كلمة المرور.</p>
+</div></article>
+<article class="message user" id="dlq-message-27"><h3>إنت</h3><div class="message-body"><p>OBSERVED [330/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-28"><h3>المساعد</h3><div class="message-body"><p>تأكدنا إن الطلبات <strong>94–99</strong> وصل لكل واحد منها إيميل واحد، والـDLQ بقي <code>0</code>. هلّق بدّل كلمة مرور عمّال البريد. نفّذ هالأمر في <strong>PowerShell ثانية</strong> وخلي نافذة السكربت شغّالة:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications --exec env REQ6_DEMO_MAIL_PASSWORD=wrong-password bash ops/req6/compose.sh --local-sources --dlq-demo up -d --no-deps --no-build --pull never --wait email-worker
+</code></pre>
+<p>ابعثلي الناتج، أو قلّي <strong>تم</strong> إذا خلص بدون خطأ.</p>
+</div></article>
+<article class="message user" id="dlq-message-29"><h3>إنت</h3><div class="message-body"><p>done</p>
+</div></article>
+<article class="message assistant" id="dlq-message-30"><h3>المساعد</h3><div class="message-body"><p>ارجع لنافذة السكربت <strong>Terminal 1</strong> واكتب:</p>
+<pre><code class="language-text">orders
+</code></pre>
+<p>ابعثلي أسطر <code>Order HTTP 201</code> للدفعة الجديدة حتى نعرف أي طلبات نتابع بالـDLQ.</p>
+</div></article>
+<article class="message user" id="dlq-message-31"><h3>إنت</h3><div class="message-body"><p>OBSERVED [500/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:1,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}<br />
+OBSERVED [500/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:0,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-32"><h3>المساعد</h3><div class="message-body"><p>الطابور العادي طلع لـ<code>1</code> ورجع لـ<code>0</code>، والـDLQ بعده <code>0</code>. خلّينا نعرف من سجل العامل إذا الرسائل دخلت بإعادة المحاولة.</p>
+<p>من <strong>PowerShell ثانية</strong> نفّذ هالأمر وخلي السكربت شغّال:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications --exec bash ops/req6/compose.sh logs --since 10m --no-color email-worker | Select-String 'Order email deferred' | Select-Object -Last 8
+</code></pre>
+<p>ابعثلي الناتج. رح ندقّق على <code>order_id</code> و<code>attempt</code> و<code>destination</code>.</p>
+</div></article>
+<article class="message user" id="dlq-message-33"><h3>إنت</h3><div class="message-body"><p>email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:40:33.481535+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;b2b331e0-4817-40b8-ada5-2162bed0dac3&quot;,&quot;correlation_id&quot;:&quot;77bd9f21-934c-4e67-954d-c1b39b9ab275&quot;,&quot;order_id&quot;:103,&quot;atte<br />
+mpt&quot;:1,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:40:39.880574+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;0af4ee19-71e2-4529-b82f-14ae54c7988f&quot;,&quot;correlation_id&quot;:&quot;46772bb2-cd40-4df6-8b11-72d38b623936&quot;,&quot;order_id&quot;:101,&quot;atte<br />
+mpt&quot;:2,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:40:39.954753+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;5c0c2c92-fe28-4131-80ad-6a4c44971754&quot;,&quot;correlation_id&quot;:&quot;c17cb235-65d1-4bc4-833b-0ff2a8cd4b79&quot;,&quot;order_id&quot;:100,&quot;atte<br />
+mpt&quot;:2,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:41:10.365595+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;0af4ee19-71e2-4529-b82f-14ae54c7988f&quot;,&quot;correlation_id&quot;:&quot;46772bb2-cd40-4df6-8b11-72d38b623936&quot;,&quot;order_id&quot;:101,&quot;atte<br />
+mpt&quot;:3,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:41:10.396024+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;956c84ec-c168-4ed0-8480-c82824c7ea4b&quot;,&quot;correlation_id&quot;:&quot;35f39958-9ab5-4ee4-84b2-aa99965deddb&quot;,&quot;order_id&quot;:102,&quot;atte<br />
+mpt&quot;:3,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:41:10.424049+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;aa6187f3-321f-4d4c-878a-86cdfae06ae3&quot;,&quot;correlation_id&quot;:&quot;7a99be6b-c88b-4be8-8b63-71d5ade4d446&quot;,&quot;order_id&quot;:104,&quot;atte<br />
+mpt&quot;:3,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:41:10.455243+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;5c0c2c92-fe28-4131-80ad-6a4c44971754&quot;,&quot;correlation_id&quot;:&quot;c17cb235-65d1-4bc4-833b-0ff2a8cd4b79&quot;,&quot;order_id&quot;:100,&quot;atte<br />
+mpt&quot;:3,&quot;destination&quot;:&quot;retry&quot;}<br />
+email-worker-2  | {&quot;time&quot;:&quot;2026-12-02T13:41:10.491155+00:00&quot;,&quot;level&quot;:&quot;WARNING&quot;,&quot;message&quot;:&quot;Order email deferred&quot;,&quot;event_<br />
+id&quot;:&quot;ed825bd2-fec2-4069-9c1f-e058a5b331af&quot;,&quot;correlation_id&quot;:&quot;e4056086-a592-4f2c-bc17-2754e9b7b537&quot;,&quot;order_id&quot;:105,&quot;atte<br />
+mpt&quot;:3,&quot;destination&quot;:&quot;retry&quot;}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-34"><h3>المساعد</h3><div class="message-body"><p>السجل بيأكد إن رسائل الطلبات <strong>100–105</strong> دخلت بإعادة المحاولة. مثلاً الطلب <code>100</code> وصل للمحاولة الثالثة، و<code>destination: retry</code> يعني إن RabbitMQ رح يرجّع الرسالة للعامل لمحاولة لاحقة.</p>
+<p>هلّق شغّل هالأمر في <strong>PowerShell الثانية</strong> لحتى يطلع بس السجل اللي بيأكد وصول الرسائل للـDLQ:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications --exec bash ops/req6/compose.sh logs --since 20m --follow --no-color email-worker | Select-String '&quot;destination&quot;:&quot;dead_letter&quot;'
+</code></pre>
+<p>متوقّع تظهر المحاولة الخامسة حوالي <strong>13:48:10 بتوقيت السجل (UTC)</strong>. خلّي كلمة المرور الخاطئة والسكريبت شغّالين، وابعثلي أول سطر بيطلع.</p>
+</div></article>
+<article class="message user" id="dlq-message-35"><h3>إنت</h3><div class="message-body"><p>OBSERVED [500/500]: {&quot;services&quot;:{&quot;ecommerce-req6-api-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-2&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-api-3&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-broadcast-worker-1&quot;:&quot;created&quot;,&quot;ecommerce-req6-email-worker-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-2&quot;:&quot;running&quot;,&quot;ecommerce-req6-email-worker-3&quot;:&quot;running&quot;,&quot;ecommerce-req6-gateway-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-grafana-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-http-metrics-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-inventory-service-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-mailpit-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-migrate-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-mysql-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-outbox-publisher-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-prometheus-1&quot;:&quot;running&quot;,&quot;ecommerce-req6-rabbitmq-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-redis-1&quot;:&quot;running (healthy)&quot;,&quot;ecommerce-req6-reverb-1&quot;:&quot;exited (0)&quot;,&quot;ecommerce-req6-scheduler-1&quot;:&quot;exited (137)&quot;},&quot;grafana_http&quot;:&quot;200&quot;,&quot;mailpit_http&quot;:&quot;200&quot;,&quot;prometheus&quot;:&quot;reachable&quot;,&quot;targets&quot;:{&quot;rabbitmq&quot;:1,&quot;gateway&quot;:1},&quot;email_queue_ready&quot;:0,&quot;email_dlq_ready&quot;:6,&quot;smtp_copies_by_order&quot;:{&quot;94&quot;:1,&quot;95&quot;:1,&quot;96&quot;:1,&quot;97&quot;:1,&quot;98&quot;:1,&quot;99&quot;:1}}</p>
+</div></article>
+<article class="message assistant" id="dlq-message-36"><h3>المساعد</h3><div class="message-body"><p>تمام، <strong><code>email_dlq_ready</code> ارتفع من <code>0</code> إلى <code>6</code></strong>. طابور الانتظار العادي صار <code>0</code>، وMailpit فيه تأكيدات الدفعة الأولى <strong>94–99</strong> فقط. هيك سجلّنا أثر كلمة المرور الخاطئة بسطر <code>OBSERVED</code>.</p>
+<p>هلّق ارجع لتبويب <strong>Grafana</strong> وشوف رسم <strong>Failed emails in DLQ</strong> بآخر اللوحة. المفروض تشوف الخط يطلع من <strong>0 إلى 6</strong>. ابعثلي شو ظهر عندك.</p>
+</div></article>
+<article class="message user" id="dlq-message-37"><h3>إنت</h3><div class="message-body"><p>done</p>
+</div></article>
+<article class="message assistant" id="dlq-message-38"><h3>المساعد</h3><div class="message-body"><p>تمّ إثبات التجربة. شفنا <strong><code>0 → 6</code></strong> في <code>OBSERVED</code> وفي Grafana. هلّق رجّع وضع البريد المعتاد. نفّذ هالأمر في <strong>PowerShell جديدة</strong> وخلي السكربت شغّال:</p>
+<pre><code class="language-powershell">wsl -d Ubuntu --cd /mnt/e/Projects/internet-applications --exec bash ops/req6/compose.sh --local-sources up -d --no-deps --no-build --pull never --wait mailpit email-worker
+</code></pre>
+<p>ابعثلي <strong>تم</strong> لما يخلص. رسائل الاختبار الستة بتضلّ بالـDLQ كدليل على التجربة.</p>
+</div></article>
+<article class="message user" id="dlq-message-39"><h3>إنت</h3><div class="message-body"><p>عادي يأخذ وقت لينقص من 6 الى 0 و نفس الشي وقتما زاد من 0 الى 6 ؟ <br />
+اي او لا</p>
+</div></article>
+<article class="message assistant" id="dlq-message-40"><h3>المساعد</h3><div class="message-body"><p><strong>للزيادة من 0 إلى 6: إي.</strong> العامل بيستنفد محاولات الإرسال، وبعدها Grafana بتعرض الزيادة مع تحديث القياس.</p>
+<p><strong>للنزول من 6 إلى 0: لا، مش بمجرد ما ترجع كلمة المرور الصحيحة.</strong> الرسائل الست بتضلّ بالـDLQ. العداد بينزل للصفر بعد إزالة الرسائل منه، وظهور النزول على Grafana ممكن يتأخر بضع ثواني.</p>
+</div></article>
+<article class="message user" id="dlq-message-41"><h3>إنت</h3><div class="message-body"><p>لهلق ما نزل</p>
+</div></article>
+<article class="message assistant" id="dlq-message-42"><h3>المساعد</h3><div class="message-body"><p>طبيعي يضلّ <strong>6</strong>. رجوع إعداد البريد السليم بيسمح بإرسال تأكيدات <strong>الطلبات الجديدة</strong>، والرسائل الست القديمة بتبقى محفوظة بالـDLQ كدليل على التجربة.</p>
+<p>إذا أمر استعادة البريد خلص بنجاح، اكتب <strong><code>orders</code></strong> مرة واحدة بنافذة السكربت وابعثلي سطر <code>OBSERVED</code> بعد وصول الإيميلات. المتوقع تشوف أرقام الطلبات الجديدة في <code>smtp_copies_by_order</code>، والـDLQ يضلّ <strong>6</strong>.</p>
+</div></article>
+<article class="message user" id="dlq-message-43"><h3>إنت</h3><div class="message-body"><p>مش المفروض يرجع يبعثهم الي بال dlq صح او لا</p>
+</div></article>
+<article class="message assistant" id="dlq-message-44"><h3>المساعد</h3><div class="message-body"><p><strong>لا، ما بيرجع يبعثهم تلقائياً.</strong> العامل بيقرأ من <code>orders.email</code>. إذا الرسالة بعدها بطابور إعادة المحاولة، ممكن تنرسل بالمحاولة الجاية بعد تصحيح كلمة المرور. أمّا إذا وصلت للـ<code>DLQ</code>، فبتضلّ فيه لحدّ ما تعيدها يدوياً لطابور الإرسال.</p>
+</div></article>
+<article class="message user" id="dlq-message-45"><h3>إنت</h3><div class="message-body"><p>و هذا الشيء منطقي و صحيح او هوي هيك لانه هيك مشروعي شغال ؟</p>
+</div></article>
+<article class="message assistant" id="dlq-message-46"><h3>المساعد</h3><div class="message-body"><p><strong>إي، منطقي وصحيح، وهو تصميم شائع للـDLQ.</strong> طابور الـ<code>retry</code> مخصّص للمحاولات التلقائية. بعد ما تستنفد الرسالة محاولاتها، الـ<code>DLQ</code> بيحتفظ فيها حتى تقدر تعرف سبب الفشل وتقرّر إذا بدك تعيد إرسالها.</p>
+<p>بمشروعك، <strong>تصحيح كلمة المرور بيرجّع الإرسال للطلبات الجديدة</strong>. أمّا الرسائل الموجودة بالـ<code>DLQ</code> فبدها إجراء صريح يرجّعها لطابور الإرسال. هيك بتتفادى إن الرسائل الفاشلة تضلّ تنعاد بلا نهاية.</p>
+</div></article>
+<article class="message user" id="dlq-message-47"><h3>إنت</h3><div class="message-body"><p>تمام يعني اسا اذا ببعث orders الامور تمام ؟</p>
+</div></article>
+<article class="message assistant" id="dlq-message-48"><h3>المساعد</h3><div class="message-body"><p>إي، إذا أمر استعادة إعداد البريد خلص بنجاح، اكتب <strong><code>orders</code></strong> هلق بنافذة السكربت.</p>
+<p>المتوقّع تشوف <code>Order HTTP 201</code> للطلبات الجديدة، وبعدها تظهر أرقامها في <code>smtp_copies_by_order</code> بقيمة <code>1</code> لكل طلب. <strong><code>email_dlq_ready</code> بيضلّ <code>6</code></strong> للرسائل القديمة. ابعثلي أول سطر <code>OBSERVED</code> بيظهر فيه تأكيد للدفعة الجديدة.</p>
+</div></article>
+</details>
+</section>
 </main>
+<script>
+const revealLinkedObservation = () => {
+  const match = /^#(observed-\d+)$/.exec(window.location.hash);
+  if (!match) return;
+  const target = document.getElementById(match[1]);
+  if (!target) return;
+  for (let ancestor = target.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+  }
+  target.scrollIntoView();
+};
+window.addEventListener('hashchange', revealLinkedObservation);
+document.addEventListener('DOMContentLoaded', revealLinkedObservation);
+</script>
+
 </body>
 </html>
